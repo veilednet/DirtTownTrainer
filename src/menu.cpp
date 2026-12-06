@@ -14,7 +14,7 @@
 #include "log.h"
 
 namespace {
-    bool g_visible = true;
+    bool g_visible = false;                 // closed at launch: the "Trainer ready" note names the key that opens it
     const char* kTabs[] = { "Money", "Move", "Vehicle", "World", "Game" };
     int g_tab = 0;
     int g_page[IM_ARRAYSIZE(kTabs)] = {};      // per tab: which feature's page is showing
