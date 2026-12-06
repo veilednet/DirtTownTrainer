@@ -1,0 +1,12 @@
+build/
+dist/
+modloader/build/
+__pycache__/
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+third_party/imgui/examples/
+third_party/imgui/docs/
+third_party/imgui/misc/
