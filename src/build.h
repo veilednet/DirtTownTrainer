@@ -1,14 +1,14 @@
 // The builds of Dirt Town the trainer knows, and where each keeps what the trainer uses.
 //
 // Steam has two branches of Dirt Town 0.1.0 with different code: the public one (32f1c090b71d) and the
-// staging beta (6681a977bee2). Their session differs by a few fields here and there, so every place that
+// staging beta (9b728dc85f75; it was 6681a977bee2 before its 2026-12-06 update). Their session differs by a few fields here and there, so every place that
 // differs is in the table below, one column per build. At start the trainer reads which build the game is
 // (the build id it prints for --version), picks that column, and checks each game routine's first 16 bytes
 // before it is ever called. A build that is in neither column leaves the trainer off.
 //
-// How the staging column was found: each routine of the public build was looked for in the staging code
-// by its instructions (addresses masked out), and each session field by lining up the code around every
-// instruction that reads it (tools: scratchpad memscan\sigmap.py, offmap.py, fdiff.py).
+// How a new column is found: each routine of a known build is looked for in the new code by its
+// instructions (addresses masked out), and each field by lining up the code around every instruction that
+// reads it (tools: scratchpad memscan\sigmap.py, fuzzy.py, offmap.py, fdiff.py), then checked in a live game.
 #pragma once
 #include <cstdint>
 
@@ -39,10 +39,16 @@ namespace game {
         // chains the site holds before the oldest is put away) and snap_kn (float: a tow chain or winch line
         // whose segment pulls more than this many kN snaps). 0: the build's chains have neither
         uintptr_t chain_cap, chain_snap;
+        // the walker (the player on foot, a machine): position (dvec4), velocity (vec4), heading (float, radians),
+        // the machine number it sits in (-1 on foot) and its AvatarConfig* (avatar.toml)
+        uintptr_t w_pos, w_vel, w_yaw, w_seat, w_config;
+        // the dirt bike: the bike's tuning pointer, and in the tuning crash_land and hold_dv (the limits a landing or
+        // a hit must stay under to keep the rider on), and where its mass, wheelbase, thrust, brake ... power row starts
+        uintptr_t bike_tuning, bike_crash, bike_hold, bike_row;
     };
 
     const Build& B();                   // the game's build (the public one's table until it is known)
     bool Known();                       // the game is one of the builds in the table
-    const char* BuildName();            // "public 32f1c090b71d", "staging 6681a977bee2", or what was found
+    const char* BuildName();            // "public 32f1c090b71d", "staging 9b728dc85f75", or what was found
     uintptr_t Fn(const Code& c);        // the routine's address, 0 when its code is not what the table says
 }

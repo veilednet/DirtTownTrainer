@@ -79,10 +79,12 @@ namespace {
                 }
             }
             // geared engine: torque, max rpm, min rpm at +0x60 of a struct starting on this pointer's 16-byte line
-            // bike (dirt bike, snowmobile): +0x300 mass, wheelbase, thrust, brake ... +0x364 power
-            bool bike = n > 0xD9 && f[0xC0] >= 50 && f[0xC0] <= 2000 && f[0xC1] >= 0.5f && f[0xC1] <= 3 && f[0xC2] >= 100 &&
-                        f[0xC2] <= 1e5f && f[0xC3] >= 100 && f[0xC3] <= 1e5f && f[0xD9] >= 1e3f && f[0xD9] <= 1e7f;
-            if (bike) { add(p + 0x308, Power); add(p + 0x364, Power); add(p + 0x30C, Brake); d.geared = true; }
+            // bike (dirt bike, snowmobile): from B().bike_row (+0x300 on public) mass, wheelbase, thrust, brake ...
+            // +0x64 power
+            const size_t r = game::B().bike_row / 4;
+            bool bike = n > r + 0x19 && f[r] >= 50 && f[r] <= 2000 && f[r + 1] >= 0.5f && f[r + 1] <= 3 && f[r + 2] >= 100 &&
+                        f[r + 2] <= 1e5f && f[r + 3] >= 100 && f[r + 3] <= 1e5f && f[r + 0x19] >= 1e3f && f[r + 0x19] <= 1e7f;
+            if (bike) { add(p + 4 * r + 8, Power); add(p + 4 * r + 0x64, Power); add(p + 4 * r + 0xC, Brake); d.geared = true; }
             // geared engine at +0x60: torque, max rpm, min rpm, and no rimpull right after (that is the rimpull shape)
             else if (n > 0x1B && f[0x18] >= 50 && f[0x18] <= 30000 && Whole(f[0x18]) && f[0x19] >= 1000 && f[0x19] <= 12000 &&
                      f[0x1A] >= 300 && f[0x1A] <= 3000 && f[0x1A] < f[0x19] && f[0x1B] < 1000) {

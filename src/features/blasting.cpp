@@ -89,7 +89,7 @@ struct Blasting : Feature {
 
     uintptr_t Config() {
         uintptr_t w = game::Walker(), c = 0;
-        return w && game::ReadAt(w + game::off::w_config, c) ? c : 0;
+        return w && game::ReadAt(w + game::B().w_config, c) ? c : 0;
     }
 
     float Want(int f, bool restore) {

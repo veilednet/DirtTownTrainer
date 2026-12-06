@@ -297,7 +297,7 @@ static void FrameImpl(IDXGISwapChain3* sc) {
             bool cam = game::Camera(c, yaw, pitch);
             bool wp = game::MachinePos(game::PlayerMachine(), w);
             uintptr_t wk = game::Walker(); double wv[3] = {};
-            if (wk) game::CopyIn(wk + game::off::w_pos, wv, sizeof wv);
+            if (wk) game::CopyIn(wk + game::B().w_pos, wv, sizeof wv);
             bool gr = game::GroundHeight(wv[0], wv[2], g);
             bool mr = game::MapRect(x0, z0, x1, z1);
             Log("  camera %d (%.1f %.1f %.1f yaw %.2f pitch %.2f); walker #%zu at %.1f %.1f %.1f (getter %d: %.1f %.1f %.1f) seat %d",

@@ -41,7 +41,7 @@ struct Chains : Feature {
 
     uintptr_t Config() {
         uintptr_t w = game::Walker(), c = 0;
-        if (!w || !game::ReadAt(w + game::off::w_config, c) || c < 0x10000 || c % 8) return 0;
+        if (!w || !game::ReadAt(w + game::B().w_config, c) || c < 0x10000 || c % 8) return 0;
         return c;
     }
 

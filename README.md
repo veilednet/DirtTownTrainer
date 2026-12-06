@@ -148,7 +148,7 @@ More for mod authors: [`modloader/README.md`](modloader/README.md).
 
 ## Compatibility and safety
 
-- **Built for Dirt Town 0.1.0, both Steam branches:** the public one (build `32f1c090b71d`) and the **staging** beta (build `6681a977bee2`). At start the trainer reads which build is running and uses that build's addresses; the menu's status line shows it when you hover it. Pages for things only one branch has say so on the other.
+- **Built for Dirt Town 0.1.0, both Steam branches:** the public one (build `32f1c090b71d`) and the **staging** beta (build `9b728dc85f75`). At start the trainer reads which build is running and uses that build's addresses; the menu's status line shows it when you hover it. Pages for things only one branch has say so on the other.
 - **Game updates are handled safely.** The trainer checks the game's code before it touches anything. If the game has been updated, the menu says **"GAME VERSION NOT SUPPORTED · THE TRAINER STAYS OFF"** and changes nothing, so it cannot break your site. Wait for a trainer update.
 - **Everything can be undone.** Delete (or *Switch everything off*) puts every value back. Unloading the trainer does the same.
 - **Multiplayer:** the trainer is meant for single-player. In someone else's game, the host controls the weather, snow and other shared things, and those pages are greyed out. Never use it to spoil someone else's game.

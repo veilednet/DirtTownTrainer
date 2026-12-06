@@ -215,7 +215,7 @@ namespace game {
             return s;
         }
         uintptr_t w = Walker();
-        if (!w || !ReadAt(w + off::w_seat, s) || s < 0 || static_cast<size_t>(s) >= MachineCount() || !Machine(s)) return -1;
+        if (!w || !ReadAt(w + B().w_seat, s) || s < 0 || static_cast<size_t>(s) >= MachineCount() || !Machine(s)) return -1;
         return s;
     }
 

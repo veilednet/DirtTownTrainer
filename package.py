@@ -68,7 +68,7 @@ UNINSTALL
 
 NOTES
   Built for Dirt Town 0.1.0, both Steam branches: public (32f1c090b71d) and the staging beta
-  (6681a977bee2). The trainer reads which one is running at start. If the game updates, the menu says "game version not supported"
+  (9b728dc85f75). The trainer reads which one is running at start. If the game updates, the menu says "game version not supported"
   and the trainer leaves the game alone (nothing is changed, nothing can break your site)
   until a trainer update for the new version is out.
   Money tab, Shop: "Sell every machine at the station" puts the machines the game ships but

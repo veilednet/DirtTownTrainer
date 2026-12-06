@@ -27,11 +27,7 @@ namespace game {
         constexpr uintptr_t m_name = 0x08;
         constexpr int vt_position = 22;
         // Walker (the player on foot), a Machine
-        constexpr uintptr_t w_pos = 0xE60;             // dvec4
-        constexpr uintptr_t w_vel = 0xE80;             // vec4
-        constexpr uintptr_t w_yaw = 0xEB0;             // float, radians
-        constexpr uintptr_t w_seat = 0xF20;            // int machine number it sits in, -1 on foot
-        constexpr uintptr_t w_config = 0x14E0;         // AvatarConfig* (avatar.toml)
+        // the walker's own fields differ by build: B().w_pos, w_vel, w_yaw, w_seat, w_config
         // AvatarConfig
         constexpr uintptr_t a_walk = 0x0C, a_accel = 0x10, a_run = 0x14, a_sprint = 0x18, a_jump = 0x28;
         constexpr uintptr_t a_swim = 0x4C;

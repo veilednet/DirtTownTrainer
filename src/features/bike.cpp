@@ -1,7 +1,7 @@
 // Dirt bike: the rider stays on. The bike throws its rider when a hard landing or a hit is over its tuning's
-// limits (the game logs "dirtbike: rider thrown by ..."). The bike object points at its tuning at +0xF20;
-// in there +0x570 is crash_land and +0x584 is hold_dv, the two limits the throw is checked against. Both
-// branches have the same offsets (the checks were matched instruction for instruction).
+// limits (the game logs "dirtbike: rider thrown by ..."). The bike object points at its tuning (B().bike_tuning,
+// +0xF20 on public); in there B().bike_crash is crash_land and B().bike_hold is hold_dv (+0x570 / +0x584 on
+// public), the two limits the throw is checked against (the checks were matched instruction for instruction).
 // The bike still falls over when it is upside down; then you get off as usual.
 #include "../feature.h"
 #include "../game.h"
@@ -15,7 +15,6 @@
 #include <map>
 
 namespace {
-    constexpr uintptr_t kTuning = 0xF20, kCrashLand = 0x570, kHoldDv = 0x584;
     constexpr float kNever = 1.0e6f;
 }
 
@@ -53,8 +52,8 @@ struct Bike : Feature {
     void PutBack() {
         for (auto& [t, k] : kept) {
             float c, h;
-            if (game::ReadAt(t + kCrashLand, c) && c == kNever) game::WriteAt(t + kCrashLand, k.crash);
-            if (game::ReadAt(t + kHoldDv, h) && h == kNever) game::WriteAt(t + kHoldDv, k.hold);
+            if (game::ReadAt(t + game::B().bike_crash, c) && c == kNever) game::WriteAt(t + game::B().bike_crash, k.crash);
+            if (game::ReadAt(t + game::B().bike_hold, h) && h == kNever) game::WriteAt(t + game::B().bike_hold, k.hold);
         }
         kept.clear();
     }
@@ -63,16 +62,16 @@ struct Bike : Feature {
         int n = 0;
         for (size_t i = 0, count = game::MachineCount(); i < count; ++i) {
             uintptr_t m = game::Machine(i), t = 0;
-            if (!m || !IsBike(i) || !game::ReadAt(m + kTuning, t) || t < 0x10000 || t % 4) continue;
+            if (!m || !IsBike(i) || !game::ReadAt(m + game::B().bike_tuning, t) || t < 0x10000 || t % 4) continue;
             float c, h;
-            if (!game::ReadAt(t + kCrashLand, c) || !game::ReadAt(t + kHoldDv, h)) continue;
+            if (!game::ReadAt(t + game::B().bike_crash, c) || !game::ReadAt(t + game::B().bike_hold, h)) continue;
             auto it = kept.find(t);
             if (it == kept.end()) {
                 if (!Sane(c) || !Sane(h)) continue;                // not the layout we know: leave it alone
                 it = kept.emplace(t, Kept{ c, h }).first;
             }
-            if (c != kNever) game::WriteAt(t + kCrashLand, kNever);
-            if (h != kNever) game::WriteAt(t + kHoldDv, kNever);
+            if (c != kNever) game::WriteAt(t + game::B().bike_crash, kNever);
+            if (h != kNever) game::WriteAt(t + game::B().bike_hold, kNever);
             ++n;
         }
         bikes = n;

@@ -66,14 +66,14 @@ namespace tp {
         if (seat >= 0) return game::MachinePos(seat, p);
         uintptr_t w = game::Walker();
         double v[3];
-        if (!w || !game::CopyIn(w + game::off::w_pos, v, sizeof v)) return false;
+        if (!w || !game::CopyIn(w + game::B().w_pos, v, sizeof v)) return false;
         p = { v[0], v[1], v[2] };
         return true;
     }
 
     float PlayerYaw() {
         float y = 0;
-        if (uintptr_t w = game::Walker()) game::ReadAt(w + game::off::w_yaw, y);
+        if (uintptr_t w = game::Walker()) game::ReadAt(w + game::B().w_yaw, y);
         return std::isfinite(y) ? y : 0.0f;
     }
 
