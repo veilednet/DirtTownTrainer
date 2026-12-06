@@ -4,7 +4,9 @@
 //   IDXGISwapChain::Present (8), ::ResizeBuffers (13), IDXGISwapChain1::Present1 (22)
 //   ID3D12CommandQueue::ExecuteCommandLists (10)  -> remembers the game's direct queue
 // Window: subclassed WndProc for input; IAT hooks on ClipCursor / SetCursorPos so the game's
-// mouse capture lets go while the menu is open.
+// mouse capture lets go while the menu is open, and on GetRawInputData / GetRawInputBuffer so the
+// camera stays still: SDL3 reads the mouse on a raw-input thread of its own, never through the game
+// window's WM_INPUT, so the window hook alone cannot hold the mouse back.
 // Insert toggles the menu. It stays loaded for as long as the game runs (inject.py can still ask it to unload).
 #include <windows.h>
 #include <d3d12.h>
@@ -32,6 +34,8 @@ using ResizeFn   = HRESULT(STDMETHODCALLTYPE*)(IDXGISwapChain3*, UINT, UINT, UIN
 using ExecFn     = void(STDMETHODCALLTYPE*)(ID3D12CommandQueue*, UINT, ID3D12CommandList* const*);
 using ClipFn     = BOOL(WINAPI*)(const RECT*);
 using SetPosFn   = BOOL(WINAPI*)(int, int);
+using RawDataFn  = UINT(WINAPI*)(HRAWINPUT, UINT, LPVOID, PUINT, UINT);
+using RawBufFn   = UINT(WINAPI*)(PRAWINPUT, PUINT, UINT);
 
 static HMODULE g_self;
 static void** g_scVt; static void** g_qVt;
@@ -50,6 +54,8 @@ static std::atomic<ULONGLONG> g_lastPresent{ 0 };
 static int g_initTries = 0;
 static ClipFn oClipCursor; static SetPosFn oSetCursorPos;
 static ClipFn* g_iatClip; static SetPosFn* g_iatSetPos;
+static RawDataFn oGetRawInputData; static RawBufFn oGetRawInputBuffer;
+static RawDataFn* g_iatRawData; static RawBufFn* g_iatRawBuf;
 static HWND g_hwnd; static WNDPROC oWndProc;
 static ID3D12CommandQueue* g_queue;
 static std::atomic<bool> g_unload{ false };
@@ -247,6 +253,8 @@ static void Shutdown() {
     RestoreSwapChain();
     if (g_iatClip) PatchPtr(reinterpret_cast<void**>(g_iatClip), oClipCursor);
     if (g_iatSetPos) PatchPtr(reinterpret_cast<void**>(g_iatSetPos), oSetCursorPos);
+    if (g_iatRawData) PatchPtr(reinterpret_cast<void**>(g_iatRawData), oGetRawInputData);
+    if (g_iatRawBuf) PatchPtr(reinterpret_cast<void**>(g_iatRawBuf), oGetRawInputBuffer);
     if (oWndProc && g_hwnd) SetWindowLongPtrW(g_hwnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(oWndProc));
     DestroyRender();
     if (g_queue) { g_queue->Release(); g_queue = nullptr; }
@@ -398,6 +406,39 @@ static BOOL WINAPI HkSetCursorPos(int x, int y) {
     return oSetCursorPos(x, y);
 }
 
+// While the menu is open the game gets no mouse movement, wheel or button presses from raw input, so
+// the camera holds still and a click on the menu does nothing in the world. Releases still go through:
+// a button held down when the menu opened is let go as usual.
+static void MuteMouse(RAWINPUT* r) {
+    if (r->header.dwType != RIM_TYPEMOUSE) return;
+    RAWMOUSE& m = r->data.mouse;
+    if (!(m.usFlags & MOUSE_MOVE_ABSOLUTE)) m.lLastX = m.lLastY = 0;     // absolute (remote desktop, tablets): a zero would jump
+    const USHORT ups = RI_MOUSE_BUTTON_1_UP | RI_MOUSE_BUTTON_2_UP | RI_MOUSE_BUTTON_3_UP | RI_MOUSE_BUTTON_4_UP | RI_MOUSE_BUTTON_5_UP;
+    m.usButtonFlags &= ups;
+    m.usButtonData = 0;
+}
+static bool MuteNow() { return R.ready && menu::Visible() && !g_unloaded; }
+
+static UINT WINAPI HkGetRawInputData(HRAWINPUT h, UINT cmd, LPVOID data, PUINT size, UINT header) {
+    InHook in;
+    UINT n = oGetRawInputData(h, cmd, data, size, header);
+    if (cmd == RID_INPUT && data && n != UINT(-1) && n >= sizeof(RAWINPUTHEADER) + sizeof(RAWMOUSE) && MuteNow())
+        MuteMouse(static_cast<RAWINPUT*>(data));
+    return n;
+}
+static UINT WINAPI HkGetRawInputBuffer(PRAWINPUT data, PUINT size, UINT header) {
+    InHook in;
+    UINT n = oGetRawInputBuffer(data, size, header);
+    if (data && n != UINT(-1) && n > 0 && MuteNow()) {
+        RAWINPUT* r = data;
+        for (UINT i = 0; i < n; ++i) {
+            MuteMouse(r);
+            r = reinterpret_cast<RAWINPUT*>((reinterpret_cast<uintptr_t>(r) + r->header.dwSize + 7) & ~uintptr_t(7));   // blocks are 8-aligned
+        }
+    }
+    return n;
+}
+
 static LRESULT CALLBACK HkWndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
     InHook in;
     const bool firstPress = !(l & (1 << 30));
@@ -475,11 +516,20 @@ static DWORD WINAPI Init(LPVOID) {
         oSetCursorPos = *g_iatSetPos;
         PatchPtr(reinterpret_cast<void**>(g_iatSetPos), reinterpret_cast<void*>(HkSetCursorPos));
     }
+    if ((g_iatRawData = reinterpret_cast<RawDataFn*>(FindIat("user32.dll", "GetRawInputData")))) {
+        oGetRawInputData = *g_iatRawData;
+        PatchPtr(reinterpret_cast<void**>(g_iatRawData), reinterpret_cast<void*>(HkGetRawInputData));
+    }
+    if ((g_iatRawBuf = reinterpret_cast<RawBufFn*>(FindIat("user32.dll", "GetRawInputBuffer")))) {
+        oGetRawInputBuffer = *g_iatRawBuf;
+        PatchPtr(reinterpret_cast<void**>(g_iatRawBuf), reinterpret_cast<void*>(HkGetRawInputBuffer));
+    }
     oResize = static_cast<ResizeFn>(g_scVt[13]);
     oExec = static_cast<ExecFn>(g_qVt[10]);
     oPresent1 = static_cast<Present1Fn>(g_scVt[22]);
     oPresent = static_cast<PresentFn>(g_scVt[8]);
-    Log("cursor hooks in (IAT ClipCursor %s, SetCursorPos %s)", g_iatClip ? "yes" : "no", g_iatSetPos ? "yes" : "no");
+    Log("cursor hooks in (IAT ClipCursor %s, SetCursorPos %s, GetRawInputData %s, GetRawInputBuffer %s)",
+        g_iatClip ? "yes" : "no", g_iatSetPos ? "yes" : "no", g_iatRawData ? "yes" : "no", g_iatRawBuf ? "yes" : "no");
 
     // Wait for the game's window, then for Steam's overlay to finish its own hooking (it rewrites the
     // start of Present; with no overlay, or one that leaves Present alone, eight seconds pass instead).
