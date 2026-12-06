@@ -79,9 +79,8 @@ NOTES
   from 1x up to instant, deeper holes, longer drill reach, bigger blasts and harder throws.
   Only the game's own figures are changed; off, they are put back.
   World tab, Sky: wind strength and direction for rain and snow, night brightness, and the
-  game's own "lay snow" (10 cm, 30 cm or 1 m) on sites that have snow. "Melt it all" removes
-  the snow in a few seconds with the game's own thaw, fresh snowfall and snow left on the
-  ground from before alike (the game thaws up to 2 m past the last snowfall).
+  game's own "lay snow" (10 cm, 30 cm or 1 m) on sites that have snow. "Melt it all" takes
+  every bit of snow off the ground in a second or two: laid or fallen.
   World tab, Map: click to teleport. Right click puts a numbered waypoint down (right click it
   again to take it away); waypoints show in the world as red tags with their distance and are
   kept per site. The saved spots of Move, Teleport are on the map too (diamonds): click one to

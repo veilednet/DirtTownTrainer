@@ -3,14 +3,20 @@
 //   wind_deg +0x358; night.tint +0x6E8 (rgb), night.moonlight +0x6F4 (rgb)
 //   snow cover: the game's own routine (dirttown.exe+0xC6B440: session, material number, metres), the one behind
 //   its "snow 10 cm" button; the material is the one named "snow" in the site's list (session + 0x3090, 0x170 each).
-//   removing snow: the game's weather tick (+0xC92E80) melts the cover in 2 mm steps while the air (+0x80C) is above
-//   freezing, at air temperature x the site's melt rate (+0x828, m per hour per degree). "Remove snow" holds a warm
-//   air temperature and a very high melt rate until nothing moves, then puts both back. Two counters move: the cover's
-//   depth in steps (+0x22CBC), and the thaw's own count (+0x22CB8), one per 2 mm step. Snow already part of the ground
-//   (left from an earlier snowfall, or a saved site) melts with the depth staying at 0: only the thaw count moves, up to
-//   1000 steps (2 m) past the last snowfall.
+//   where the snow lies: in the ground's own cells. The ground (session + 0x3830) is a grid of 0.25 m columns
+//   (+0x9C wide, +0xA0 deep, in blocks of 32 x 32, +0xA4 blocks a row). Each column's cell is 32 bytes: +0x0C four
+//   material bytes (low 5 bits: the material's number), +0x10 four float thicknesses, bottom layer first. Laid snow
+//   is a layer of the "snow" material on top. Columns with overhangs have more cells, one per level, in the block's
+//   list (+0x1F8, 24 bytes a block: u32 chunk numbers) of the voxel pool (+0x230, chunk << 10 | column in block).
+//   The game's own routines: +0x71F470 (ground, column) -> its cell; +0x737520 (ground, {column, level or -1,
+//   column in block}, cell) writes one, and marks the block for redrawing, collision and the save.
+//   The site's tally of each material (session + 0x1CA80, doubles, m3) counts the snow too.
+//   "Melt it all" takes the snow layer out of every cell, a slice of the site each frame (about a second for a
+//   whole site), through those routines. The weather's own snow cover (depth in 2 mm steps, +0x22CBC), when there
+//   is any, is thawed too: a warm air temperature (+0x80C) and a very high melt rate (+0x828) until it is gone.
 #include "../feature.h"
 #include "../game.h"
+#include "../log.h"
 #include "../settings.h"
 #include "../ui.h"
 #include "imgui.h"
@@ -28,7 +34,62 @@ namespace {
     constexpr uintptr_t kLaySnow = 0xC6B440;
     constexpr uintptr_t kPending = 0x800, kSnowfall = 0x804, kAir = 0x80C, kMeltRate = 0x828, kSnowSteps = 0x22CBC, kThaw = 0x22CB8;
     constexpr uintptr_t kRemote = 0x15134, kGuestFlag = 0x157EA;      // the game's own tick leaves the cover alone when either is set
-    constexpr float kMeltFast = 40.0f, kMeltAir = 25.0f;              // about 30 cm of snow a second
+    constexpr float kMeltFast = 4000.0f, kMeltAir = 25.0f;            // the weather's cover goes within a frame or two
+    constexpr uintptr_t kGround = 0x3830, kCellAt = 0x71F470, kPutCell = 0x737520, kTally = 0x1CA80, kCellM = 0x38DC;
+    constexpr uint32_t kColumnsPerTick = 1u << 17;                   // 6.5 million columns on a big site: 50 frames
+    const unsigned char kCellAtProlog[16] = { 0x57, 0x56, 0x53, 0x4C, 0x8B, 0x89, 0x18, 0x08, 0x00, 0x00, 0x89, 0xD0, 0x41, 0x89, 0xD0, 0x31 };
+    const unsigned char kPutCellProlog[16] = { 0x41, 0x56, 0x57, 0x56, 0x53, 0x48, 0x83, 0xEC, 0x48, 0x8B, 0x7A, 0x04, 0x44, 0x8B, 0x0A, 0x48 };
+
+    // the cell without its snow layer(s); false when it has none. The other layers keep their order.
+    bool Unsnow(const unsigned char* in, unsigned char* out, int snow, double& metres) {
+        float th[4]; memcpy(th, in + 16, 16);
+        bool any = false;
+        for (int i = 0; i < 4; ++i) if ((in[12 + i] & 0x1F) == snow && std::isfinite(th[i]) && th[i] > 0) any = true;
+        if (!any) return false;
+        memcpy(out, in, 32);
+        unsigned char ids[4] = {}; float keep[4] = {}; int n = 0;
+        for (int i = 0; i < 4; ++i) {
+            if ((in[12 + i] & 0x1F) == snow && std::isfinite(th[i]) && th[i] > 0) { metres += th[i]; continue; }
+            ids[n] = in[12 + i]; keep[n] = th[i]; ++n;
+        }
+        memcpy(out + 12, ids, 4); memcpy(out + 16, keep, 16);
+        return true;
+    }
+
+    // columns [from, to) of the ground: every cell with snow written again without it. false: the game faulted
+    bool ClearColumns(uintptr_t ground, uint32_t from, uint32_t to, int snow, double& metres, uint32_t& cells) {
+        using CellAt = unsigned char* (*)(uintptr_t, uint32_t);
+        using PutCell = void (*)(uintptr_t, const int32_t*, const unsigned char*);
+        CellAt cellAt = reinterpret_cast<CellAt>(game::Exe() + kCellAt);
+        PutCell putCell = reinterpret_cast<PutCell>(game::Exe() + kPutCell);
+        __try {
+            const uint32_t w = *reinterpret_cast<uint32_t*>(ground + 0x9C), bw = *reinterpret_cast<uint32_t*>(ground + 0xA4);
+            const uintptr_t levels = *reinterpret_cast<uintptr_t*>(ground + 0x1F8), pool = *reinterpret_cast<uintptr_t*>(ground + 0x230);
+            unsigned char cell[32];
+            for (uint32_t col = from; col < to; ++col) {
+                const uint32_t x = col % w, z = col / w;
+                const int32_t local = int32_t(((z & 31) << 5) | (x & 31));
+                if (const unsigned char* c = cellAt(ground, col)) {
+                    if (Unsnow(c, cell, snow, metres)) {
+                        const int32_t at[3] = { int32_t(col), -1, local };
+                        putCell(ground, at, cell); ++cells;
+                    }
+                }
+                if (!levels || !pool) continue;
+                const uintptr_t blk = uintptr_t(z >> 5) * bw + (x >> 5);
+                const uint32_t* b = *reinterpret_cast<uint32_t**>(levels + blk * 24);
+                const uint32_t* e = *reinterpret_cast<uint32_t**>(levels + blk * 24 + 8);
+                for (int32_t lv = 0; b && b + lv < e && lv < 4096; ++lv) {
+                    const unsigned char* v = reinterpret_cast<const unsigned char*>(pool + ((uintptr_t(b[lv]) << 10) + uintptr_t(local)) * 32);
+                    if (Unsnow(v, cell, snow, metres)) {
+                        const int32_t at[3] = { int32_t(col), lv, local };
+                        putCell(ground, at, cell); ++cells;
+                    }
+                }
+            }
+            return true;
+        } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+    }
     const unsigned char kLaySnowProlog[16] = { 0x48, 0x83, 0xEC, 0x68, 0xC5, 0xF8, 0x57, 0xC0, 0xC5, 0xF8, 0x2F, 0xC2, 0x49, 0x89, 0xC9, 0x73 };
 
     bool CallLaySnow(uintptr_t session, int material, float metres) {
@@ -48,7 +109,12 @@ struct Sky : Feature {
     float oSnowW = 0, oSnowD = 0, oRainW = 0, oRainD = 0, oTint[3] = {}, oMoon[3] = {};
     std::map<uintptr_t, float> wrote;                          // what we last wrote: found again as is, the originals stay
     char note[96] = "";
-    float mRate = 0, mAir = 0, mFall = 0; int mSteps = 0, mThaw = 0, mThawFrom = 0; ULONGLONG mStart = 0, mMoved = 0;   // a melt in progress
+    float mRate = 0, mAir = 0, mFall = 0; int mSteps = 0, mThaw = 0; ULONGLONG mStart = 0, mMoved = 0;   // the weather's cover thawing
+    bool thawing = false;
+    // the ground's snow being taken out: where the sweep is, how many columns, how much came out so far
+    bool clearing = false; int clearSnow = -1, clearPass = 0; uint32_t clearAt = 0, clearEnd = 0, clearCells = 0, passCells = 0;
+    ULONGLONG clearStart = 0;
+    double clearMetres = 0, clearArea = 0.0625;           // m2 a cell
 
     const char* Name() override { return "Wind, snow & night"; }
     const char* Page() override { return "Sky"; }
@@ -111,33 +177,76 @@ struct Sky : Feature {
         int remote = 0; unsigned char guest = 0;
         return game::Read(kRemote, remote) && game::Read(kGuestFlag, guest) && (remote || guest);
     }
+    uint32_t Columns() {
+        uint32_t w = 0, d = 0;
+        if (!game::Read(kGround + 0x9C, w) || !game::Read(kGround + 0xA0, d) || !w || !d || w > 16384 || d > 16384) return 0;
+        return w * d;
+    }
     void StartMelt() {
-        if (sky::melting) return;
+        if (sky::melting || clearing) return;
         if (HostOnly()) { snprintf(note, sizeof note, "the host decides the snow in multiplayer"); return; }
-        if (!MeltFigures(mRate, mAir, mFall, mSteps, mThaw)) { snprintf(note, sizeof note, "this game version keeps its snow somewhere else"); return; }
-        sky::melting = true; mThawFrom = mThaw; mStart = mMoved = GetTickCount64();
-        snprintf(note, sizeof note, "melting the snow...");
+        clearSnow = SnowMaterial(); clearEnd = Columns();
+        if (clearSnow < 0 || !clearEnd || !game::Prolog(kCellAt, kCellAtProlog) || !game::Prolog(kPutCell, kPutCellProlog)) {
+            snprintf(note, sizeof note, "this game version keeps its snow somewhere else"); return;
+        }
+        clearing = true; clearStart = GetTickCount64(); clearAt = 0; clearPass = 1; clearCells = passCells = 0; clearMetres = 0;
+        float m = 0; clearArea = game::Read(kCellM, m) && m > 0 && m < 10 ? double(m) * m : 0.0625;
+        // the weather's own cover, if it has any depth: thawed alongside
+        thawing = MeltFigures(mRate, mAir, mFall, mSteps, mThaw) && mSteps > 0;
+        if (thawing) { sky::melting = true; mStart = mMoved = GetTickCount64(); }
+        snprintf(note, sizeof note, "taking the snow away...");
     }
     void StopMelt(bool write) {
+        clearing = false;
         if (!sky::melting) return;
-        sky::melting = false;
+        sky::melting = false; thawing = false;
         if (!write || game::Session() != seen) return;
         game::Write(kMeltRate, mRate); game::Write(kAir, mAir); game::Write(kSnowfall, mFall);
     }
-    void MeltTick() {
-        if (!sky::melting) return;
+    void ThawTick() {
+        if (!thawing) return;
         float rate, air, fall; int steps, thaw;
-        if (game::Session() != seen || !MeltFigures(rate, air, fall, steps, thaw)) { sky::melting = false; return; }
+        if (game::Session() != seen || !MeltFigures(rate, air, fall, steps, thaw)) { StopMelt(false); return; }
         ULONGLONG now = GetTickCount64();
-        if (steps != mSteps || thaw != mThaw) { mSteps = steps; mThaw = thaw; mMoved = now; }
-        if (now - mMoved > 2000 || now - mStart > 90000) {     // the thaw stopped: nothing left (or it is taking far too long)
-            StopMelt(true);
-            if (mThaw != mThawFrom) snprintf(note, sizeof note, "snow melted (the thaw went through %.0f cm)", (mThaw - mThawFrom) * 0.2);
-            else snprintf(note, sizeof note, "no snow left to melt here");
+        if (steps != mSteps) { mSteps = steps; mMoved = now; }
+        if (steps <= 0 || now - mMoved > 1000 || now - mStart > 15000) {
+            thawing = false; sky::melting = false;
+            game::Write(kMeltRate, mRate); game::Write(kAir, mAir); game::Write(kSnowfall, mFall);
             return;
         }
-        Put(kMeltRate, kMeltFast); Put(kSnowfall, 0.0f); Put(kPending, 0.0f);
+        Put(kMeltRate, kMeltFast); Put(kSnowfall, 0.0f);
         if (air < kMeltAir) game::Write(kAir, kMeltAir);
+    }
+    void ClearTick() {
+        if (!clearing) return;
+        if (game::Session() != seen || !game::OnMainThread()) { if (game::Session() != seen) clearing = false; return; }
+        uint32_t to = clearAt + kColumnsPerTick < clearEnd ? clearAt + kColumnsPerTick : clearEnd;
+        double metres = 0; uint32_t cells = 0;
+        bool ok = ClearColumns(game::Session() + kGround, clearAt, to, clearSnow, metres, cells);
+        clearMetres += metres; clearCells += cells; passCells += cells;
+        uintptr_t tb = 0, te = 0;                               // the site's own tally of snow goes down by what came out
+        if (metres > 0 && game::Read(kTally, tb) && game::Read(kTally + 8, te)
+            && tb && te > tb && (te - tb) / 8 > uintptr_t(clearSnow)) {
+            double v = 0;
+            if (game::ReadAt(tb + 8 * clearSnow, v) && std::isfinite(v)) { v -= metres * clearArea; game::CopyOut(tb + 8 * clearSnow, &v, sizeof v); }
+        }
+        if (!ok) { clearing = false; snprintf(note, sizeof note, "the game stopped the clearing: some snow may be left"); return; }
+        clearAt = to;
+        if (clearAt < clearEnd) return;
+        // another look while the last one found any: snow that settled meanwhile (loose snow landing, the weather)
+        if (passCells && clearPass < 6) { ++clearPass; clearAt = 0; passCells = 0; return; }
+        clearing = false;
+    }
+    void MeltTick() {
+        bool busy = clearing || thawing;
+        ThawTick(); ClearTick();
+        if (busy && !clearing && !thawing) {
+            if (game::Session() != seen) { note[0] = 0; return; }   // the site went away mid-way: nothing to report
+            Log("snow: melt it all took %.1f m3 off %u cell(s) in %d pass(es), %llu ms", clearMetres * clearArea, clearCells, clearPass,
+                (unsigned long long)(GetTickCount64() - clearStart));
+            if (clearCells) snprintf(note, sizeof note, "snow gone: %.0f m\xC2\xB3 taken off %u cells", clearMetres * clearArea, clearCells);
+            else snprintf(note, sizeof note, "there is no snow on the ground here");
+        }
     }
     void Tick() override { Apply(false); MeltTick(); }
     void Shutdown() override { StopMelt(true); Apply(true); }
@@ -184,13 +293,13 @@ struct Sky : Feature {
             else if (!CallLaySnow(game::Session(), snow, sv[sp])) snprintf(note, sizeof note, "the game refused the snow");
             else snprintf(note, sizeof note, "asked the game for %s of snow over the site", sl[sp]);
         }
-        ImGui::BeginDisabled(sky::melting);
+        ImGui::BeginDisabled(sky::melting || clearing);
         ui::Row("Remove the snow", ui::ButtonWidth("Melt it all"));
         if (ui::Button("Melt it all")) StartMelt();
         ImGui::EndDisabled();
         if (snow < 0) ui::Hint("This site has no snow material, so the game cannot lay any here.");
-        else ui::Hint("Melting uses the game's own thaw, sped up: the cover goes in a few seconds. If it is still snowing and "
-                      "freezing afterwards, new snow settles again (World, Weather).");
+        else ui::Hint("Melt it all takes every bit of snow off the ground in a second or two, laid or fallen. "
+                      "If it is still snowing and freezing, new snow settles again (World, Weather).");
         if (note[0]) ui::Note("%s", note);
     }
 };

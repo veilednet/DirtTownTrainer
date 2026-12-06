@@ -115,7 +115,7 @@ The trainer remembers your settings, saved spots, waypoints, keys and where you 
 |---|---|
 | <img src="docs/images/map.png" width="420"> | **Map**: a top-down map of the site. Click to teleport there. Right-click to put down a numbered waypoint, which also shows in the world as a red tag with its distance. Your saved spots appear as diamonds. Everything is kept per site. |
 | <img src="docs/images/weather.png" width="420"> | **Weather & time**: hold rain, snowfall, temperature and ground wetness at your own values, or use a preset (Clear, Shower, Downpour, Snow, Blizzard). Change the season. Time of day can follow the site, hold an hour, or run a day/night cycle of any length. |
-| <img src="docs/images/sky.png" width="420"> | **Sky**: wind strength and direction for rain and snow, and brighter nights. **Lay snow** (10 cm / 30 cm / 1 m) and **Melt it all**, both done with the game's own snow system. |
+| <img src="docs/images/sky.png" width="420"> | **Sky**: wind strength and direction for rain and snow, and brighter nights. **Lay snow** (10 cm / 30 cm / 1 m) through the game's own routine, and **Melt it all**, which takes every bit of snow off the whole site in a second or two, whether it was laid or fell. |
 | <img src="docs/images/blasting.png" width="420"> | **Blasting**: unlimited dynamite, charges placed instantly, no fuse delay, no safety distance, drill speed up to instant, deeper holes, longer drill reach, bigger blasts and harder throws. |
 | <img src="docs/images/machines.png" width="420"> | **Machines**: every machine on the site, with where it is and how far away. **Go** takes you to it, **Bring** puts it in front of you, and **Line up all here** brings them all. The site's own sell-point load-out is never moved. |
 
@@ -159,6 +159,7 @@ More for mod authors: [`modloader/README.md`](modloader/README.md).
 | No "Trainer ready" note, and Insert does nothing | Check that `version.dll` is next to `dirttown.exe` and not inside a sub-folder. Open `mods\modloader.log`: it should say `code mod loaded: ...dt_trainer.dll`. |
 | `modloader.log` is missing | The loader didn't start. Your antivirus may have quarantined `version.dll`: restore it and add an exception for the game folder. |
 | "Game version not supported" | The game has updated. The trainer stays off until a new release. |
+| Snow comes back after Melt it all | It's still snowing and freezing. Pick **Clear** on **World → Weather** first. |
 | A hotkey clashes with the game | Change it on **Game → Keys**, clear it with **X**, or press **End** to turn all hotkeys off. |
 | The menu is too big or too small | Change **Menu size** on **Game → Trainer**. |
 | Something looks wrong | Press **Delete** to put everything back. The trainer's log is `%TEMP%\dt_internal.log`. Please include it when you [open an issue](https://github.com/veilednet/DirtTownTrainer/issues). |
