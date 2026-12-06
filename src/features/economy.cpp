@@ -54,7 +54,7 @@ struct Economy : Feature {
 
     bool CrewVector(uintptr_t& data, size_t& n) {
         uintptr_t be[2];
-        if (!game::Read(game::off::crew_pay, be)) return false;
+        if (!game::Read(game::B().crew_pay, be)) return false;
         if (!be[0] || be[1] < be[0] || (be[1] - be[0]) % 4 || be[1] - be[0] > 64) return false;
         data = be[0]; n = (be[1] - be[0]) / 4;
         return n > 0;
@@ -79,11 +79,11 @@ struct Economy : Feature {
 
     void ApplyRecovery(bool on) {
         float fee;
-        if (!game::Read(game::off::respawn_fee, fee)) return;
+        if (!game::Read(game::B().respawn_fee, fee)) return;
         if (on) {
-            if (fee != 0.0f) { feeOrig = fee; game::Write(game::off::respawn_fee, 0.0f); }
+            if (fee != 0.0f) { feeOrig = fee; game::Write(game::B().respawn_fee, 0.0f); }
         } else if (feeOrig >= 0.0f) {
-            if (fee == 0.0f) game::Write(game::off::respawn_fee, feeOrig);
+            if (fee == 0.0f) game::Write(game::B().respawn_fee, feeOrig);
             feeOrig = -1.0f;
         }
     }
@@ -96,7 +96,7 @@ struct Economy : Feature {
         if (!income || !lastPay || now - lastPay > 5000) lastPay = now;        // off, just started, or the game was paused
         else if (now - lastPay >= 1000) {
             double bal;
-            if (game::ReadDouble(game::off::balance, bal)) game::WriteDouble(game::off::balance, bal + perMin / 60.0 * ((now - lastPay) / 1000.0));
+            if (game::ReadDouble(game::B().balance, bal)) game::WriteDouble(game::B().balance, bal + perMin / 60.0 * ((now - lastPay) / 1000.0));
             lastPay = now;
         }
     }
@@ -122,7 +122,7 @@ struct Economy : Feature {
         ImGui::EndDisabled();
 
         float fee = 0;
-        game::Read(game::off::respawn_fee, fee);
+        game::Read(game::B().respawn_fee, fee);
         char hint[96]; snprintf(hint, sizeof hint, "Respawning normally costs $%.0f. This makes it free.", feeOrig >= 0 ? feeOrig : fee);
         ui::Toggle("Free recovery", &freeRecovery, hint);
 

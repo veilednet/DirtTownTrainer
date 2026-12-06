@@ -15,27 +15,16 @@ namespace {
     uintptr_t g_stackLo = 0, g_stackHi = 0;            // main thread stack, committed part
     uintptr_t g_exe = reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
 
-    namespace rva {
-        constexpr uintptr_t place_at = 0xE81E90;
-        constexpr uintptr_t ground = 0xC4FB90;
-        constexpr uintptr_t classes = 0x14C78;         // session: vector<const string*>, class per machine
-        constexpr uintptr_t can_spawn = 0xC877F0;      // const char*(session, int player, const string& cls)
-        constexpr uintptr_t spawn = 0xFD65D0;          // int(session, const string& cls): out of the depot
-    }
+    // The game's routines used here (build.h has each build's address and first 16 bytes; game::Fn
+    // checks them, so after a game update the call is switched off instead of crashing the game):
+    //   B().can_spawn  const char*(session, int player, const string& cls): why not, or null
+    //   B().spawn      int(session, const string& cls): out of the depot
+    //   B().classes    session: vector<const string*>, the class of each machine
 
     // libstdc++ std::string and std::vector<std::string>, as the game's code expects them
     struct GStr { const char* p; size_t len; union { char buf[16]; size_t cap; }; };
-    const unsigned char kCanSpawnProlog[] = { 0x48, 0x83, 0xEC, 0x48, 0x49, 0x89, 0xCB, 0x41, 0x89, 0xD1, 0x49, 0x83, 0x78, 0x08, 0x0F, 0x74 };
-    const unsigned char kSpawnProlog[] = { 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x55, 0x57, 0x56, 0x53, 0x48, 0x81, 0xEC, 0x10, 0x01, 0x00 };
     using CanSpawnFn = const char*(*)(void* session, int player, const GStr* cls);
     using SpawnFn = int(*)(void* session, const GStr* cls);
-
-    // does the game's code at this rva start with these 16 bytes? Guarded: after a game update the
-    // address may not even be mapped, and that must switch the action off, not crash the game.
-    bool Same(uintptr_t at, const unsigned char* bytes) {
-        __try { return !memcmp(reinterpret_cast<const void*>(g_exe + at), bytes, 16); }
-        __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
-    }
 
     // a string the game can read (short names only: they fit the in-place buffer)
     bool MakeStr(GStr& s, const char* text) {
@@ -45,14 +34,7 @@ namespace {
         return true;
     }
 
-    bool SpawnReady() {
-        static int ok = -1;
-        if (ok < 0) ok = Same(rva::can_spawn, kCanSpawnProlog) && Same(rva::spawn, kSpawnProlog);
-        return ok == 1;
-    }
-
-    const unsigned char kPlaceProlog[] = { 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x55, 0x57, 0x56, 0x53, 0x48, 0x81, 0xEC, 0x78 };
-    const unsigned char kGroundProlog[] = { 0xC5, 0xE0, 0x57, 0xDB, 0x44, 0x8B, 0x81, 0x18, 0x2B, 0x00, 0x00, 0xC5, 0xFA, 0x10, 0xA1, 0xDC };
+    bool SpawnReady() { return game::Fn(game::B().can_spawn) && game::Fn(game::B().spawn); }
 
     using PlaceFn = void(*)(void* session, size_t machine, const double* pos, float yaw, void* opt);
     using GroundFn = float(*)(void* session, float x, float z);
@@ -99,16 +81,17 @@ namespace {
     bool Sane(uintptr_t s) {
         __try {
             uintptr_t b, e;
-            if (!Vec(s + game::off::machines, b, e) || !b || (e - b) % 8 || e - b > 8 * 1024) return false;
+            const game::Build& L = game::B();
+            if (!Vec(s + L.machines, b, e) || !b || (e - b) % 8 || e - b > 8 * 1024) return false;
             size_t n = (e - b) / 8;
-            size_t wb = *reinterpret_cast<size_t*>(s + game::off::walker_base);
-            int lp = *reinterpret_cast<int*>(s + game::off::local_player);
+            size_t wb = *reinterpret_cast<size_t*>(s + L.walker_base);
+            int lp = *reinterpret_cast<int*>(s + L.local_player);
             if (lp < 0 || lp > 15 || wb + lp >= n) return false;
-            if (!Vec(s + game::off::crew_pay, b, e) || !b || e == b || (e - b) % 4 || e - b > 64) return false;
-            if (!Vec(s + game::off::recovery_list, b, e) || (e - b) % 8) return false;
-            double bal = *reinterpret_cast<double*>(s + game::off::balance);
+            if (!Vec(s + L.crew_pay, b, e) || !b || e == b || (e - b) % 4 || e - b > 64) return false;
+            if (!Vec(s + L.recovery_list, b, e) || (e - b) % 8) return false;
+            double bal = *reinterpret_cast<double*>(s + L.balance);
             if (!std::isfinite(bal) || std::fabs(bal) > 1e12) return false;
-            uintptr_t w = reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(s + game::off::machines))[wb + lp];
+            uintptr_t w = reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(s + L.machines))[wb + lp];
             if (!w) return false;
             const char* name = *reinterpret_cast<const char**>(w + game::off::m_name);
             size_t len = *reinterpret_cast<size_t*>(w + game::off::m_name + 8);
@@ -120,7 +103,7 @@ namespace {
 
     uintptr_t Scan() {
         if (!g_stackHi || !g_stackLo) return 0;
-        const uintptr_t need = 0x16600;                // the session's size, roughly
+        const uintptr_t need = 0x16A00;                // past the session's figures the scan checks
         for (uintptr_t s = (g_stackHi - need) & ~uintptr_t(31); s >= g_stackLo; s -= 32)
             if (Sane(s)) return s;
         return 0;
@@ -141,17 +124,17 @@ namespace game {
         }
         if (now - g_lastSearch < 1000) return;         // stack scan is not free; retry once a second
         g_lastSearch = now;
+        // a game build the trainer does not know keeps its figures in other places: writing to the known
+        // ones could break the site, so the trainer leaves the game alone until it is updated
+        if (!Ready()) {
+            snprintf(g_status, sizeof g_status, "this game build is not one the trainer knows: the trainer stays off");
+            static bool told = false;
+            if (!told) { told = true; Log("%s (%s)", g_status, BuildName()); }
+            return;
+        }
         if (!FindMainThread()) { snprintf(g_status, sizeof g_status, "main thread not found"); return; }
         uintptr_t s = Scan();
         if (!s) { snprintf(g_status, sizeof g_status, "no site loaded"); return; }
-        // a game build other than the one the trainer was made for keeps its figures in other places: writing
-        // to the old ones could break the site, so the trainer leaves the game alone until it is updated
-        if (!Ready()) {
-            snprintf(g_status, sizeof g_status, "this game build is not the one the trainer knows: the trainer stays off");
-            static bool told = false;
-            if (!told) { told = true; Log("%s", g_status); }
-            return;
-        }
         g_session = s;
         snprintf(g_status, sizeof g_status, "session at stack top - 0x%llX", static_cast<unsigned long long>(g_stackHi - s));
     }
@@ -165,7 +148,6 @@ namespace game {
 #endif
     const char* Status() { return g_status; }
     uintptr_t Exe() { return g_exe; }
-    bool Prolog(uintptr_t rva, const unsigned char* bytes16) { return Same(rva, bytes16); }
     bool OnMainThread() { return g_mainTid && GetCurrentThreadId() == g_mainTid; }
 
     bool CopyIn(uintptr_t addr, void* dst, size_t n) {
@@ -178,21 +160,17 @@ namespace game {
         __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
     }
 
-    bool Ready() {
-        static int ok = -1;
-        if (ok < 0) ok = Same(rva::place_at, kPlaceProlog) && Same(rva::ground, kGroundProlog);
-        return ok == 1;
-    }
+    bool Ready() { return Known(); }
 
     size_t MachineCount() {
         uintptr_t be[2];
-        if (!Read(off::machines, be) || be[1] < be[0]) return 0;
+        if (!Read(B().machines, be) || be[1] < be[0]) return 0;
         return (be[1] - be[0]) / 8;
     }
 
     uintptr_t Machine(size_t i) {
         uintptr_t b, m = 0;
-        if (i >= MachineCount() || !Read(off::machines, b)) return 0;
+        if (i >= MachineCount() || !Read(B().machines, b)) return 0;
         ReadAt(b + i * 8, m);
         return m;
     }
@@ -222,17 +200,17 @@ namespace game {
 
     size_t PlayerMachine() {
         size_t wb = 0; int lp = 0;
-        Read(off::walker_base, wb); Read(off::local_player, lp);
+        Read(B().walker_base, wb); Read(B().local_player, lp);
         return wb + lp;
     }
 
     uintptr_t Walker() { return Session() ? Machine(PlayerMachine()) : 0; }
 
     int Seat() {
-        // session + 0x1506C: the machine the local player controls (their walker on foot); the game's
+        // B().controlled: the machine the local player controls (their walker on foot); the game's
         // own code reads it. The walker's seat field is the fallback.
         int s = -1;
-        if (Read(off::controlled, s) && s >= 0 && static_cast<size_t>(s) < MachineCount() && Machine(s)) {
+        if (Read(B().controlled, s) && s >= 0 && static_cast<size_t>(s) < MachineCount() && Machine(s)) {
             if (static_cast<size_t>(s) == PlayerMachine()) return -1;
             return s;
         }
@@ -249,9 +227,10 @@ namespace game {
             return true;
         }
 #endif
-        if (!Session() || !Ready()) return false;
+        uintptr_t fn = Fn(B().ground_height);
+        if (!Session() || !fn) return false;
         __try {
-            y = reinterpret_cast<GroundFn>(g_exe + rva::ground)(reinterpret_cast<void*>(Session()), float(x), float(z));
+            y = reinterpret_cast<GroundFn>(fn)(reinterpret_cast<void*>(Session()), float(x), float(z));
             return std::isfinite(y);
         } __except (EXCEPTION_EXECUTE_HANDLER) {
             return false;
@@ -260,7 +239,7 @@ namespace game {
 
     bool MapRect(double& x0, double& z0, double& x1, double& z1) {
         int b[4]; float m;
-        if (!Read(off::map_blocks, b) || !Read(off::block_m, m) || !(m > 0)) return false;
+        if (!Read(B().map_blocks, b) || !Read(B().block_m, m) || !(m > 0)) return false;
         x0 = b[0] * double(m); z0 = b[1] * double(m);
         x1 = (b[0] + b[2]) * double(m); z1 = (b[1] + b[3]) * double(m);
         return x1 > x0 && z1 > z0;
@@ -271,7 +250,7 @@ namespace game {
     // (what the game's own "built again as the site placed it" reads).
     bool SiteSpot(size_t machine, Vec3& p, float& yawRad) {
         uintptr_t node = 0, row = 0;
-        if (!Read(0x15698, node)) return false;
+        if (!Read(B().roster, node)) return false;
         for (int depth = 0; node && depth < 64; ++depth) {
             size_t key;
             if (!ReadAt(node + 0x20, key)) return false;
@@ -288,12 +267,10 @@ namespace game {
     }
 
     namespace {
-        constexpr uintptr_t kTruckLeaves = 0xF24FB0;   // void(session, truck record*)
-        const unsigned char kLeavesProlog[] = { 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x55, 0x57, 0x56, 0x53, 0x48, 0x81, 0xEC, 0x38 };
         // the records, checked: a whole number of them, at most 8, each naming two live machines
         int TruckRecords(uintptr_t recs[], int max) {
             uintptr_t be[2];
-            if (!Read(0x14ED0, be) || be[1] < be[0] || (be[1] - be[0]) % 0xF0 || (be[1] - be[0]) / 0xF0 > 8) return 0;
+            if (!Read(B().loadout_trucks, be) || be[1] < be[0] || (be[1] - be[0]) % 0xF0 || (be[1] - be[0]) / 0xF0 > 8) return 0;
             int n = 0;
             for (uintptr_t r = be[0]; r < be[1] && n < max; r += 0xF0) {
                 int pair[2];
@@ -312,15 +289,14 @@ namespace game {
     }
 
     bool LoadoutSendOut(size_t truck) {
-        static int ok = -1;
-        if (ok < 0) ok = Same(kTruckLeaves, kLeavesProlog);
-        if (!Session() || ok != 1 || !OnMainThread()) return false;
+        uintptr_t fn = Fn(B().truck_leaves);                      // void(session, truck record*)
+        if (!Session() || !fn || !OnMainThread()) return false;
         uintptr_t recs[8]; int n = TruckRecords(recs, 8);
         for (int i = 0; i < n; ++i) {
             int t = -1; unsigned char state = 0;
             if (!ReadAt(recs[i] + 0x40, t) || size_t(t) != truck || !ReadAt(recs[i], state) || state == 0) continue;   // 0: already away
             __try {
-                reinterpret_cast<void(*)(void*, void*)>(g_exe + kTruckLeaves)(reinterpret_cast<void*>(Session()), reinterpret_cast<void*>(recs[i]));
+                reinterpret_cast<void(*)(void*, void*)>(fn)(reinterpret_cast<void*>(Session()), reinterpret_cast<void*>(recs[i]));
                 return true;
             } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
         }
@@ -329,16 +305,18 @@ namespace game {
 
     int Owner(size_t machine) {
         uintptr_t be[2]; int who = -1;
-        if (!Read(0x15138, be) || be[1] < be[0] || machine >= (be[1] - be[0]) / 4) return -1;
+        if (!Read(B().owners, be) || be[1] < be[0] || machine >= (be[1] - be[0]) / 4) return -1;
         return ReadAt(be[0] + machine * 4, who) ? who : -1;
     }
 
     bool Camera(Vec3& pos, float& yaw, float& pitch, float* fovDeg) {
         if (!Session()) return false;
-        static const uintptr_t backs[] = { 0x1B0B0, 0x1B0C0 };                  // the loop's rsp, by alignment
+        // session = align32(rsp + loop_session) and rsp is 16-aligned: rsp is session - back for one of these
+        const uintptr_t L = B().loop_session;
+        const uintptr_t backs[] = { (L & ~uintptr_t(31)), ((16 + L) & ~uintptr_t(31)) - 16 };
         for (uintptr_t back : backs) {
             uintptr_t view;
-            if (!ReadAt(Session() - back + 0x418, view) || view % 8 || !InStack(view)) continue;
+            if (!ReadAt(Session() - back + B().loop_view, view) || view % 8 || !InStack(view)) continue;
             double p[3]; float a[3];
             if (!CopyIn(view, p, sizeof p) || !CopyIn(view + 0x20, a, sizeof a)) continue;
             if (!(a[2] > 1 && a[2] < 179) || !std::isfinite(a[0]) || !std::isfinite(a[1])) continue;
@@ -350,10 +328,11 @@ namespace game {
     }
 
     bool Place(size_t machine, const Vec3& p, float yaw) {
-        if (!Session() || !Ready() || !OnMainThread() || !Machine(machine)) return false;
+        uintptr_t fn = Fn(B().place_at);
+        if (!Session() || !fn || !OnMainThread() || !Machine(machine)) return false;
         __try {
             alignas(32) double pos[4] = { p.x, p.y, p.z, p.z };
-            reinterpret_cast<PlaceFn>(g_exe + rva::place_at)(reinterpret_cast<void*>(Session()), machine, pos, yaw, nullptr);
+            reinterpret_cast<PlaceFn>(fn)(reinterpret_cast<void*>(Session()), machine, pos, yaw, nullptr);
             return true;
         } __except (EXCEPTION_EXECUTE_HANDLER) {
             return false;
@@ -362,7 +341,7 @@ namespace game {
 
     bool MachineClass(size_t i, char* out, size_t n) {
         uintptr_t be[2], sp, p; size_t len;
-        if (!Read(rva::classes, be) || be[1] < be[0] || i >= (be[1] - be[0]) / 8) return false;
+        if (!Read(B().classes, be) || be[1] < be[0] || i >= (be[1] - be[0]) / 8) return false;
         if (!ReadAt(be[0] + i * 8, sp) || !sp || !ReadAt(sp, p) || !ReadAt(sp + 8, len) || len >= n) return false;
         if (!CopyIn(p, out, len)) return false;
         out[len] = 0;
@@ -374,15 +353,15 @@ namespace game {
         if (!SpawnReady()) return "this game build is not the one the trainer knows";
         if (!OnMainThread()) return "not on the game thread";
         GStr s; if (!MakeStr(s, cls)) return "name too long";
-        int player = 0; Read(off::local_player, player);
-        __try { return reinterpret_cast<CanSpawnFn>(g_exe + rva::can_spawn)(reinterpret_cast<void*>(Session()), player, &s); }
+        int player = 0; Read(B().local_player, player);
+        __try { return reinterpret_cast<CanSpawnFn>(Fn(B().can_spawn))(reinterpret_cast<void*>(Session()), player, &s); }
         __except (EXCEPTION_EXECUTE_HANDLER) { return "the game raised an error"; }
     }
 
     int BringOut(const char* cls) {
         if (CanBringOut(cls)) return -1;
         GStr s; if (!MakeStr(s, cls)) return -1;
-        __try { return reinterpret_cast<SpawnFn>(g_exe + rva::spawn)(reinterpret_cast<void*>(Session()), &s); }
+        __try { return reinterpret_cast<SpawnFn>(Fn(B().spawn))(reinterpret_cast<void*>(Session()), &s); }
         __except (EXCEPTION_EXECUTE_HANDLER) { return -1; }
     }
 }

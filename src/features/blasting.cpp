@@ -1,4 +1,5 @@
-// Blasting: the belt's drill and dynamite. The game reads rock.toml into the session:
+// Blasting: the belt's drill and dynamite. The game reads rock.toml into the session (offsets of the public
+// build; build.h has where each build keeps the two blocks, and the blast fields that moved in staging):
 //   [belt]  session + 0x1133C: reach, depth, drill_s, soft_speed, pick_radius, fire_s, safe_m, int max_charges, wet_m
 //   [blast] session + 0x5988:  radius +0, throw_speed +4, crater_radius +0x34, crater_depth +0x38, launch_max +0x54,
 //                              spray_up +0x60, spray_out +0x64, soil_radius +0x6C, soil_depth +0x70,
@@ -16,17 +17,36 @@
 #include <cstdio>
 
 namespace {
-    constexpr uintptr_t kBelt = 0x1133C, kBlast = 0x5988, kMaxCharges = kBelt + 0x1C;
     constexpr uintptr_t kPushS = 0x398, kRaiseLen = 0x3AC, kPlaceLen = 0x3B0;   // in the avatar config
     constexpr int kUnlimited = 100000;
     constexpr float kTick = 1.0f / 60.0f, kPushFast = 0.02f, kClipFast = 0.05f;
 
     enum { Reach, Depth, DrillS, FireS, SafeM, Radius, CraterR, CraterD, SoilR, SoilD, RockSoilR, RockSoilD,
            Throw, LaunchMax, SprayUp, SprayOut, NFields };
-    const uintptr_t kOff[NFields] = {
-        kBelt + 0x00, kBelt + 0x04, kBelt + 0x08, kBelt + 0x14, kBelt + 0x18,
-        kBlast + 0x00, kBlast + 0x34, kBlast + 0x38, kBlast + 0x6C, kBlast + 0x70, kBlast + 0x78, kBlast + 0x7C,
-        kBlast + 0x04, kBlast + 0x54, kBlast + 0x60, kBlast + 0x64 };
+    // where each figure is: the belt and blast blocks, and the blast block's fields, depend on the game's build (build.h)
+    uintptr_t Off(int f) {
+        const game::Build& L = game::B();
+        const uintptr_t belt = L.belt, blast = L.blast;
+        switch (f) {
+        case Reach: return belt + 0x00;
+        case Depth: return belt + 0x04;
+        case DrillS: return belt + 0x08;
+        case FireS: return belt + 0x14;
+        case SafeM: return belt + 0x18;
+        case Radius: return blast + 0x00;
+        case Throw: return blast + 0x04;
+        case CraterR: return blast + L.blast_crater;
+        case CraterD: return blast + L.blast_crater + 4;
+        case LaunchMax: return blast + L.blast_launch;
+        case SprayUp: return blast + L.blast_spray;
+        case SprayOut: return blast + L.blast_spray + 4;
+        case SoilR: return blast + L.blast_soil;
+        case SoilD: return blast + L.blast_soil + 4;
+        case RockSoilR: return blast + L.blast_rock_soil;
+        default: return blast + L.blast_rock_soil + 4;    // RockSoilD
+        }
+    }
+    uintptr_t MaxCharges() { return game::B().belt + 0x1C; }
 }
 
 struct Blasting : Feature {
@@ -93,11 +113,11 @@ struct Blasting : Feature {
         // Read this site's own figures before anything is changed. A figure that still holds exactly what we wrote
         // (the site was lost for a moment and found again) keeps the original noted before, so nothing compounds.
         if (!have) {
-            int m; float v[NFields]; bool ok = game::Read(kMaxCharges, m);
+            int m; float v[NFields]; bool ok = game::Read(MaxCharges(), m);
             if (ok && wroteSet && m == wroteMax) m = origMax;
             ok = ok && m >= 0 && m <= 1000;
             for (int f = 0; ok && f < NFields; ++f) {
-                ok = game::Read(kOff[f], v[f]);
+                ok = game::Read(Off(f), v[f]);
                 if (ok && wroteSet && v[f] == wrote[f]) v[f] = orig[f];
                 ok = ok && std::isfinite(v[f]) && v[f] >= 0 && v[f] <= 100000;
             }
@@ -106,11 +126,11 @@ struct Blasting : Feature {
         }
         if (have) {
             int wantMax = !restore && unlimited ? kUnlimited : origMax, m;
-            if (game::Read(kMaxCharges, m) && m != wantMax) game::Write(kMaxCharges, wantMax);
+            if (game::Read(MaxCharges(), m) && m != wantMax) game::Write(MaxCharges(), wantMax);
             wroteMax = wantMax;
             for (int f = 0; f < NFields; ++f) {
                 float want = Want(f, restore), cur;
-                if (game::Read(kOff[f], cur) && cur != want) game::Write(kOff[f], want);
+                if (game::Read(Off(f), cur) && cur != want) game::Write(Off(f), want);
                 wrote[f] = want;
             }
             wroteSet = true;

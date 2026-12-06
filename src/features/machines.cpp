@@ -100,7 +100,7 @@ struct Machines : Feature {
     }
     static bool Fixture(size_t i) { char name[64]; return game::MachineName(i, name, sizeof name) && Fixture(name); }
     // another player's machine (in someone's multiplayer game): yours to look at, not to move
-    static bool Theirs(size_t i) { int me = 0, who = game::Owner(i); game::Read(game::off::local_player, me); return who >= 0 && who != me; }
+    static bool Theirs(size_t i) { int me = 0, who = game::Owner(i); game::Read(game::B().local_player, me); return who >= 0 && who != me; }
 
     // Where the site put its feeder. Valley's is known from its site file (valley.toml: feeder at
     // x 297.367 z 205.411 yaw -90) and the game's own log ("feeder anchored at (297.37, 31.21, 205.41)");

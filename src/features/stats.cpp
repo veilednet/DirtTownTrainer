@@ -23,8 +23,8 @@ struct Stats : Feature {
 
     void Begin() {
         session = game::Session(); start = GetTickCount64();
-        game::Read(game::off::total_sales, sales0); game::Read(game::off::recovery_paid, paid0);
-        game::Read(game::off::balance, bal0);
+        game::Read(game::B().total_sales, sales0); game::Read(game::B().recovery_paid, paid0);
+        game::Read(game::B().balance, bal0);
         lastSales = sales0; driven = walked = 0; loads = 0; haveLast = false;
     }
 
@@ -32,7 +32,7 @@ struct Stats : Feature {
         if (!game::Session()) { session = 0; return; }
         if (session != game::Session()) Begin();
         double s;
-        if (game::Read(game::off::total_sales, s) && s > lastSales + 0.5) { ++loads; lastSales = s; }
+        if (game::Read(game::B().total_sales, s) && s > lastSales + 0.5) { ++loads; lastSales = s; }
         game::Vec3 p;
         if (tp::PlayerPos(p)) {
             if (haveLast) {
@@ -47,7 +47,7 @@ struct Stats : Feature {
     void Draw() override {
         if (!game::Session()) { ui::Hint("Load into a site to see stats."); return; }
         double sales = 0, paid = 0, bal = 0;
-        game::Read(game::off::total_sales, sales); game::Read(game::off::recovery_paid, paid); game::Read(game::off::balance, bal);
+        game::Read(game::B().total_sales, sales); game::Read(game::B().recovery_paid, paid); game::Read(game::B().balance, bal);
         double hours = (GetTickCount64() - start) / 3600000.0;
         double earned = sales - sales0, fees = paid - paid0, change = bal - bal0;
         int mins = int(hours * 60);

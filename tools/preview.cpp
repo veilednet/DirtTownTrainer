@@ -103,9 +103,9 @@ int main(int argc, char** argv) {
     {
         auto put = [](size_t off, auto v) { memcpy(&fake[off], &v, sizeof v); };
         const uintptr_t base = reinterpret_cast<uintptr_t>(fake.data());
-        put(game::off::balance, 248350.0);
-        put(game::off::map_blocks, int(0)); put(game::off::map_blocks + 4, int(0));
-        put(game::off::map_blocks + 8, int(40)); put(game::off::map_blocks + 12, int(40)); put(game::off::block_m, 16.0f);
+        put(game::B().balance, 248350.0);
+        put(game::B().map_blocks, int(0)); put(game::B().map_blocks + 4, int(0));
+        put(game::B().map_blocks + 8, int(40)); put(game::B().map_blocks + 12, int(40)); put(game::B().block_m, 16.0f);
         put(0x804, 0.0f); put(0x80C, 14.0f); put(0x860, 0.0f); put(0x864, 0.25f); put(0x884, (unsigned char)0); put(0x828, 0.08f);
         const float belt[] = { 2.5f, 1.5f, 20, 1, 0.5f, 1.0f, 10 };
         for (int i = 0; i < 7; ++i) put(0x1133C + 4 * i, belt[i]);

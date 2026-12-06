@@ -1,4 +1,4 @@
-// The sell point's trucks. The game reads loadout.toml into the session (session + 0x14F70):
+// The sell point's trucks. The game reads loadout.toml into the session (B().loadout, 0x14F70 in the public build):
 //   cruise_mps +0, lat_accel +0xC, brake_decel +0x10, fill_m3 +0x14, idle_s +0x18, leave_m3 +0x1C, settle_s +0x20
 // A truck drives off when its tipper is full (fill_m3), or when nothing has gone in for idle_s seconds.
 #include "../feature.h"
@@ -10,9 +10,9 @@
 #include <cstdio>
 
 namespace {
-    constexpr uintptr_t kLoadout = 0x14F70;
     enum { Cruise, LatAccel, Brake, Idle, Settle, NL };
-    const uintptr_t kOff[NL] = { kLoadout + 0x00, kLoadout + 0x0C, kLoadout + 0x10, kLoadout + 0x18, kLoadout + 0x20 };
+    // the load-out block is at another place in each build of the game (build.h); its fields are not
+    uintptr_t Off(int f) { static const uintptr_t at[NL] = { 0x00, 0x0C, 0x10, 0x18, 0x20 }; return game::B().loadout + at[f]; }
 }
 
 struct Loadout : Feature {
@@ -41,7 +41,7 @@ struct Loadout : Feature {
         if (!have) {
             float v[NL]; bool ok = true;
             for (int f = 0; ok && f < NL; ++f) {
-                ok = game::Read(kOff[f], v[f]);
+                ok = game::Read(Off(f), v[f]);
                 if (ok && wroteSet && v[f] == wrote[f]) v[f] = orig[f];
                 ok = ok && std::isfinite(v[f]) && v[f] > 0.01f && v[f] < 1000;
             }
@@ -53,7 +53,7 @@ struct Loadout : Feature {
         bool q = quick && !restore && idle < orig[Idle];
         float want[NL] = { orig[Cruise] * k, orig[LatAccel] * k, orig[Brake] * k,
                            q ? idle : orig[Idle], q ? orig[Settle] * idle / orig[Idle] : orig[Settle] };
-        for (int f = 0; f < NL; ++f) { float cur; if (game::Read(kOff[f], cur) && cur != want[f]) game::Write(kOff[f], want[f]); wrote[f] = want[f]; }
+        for (int f = 0; f < NL; ++f) { float cur; if (game::Read(Off(f), cur) && cur != want[f]) game::Write(Off(f), want[f]); wrote[f] = want[f]; }
         wroteSet = true;
     }
     void Tick() override { Apply(false); }

@@ -10,15 +10,21 @@ Run build.bat and modloader\build.bat first.
     python package.py                       writes the zip
     python package.py --install             also copies the files into the game folder (close the game first)
     python package.py --install "D:\Games\Dirt Town"   ... into that folder
+    python package.py --loader PATH         packs that version.dll instead of modloader/build's
+                                            (to ship a released loader while a newer one is in the works)
 
 The game folder for --install, when none is given: %DIRT_TOWN_DIR%, then the folder this project sits in
 (when it is <game>\mods\<this>), then Steam's own library list.
 """
 import os, pathlib, re, shutil, sys, zipfile
 
-VERSION = '1.0'
+VERSION = '1.1'
 HERE = pathlib.Path(__file__).resolve().parent
 LOADER = HERE / 'modloader' / 'build' / 'version.dll'
+if '--loader' in sys.argv:
+    i = sys.argv.index('--loader')
+    LOADER = pathlib.Path(sys.argv[i + 1]).resolve()
+    del sys.argv[i:i + 2]
 DLL = HERE / 'build' / 'dt_internal.dll'
 FONTS = sorted((HERE / 'assets' / 'fonts').glob('*.ttf'))
 
@@ -26,7 +32,8 @@ README = '''Dirt Town Trainer, version {v}
 
 An in-game menu for Dirt Town, drawn in the game's own paper-and-ink look: money, walking
 and flying, vehicle power and brakes, hydraulics, teleports, a machine list,
-a map with waypoints, weather and time of day, an overlay and game speed. Meant for single-player sites.
+a map with waypoints, weather and time of day, dirt bike and tow chains, an overlay and game speed.
+Meant for single-player sites.
 
 INSTALL
   Unzip into the Dirt Town game folder (Steam: right-click Dirt Town, Manage,
@@ -60,7 +67,8 @@ UNINSTALL
   Delete the mods/trainer folder. Delete version.dll too if no other mod needs it.
 
 NOTES
-  Built for Dirt Town 0.1.0. If the game updates, the menu says "game version not supported"
+  Built for Dirt Town 0.1.0, both Steam branches: public (32f1c090b71d) and the staging beta
+  (6681a977bee2). The trainer reads which one is running at start. If the game updates, the menu says "game version not supported"
   and the trainer leaves the game alone (nothing is changed, nothing can break your site)
   until a trainer update for the new version is out.
   Money tab, Shop: "Sell every machine at the station" puts the machines the game ships but

@@ -5,10 +5,11 @@
 **An in-game cheat menu for [Dirt Town](https://store.steampowered.com/search/?term=Dirt%20Town), styled to look like the game's own paper notes.**
 
 Money · teleports and fly · engine and hydraulics power · a map with waypoints · weather, snow and time of day ·
-dynamite and drilling · game speed · HUD overlays. Every hotkey can be changed.
+dynamite and drilling · dirt bike and tow chains · game speed · HUD overlays. Every hotkey can be changed.
+Works on both Steam branches of the game: the public one and the staging beta.
 
 [![Download](https://img.shields.io/github/v/release/veilednet/DirtTownTrainer?label=download&style=for-the-badge&color=2b2b2b)](https://github.com/veilednet/DirtTownTrainer/releases/latest)
-![Game version](https://img.shields.io/badge/Dirt%20Town-0.1.0-6b8e23?style=for-the-badge)
+![Game version](https://img.shields.io/badge/Dirt%20Town-0.1.0%20public%20%26%20staging-6b8e23?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/Windows-x64-0078d4?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey?style=for-the-badge)
 
@@ -34,7 +35,7 @@ dynamite and drilling · game speed · HUD overlays. Every hotkey can be changed
 
 ## Install
 
-1. Download **`DirtTownTrainer_1.0.zip`** from the [latest release](https://github.com/veilednet/DirtTownTrainer/releases/latest).
+1. Download **`DirtTownTrainer_1.1.zip`** from the [latest release](https://github.com/veilednet/DirtTownTrainer/releases/latest).
 2. Open the game folder: in Steam, right-click **Dirt Town** → **Manage** → **Browse local files**.
 3. Unzip everything **into that folder**, so `version.dll` sits next to `dirttown.exe`:
 
@@ -108,6 +109,8 @@ The trainer remembers your settings, saved spots, waypoints, keys and where you 
 |---|---|
 | <img src="docs/images/engine.png" width="420"> | **Engine**: engine power, top speed and brakes for every machine, a hold-to-boost key, presets (Stock / Fast ×2 / Monster ×5), and **unflip**. |
 | <img src="docs/images/arms.png" width="420"> | **Arms**: hydraulic speed and strength for excavators, loaders, dozer blades, hooklifts, hauler beds and the pickup's winch. |
+| <img src="docs/images/bike.png" width="420"> | **Bike**: **Stay on the bike**. Hard landings and hits no longer throw you off the dirt bike. |
+| <img src="docs/images/chains.png" width="420"> | **Chains** *(staging branch)*: **Chains never snap**, for tow chains and winch lines, and **More tow chains**, so the site holds 64 before the oldest is put away. The public branch's chains never snap and have no limit, so there is nothing to change there. |
 
 ### 🌍 World
 
@@ -145,7 +148,7 @@ More for mod authors: [`modloader/README.md`](modloader/README.md).
 
 ## Compatibility and safety
 
-- **Built for Dirt Town 0.1.0** (the Direct3D 12 renderer the game uses).
+- **Built for Dirt Town 0.1.0, both Steam branches:** the public one (build `32f1c090b71d`) and the **staging** beta (build `6681a977bee2`). At start the trainer reads which build is running and uses that build's addresses; the menu's status line shows it when you hover it. Pages for things only one branch has say so on the other.
 - **Game updates are handled safely.** The trainer checks the game's code before it touches anything. If the game has been updated, the menu says **"GAME VERSION NOT SUPPORTED · THE TRAINER STAYS OFF"** and changes nothing, so it cannot break your site. Wait for a trainer update.
 - **Everything can be undone.** Delete (or *Switch everything off*) puts every value back. Unloading the trainer does the same.
 - **Multiplayer:** the trainer is meant for single-player. In someone else's game, the host controls the weather, snow and other shared things, and those pages are greyed out. Never use it to spoil someone else's game.
@@ -158,7 +161,7 @@ More for mod authors: [`modloader/README.md`](modloader/README.md).
 |---|---|
 | No "Trainer ready" note, and Insert does nothing | Check that `version.dll` is next to `dirttown.exe` and not inside a sub-folder. Open `mods\modloader.log`: it should say `code mod loaded: ...dt_trainer.dll`. |
 | `modloader.log` is missing | The loader didn't start. Your antivirus may have quarantined `version.dll`: restore it and add an exception for the game folder. |
-| "Game version not supported" | The game has updated. The trainer stays off until a new release. |
+| "Game version not supported" | The game has updated (on the branch you play). The trainer stays off until a new release. The log names the build it found. |
 | Snow comes back after Melt it all | It's still snowing and freezing. Pick **Clear** on **World → Weather** first. |
 | A hotkey clashes with the game | Change it on **Game → Keys**, clear it with **X**, or press **End** to turn all hotkeys off. |
 | The menu is too big or too small | Change **Menu size** on **Game → Trainer**. |
@@ -187,7 +190,7 @@ git clone --recursive https://github.com/veilednet/DirtTownTrainer.git
 cd DirtTownTrainer
 .\build.bat                 # -> build\dt_internal.dll   (the trainer)
 .\modloader\build.bat       # -> modloader\build\version.dll   (the loader)
-python package.py           # -> dist\DirtTownTrainer_1.0.zip
+python package.py           # -> dist\DirtTownTrainer_1.1.zip
 ```
 
 Dear ImGui is a git submodule (`third_party/imgui`, pinned to the docking-branch commit the trainer was built with). If you cloned without `--recursive`, run `git submodule update --init`. GitHub's "Source code" zips don't include submodules, so clone with git instead.

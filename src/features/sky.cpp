@@ -1,4 +1,5 @@
 // Wind, snow cover and how dark the night is.
+// Offsets below are the public build's; build.h has where each build keeps them.
 //   look settings at session + 0x253A8 (look.toml): snowfall.wind +0x2F0, wind_deg +0x2F4; rain.wind_m_s +0x354,
 //   wind_deg +0x358; night.tint +0x6E8 (rgb), night.moonlight +0x6F4 (rgb)
 //   snow cover: the game's own routine (dirttown.exe+0xC6B440: session, material number, metres), the one behind
@@ -27,18 +28,23 @@
 #include <map>
 
 namespace {
-    constexpr uintptr_t kLook = 0x253A8;
-    constexpr uintptr_t kSnowWind = kLook + 0x2F0, kSnowDeg = kLook + 0x2F4, kRainWind = kLook + 0x354, kRainDeg = kLook + 0x358;
-    constexpr uintptr_t kTint = kLook + 0x6E8, kMoon = kLook + 0x6F4;
-    constexpr uintptr_t kMaterials = 0x3090, kMaterialSize = 0x170;
-    constexpr uintptr_t kLaySnow = 0xC6B440;
-    constexpr uintptr_t kPending = 0x800, kSnowfall = 0x804, kAir = 0x80C, kMeltRate = 0x828, kSnowSteps = 0x22CBC, kThaw = 0x22CB8;
-    constexpr uintptr_t kRemote = 0x15134, kGuestFlag = 0x157EA;      // the game's own tick leaves the cover alone when either is set
+    // where the session keeps each of these depends on the game's build (build.h)
+    uintptr_t Look(uintptr_t o) { return game::B().look + o; }
+    uintptr_t SnowWind() { return Look(0x2F0); }
+    uintptr_t SnowDeg() { return Look(0x2F4); }
+    uintptr_t RainWind() { return Look(0x354); }
+    uintptr_t RainDeg() { return Look(0x358); }
+    uintptr_t Tint() { return Look(0x6E8); }
+    uintptr_t Moon() { return Look(0x6F4); }
+    uintptr_t Snowfall() { return game::B().weather + 0x04; }
+    uintptr_t Air() { return game::B().weather + 0x0C; }
+    uintptr_t MeltRate() { return game::B().weather + 0x28; }
+    uintptr_t Thaw() { return game::B().snow_thaw; }
+    uintptr_t SnowSteps() { return game::B().snow_thaw + 4; }
+    uintptr_t Ground() { return game::B().ground; }
+    constexpr uintptr_t kMaterialSize = 0x170;
     constexpr float kMeltFast = 4000.0f, kMeltAir = 25.0f;            // the weather's cover goes within a frame or two
-    constexpr uintptr_t kGround = 0x3830, kCellAt = 0x71F470, kPutCell = 0x737520, kTally = 0x1CA80, kCellM = 0x38DC;
     constexpr uint32_t kColumnsPerTick = 1u << 17;                   // 6.5 million columns on a big site: 50 frames
-    const unsigned char kCellAtProlog[16] = { 0x57, 0x56, 0x53, 0x4C, 0x8B, 0x89, 0x18, 0x08, 0x00, 0x00, 0x89, 0xD0, 0x41, 0x89, 0xD0, 0x31 };
-    const unsigned char kPutCellProlog[16] = { 0x41, 0x56, 0x57, 0x56, 0x53, 0x48, 0x83, 0xEC, 0x48, 0x8B, 0x7A, 0x04, 0x44, 0x8B, 0x0A, 0x48 };
 
     // the cell without its snow layer(s); false when it has none. The other layers keep their order.
     bool Unsnow(const unsigned char* in, unsigned char* out, int snow, double& metres) {
@@ -60,8 +66,9 @@ namespace {
     bool ClearColumns(uintptr_t ground, uint32_t from, uint32_t to, int snow, double& metres, uint32_t& cells) {
         using CellAt = unsigned char* (*)(uintptr_t, uint32_t);
         using PutCell = void (*)(uintptr_t, const int32_t*, const unsigned char*);
-        CellAt cellAt = reinterpret_cast<CellAt>(game::Exe() + kCellAt);
-        PutCell putCell = reinterpret_cast<PutCell>(game::Exe() + kPutCell);
+        CellAt cellAt = reinterpret_cast<CellAt>(game::Fn(game::B().cell_at));
+        PutCell putCell = reinterpret_cast<PutCell>(game::Fn(game::B().put_cell));
+        if (!cellAt || !putCell) return false;
         __try {
             const uint32_t w = *reinterpret_cast<uint32_t*>(ground + 0x9C), bw = *reinterpret_cast<uint32_t*>(ground + 0xA4);
             const uintptr_t levels = *reinterpret_cast<uintptr_t*>(ground + 0x1F8), pool = *reinterpret_cast<uintptr_t*>(ground + 0x230);
@@ -90,11 +97,11 @@ namespace {
             return true;
         } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
     }
-    const unsigned char kLaySnowProlog[16] = { 0x48, 0x83, 0xEC, 0x68, 0xC5, 0xF8, 0x57, 0xC0, 0xC5, 0xF8, 0x2F, 0xC2, 0x49, 0x89, 0xC9, 0x73 };
-
     bool CallLaySnow(uintptr_t session, int material, float metres) {
+        uintptr_t fn = game::Fn(game::B().lay_snow);
+        if (!fn) return false;
         __try {
-            reinterpret_cast<void (*)(uintptr_t, int, float)>(game::Exe() + kLaySnow)(session, material, metres);
+            reinterpret_cast<void (*)(uintptr_t, int, float)>(fn)(session, material, metres);
             return true;
         } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
     }
@@ -152,10 +159,10 @@ struct Sky : Feature {
         if (!s) return;
         if (!have) {
             float sw, sd, rw, rd, t[3], mo[3];
-            bool ok = Orig(kSnowWind, sw, oSnowW) && Orig(kSnowDeg, sd, oSnowD) && Orig(kRainWind, rw, oRainW) && Orig(kRainDeg, rd, oRainD)
+            bool ok = Orig(SnowWind(), sw, oSnowW) && Orig(SnowDeg(), sd, oSnowD) && Orig(RainWind(), rw, oRainW) && Orig(RainDeg(), rd, oRainD)
                    && Ok(sw, 200) && Ok(rw, 200) && std::isfinite(sd) && std::isfinite(rd);
             for (int i = 0; ok && i < 3; ++i)
-                ok = Orig(kTint + 4 * i, t[i], oTint[i]) && Orig(kMoon + 4 * i, mo[i], oMoon[i]) && Ok(t[i], 50) && Ok(mo[i], 50);
+                ok = Orig(Tint() + 4 * i, t[i], oTint[i]) && Orig(Moon() + 4 * i, mo[i], oMoon[i]) && Ok(t[i], 50) && Ok(mo[i], 50);
             if (!ok) return;
             oSnowW = sw; oSnowD = sd; oRainW = rw; oRainD = rd;
             for (int i = 0; i < 3; ++i) { oTint[i] = t[i]; oMoon[i] = mo[i]; }
@@ -163,34 +170,34 @@ struct Sky : Feature {
             if (!windMine) windDeg = oRainD < 0 ? 0 : oRainD > 360 ? 360 : oRainD;
         }
         bool wind = windMine && !restore;
-        Put(kSnowWind, wind ? oSnowW * windX : oSnowW); Put(kSnowDeg, wind ? windDeg : oSnowD);
-        Put(kRainWind, wind ? oRainW * windX : oRainW); Put(kRainDeg, wind ? windDeg : oRainD);
+        Put(SnowWind(), wind ? oSnowW * windX : oSnowW); Put(SnowDeg(), wind ? windDeg : oSnowD);
+        Put(RainWind(), wind ? oRainW * windX : oRainW); Put(RainDeg(), wind ? windDeg : oRainD);
         float k = restore ? 1.0f : night;
-        for (int i = 0; i < 3; ++i) { Put(kTint + 4 * i, oTint[i] * k); Put(kMoon + 4 * i, oMoon[i] * k); }
+        for (int i = 0; i < 3; ++i) { Put(Tint() + 4 * i, oTint[i] * k); Put(Moon() + 4 * i, oMoon[i] * k); }
     }
     bool MeltFigures(float& rate, float& air, float& fall, int& steps, int& thaw) {
-        return game::Read(kMeltRate, rate) && game::Read(kAir, air) && game::Read(kSnowfall, fall) && game::Read(kSnowSteps, steps)
-            && game::Read(kThaw, thaw) && Ok(rate, 100000) && std::isfinite(air) && air > -90 && air < 90 && Ok(fall, 1000)
+        return game::Read(MeltRate(), rate) && game::Read(Air(), air) && game::Read(Snowfall(), fall) && game::Read(SnowSteps(), steps)
+            && game::Read(Thaw(), thaw) && Ok(rate, 100000) && std::isfinite(air) && air > -90 && air < 90 && Ok(fall, 1000)
             && steps > -100000 && steps < 100000 && thaw >= 0;
     }
     bool HostOnly() {
         int remote = 0; unsigned char guest = 0;
-        return game::Read(kRemote, remote) && game::Read(kGuestFlag, guest) && (remote || guest);
+        return game::Read(game::B().local_player, remote) && game::Read(game::B().guest, guest) && (remote || guest);
     }
     uint32_t Columns() {
         uint32_t w = 0, d = 0;
-        if (!game::Read(kGround + 0x9C, w) || !game::Read(kGround + 0xA0, d) || !w || !d || w > 16384 || d > 16384) return 0;
+        if (!game::Read(Ground() + 0x9C, w) || !game::Read(Ground() + 0xA0, d) || !w || !d || w > 16384 || d > 16384) return 0;
         return w * d;
     }
     void StartMelt() {
         if (sky::melting || clearing) return;
         if (HostOnly()) { snprintf(note, sizeof note, "the host decides the snow in multiplayer"); return; }
         clearSnow = SnowMaterial(); clearEnd = Columns();
-        if (clearSnow < 0 || !clearEnd || !game::Prolog(kCellAt, kCellAtProlog) || !game::Prolog(kPutCell, kPutCellProlog)) {
+        if (clearSnow < 0 || !clearEnd || !game::Fn(game::B().cell_at) || !game::Fn(game::B().put_cell)) {
             snprintf(note, sizeof note, "this game version keeps its snow somewhere else"); return;
         }
         clearing = true; clearStart = GetTickCount64(); clearAt = 0; clearPass = 1; clearCells = passCells = 0; clearMetres = 0;
-        float m = 0; clearArea = game::Read(kCellM, m) && m > 0 && m < 10 ? double(m) * m : 0.0625;
+        float m = 0; clearArea = game::Read(game::B().block_m, m) && m > 0 && m < 10 ? double(m) * m : 0.0625;
         // the weather's own cover, if it has any depth: thawed alongside
         thawing = MeltFigures(mRate, mAir, mFall, mSteps, mThaw) && mSteps > 0;
         if (thawing) { sky::melting = true; mStart = mMoved = GetTickCount64(); }
@@ -201,7 +208,7 @@ struct Sky : Feature {
         if (!sky::melting) return;
         sky::melting = false; thawing = false;
         if (!write || game::Session() != seen) return;
-        game::Write(kMeltRate, mRate); game::Write(kAir, mAir); game::Write(kSnowfall, mFall);
+        game::Write(MeltRate(), mRate); game::Write(Air(), mAir); game::Write(Snowfall(), mFall);
     }
     void ThawTick() {
         if (!thawing) return;
@@ -211,21 +218,21 @@ struct Sky : Feature {
         if (steps != mSteps) { mSteps = steps; mMoved = now; }
         if (steps <= 0 || now - mMoved > 1000 || now - mStart > 15000) {
             thawing = false; sky::melting = false;
-            game::Write(kMeltRate, mRate); game::Write(kAir, mAir); game::Write(kSnowfall, mFall);
+            game::Write(MeltRate(), mRate); game::Write(Air(), mAir); game::Write(Snowfall(), mFall);
             return;
         }
-        Put(kMeltRate, kMeltFast); Put(kSnowfall, 0.0f);
-        if (air < kMeltAir) game::Write(kAir, kMeltAir);
+        Put(MeltRate(), kMeltFast); Put(Snowfall(), 0.0f);
+        if (air < kMeltAir) game::Write(Air(), kMeltAir);
     }
     void ClearTick() {
         if (!clearing) return;
         if (game::Session() != seen || !game::OnMainThread()) { if (game::Session() != seen) clearing = false; return; }
         uint32_t to = clearAt + kColumnsPerTick < clearEnd ? clearAt + kColumnsPerTick : clearEnd;
         double metres = 0; uint32_t cells = 0;
-        bool ok = ClearColumns(game::Session() + kGround, clearAt, to, clearSnow, metres, cells);
+        bool ok = ClearColumns(game::Session() + Ground(), clearAt, to, clearSnow, metres, cells);
         clearMetres += metres; clearCells += cells; passCells += cells;
         uintptr_t tb = 0, te = 0;                               // the site's own tally of snow goes down by what came out
-        if (metres > 0 && game::Read(kTally, tb) && game::Read(kTally + 8, te)
+        if (metres > 0 && game::Read(game::B().tally, tb) && game::Read(game::B().tally + 8, te)
             && tb && te > tb && (te - tb) / 8 > uintptr_t(clearSnow)) {
             double v = 0;
             if (game::ReadAt(tb + 8 * clearSnow, v) && std::isfinite(v)) { v -= metres * clearArea; game::CopyOut(tb + 8 * clearSnow, &v, sizeof v); }
@@ -253,7 +260,7 @@ struct Sky : Feature {
 
     int SnowMaterial() {
         uintptr_t b = 0, e = 0;
-        if (!game::Read(kMaterials, b) || !game::Read(kMaterials + 8, e) || !b || e < b || (e - b) % kMaterialSize || (e - b) / kMaterialSize > 256) return -1;
+        if (!game::Read(game::B().materials, b) || !game::Read(game::B().materials + 8, e) || !b || e < b || (e - b) % kMaterialSize || (e - b) / kMaterialSize > 256) return -1;
         for (uintptr_t i = 0; i < (e - b) / kMaterialSize; ++i) {
             uintptr_t p = 0; size_t len = 0; char name[5] = "";
             if (game::ReadAt(b + i * kMaterialSize, p) && game::ReadAt(b + i * kMaterialSize + 8, len) && len == 4
@@ -289,7 +296,7 @@ struct Sky : Feature {
         int sp = ui::Pick("Lay snow now", sl, 3);
         ImGui::EndDisabled();
         if (sp >= 0) {
-            if (!game::Prolog(kLaySnow, kLaySnowProlog) || !game::OnMainThread()) snprintf(note, sizeof note, "the game's snow routine has moved in this version");
+            if (!game::Fn(game::B().lay_snow) || !game::OnMainThread()) snprintf(note, sizeof note, "the game's snow routine has moved in this version");
             else if (!CallLaySnow(game::Session(), snow, sv[sp])) snprintf(note, sizeof note, "the game refused the snow");
             else snprintf(note, sizeof note, "asked the game for %s of snow over the site", sl[sp]);
         }

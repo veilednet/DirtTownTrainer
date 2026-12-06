@@ -29,13 +29,13 @@ struct Money : Feature {
     void Set(double v) {
         if (!(v >= -kMax)) v = -kMax;
         if (v > kMax) v = kMax;
-        if (game::WriteDouble(game::off::balance, v)) { lockedAt = v; lockedFor = game::Session(); snprintf(note, sizeof note, "balance set to $%.2f", v); }
+        if (game::WriteDouble(game::B().balance, v)) { lockedAt = v; lockedFor = game::Session(); snprintf(note, sizeof note, "balance set to $%.2f", v); }
         else snprintf(note, sizeof note, "not in a site");
     }
 
     void Draw() override {
         double bal;
-        if (!game::ReadDouble(game::off::balance, bal)) { ui::Hint("Load into a site to use this."); return; }
+        if (!game::ReadDouble(game::B().balance, bal)) { ui::Hint("Load into a site to use this."); return; }
         char m[48];
         ui::Total("In the bank", ui::Money(bal, m, sizeof m, true), false);
 
@@ -60,10 +60,10 @@ struct Money : Feature {
 
     void Tick() override {
         double bal;
-        if (!game::ReadDouble(game::off::balance, bal)) { lockedAt = -1; return; }
+        if (!game::ReadDouble(game::B().balance, bal)) { lockedAt = -1; return; }
         if (!lock || lockedFor != game::Session()) { lockedAt = -1; lockedFor = game::Session(); if (!lock) return; }
         if (lockedAt < 0 || bal > lockedAt) lockedAt = bal;          // keep earnings
-        else if (bal < lockedAt) game::WriteDouble(game::off::balance, lockedAt);
+        else if (bal < lockedAt) game::WriteDouble(game::B().balance, lockedAt);
     }
 };
 

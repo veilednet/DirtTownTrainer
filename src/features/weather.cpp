@@ -1,5 +1,5 @@
 // Weather and time of day. The session keeps the weather it is simulating in plain fields that the game's
-// own tuning window edits in place (dirttown.exe+0xAD7BB0):
+// own tuning window edits in place (offsets of the public build; build.h has each build's weather block):
 //   +0x804 snowfall, m/h      +0x80C air temperature, C      +0x860 rain, mm/h
 //   +0x864 ground wetness 0..1   +0x884 season (0 summer, 1 fall, 2 winter, 3 spring)
 // Its weather tick (+0xC6BCE0) lets rain spells come and go, so "hold" writes our figures every frame.
@@ -18,17 +18,23 @@
 namespace sky { extern bool melting; }       // Sky is melting the snow: it holds the air warm meanwhile
 
 namespace {
-    constexpr uintptr_t kSnow = 0x804, kTemp = 0x80C, kRain = 0x860, kWet = 0x864, kSeason = 0x884;
-    constexpr uintptr_t kNetworked = 0x157E8;
-    constexpr uintptr_t kSky = 0x253A8, kMode = kSky + 0x71C, kHeld = kSky + 0x720, kCycle = kSky + 0x724;
-    constexpr uintptr_t kSetSeason = 0xC6B670;
-    const unsigned char kSetSeasonProlog[16] = { 0x53, 0x48, 0x83, 0xC4, 0x80, 0xC5, 0xF8, 0x11, 0x74, 0x24, 0x50, 0xC5, 0xF8, 0x11, 0x7C, 0x24 };
+    // where the session keeps them depends on the game's build (build.h): the weather block and the look settings
+    uintptr_t Snow() { return game::B().weather + 0x04; }
+    uintptr_t Temp() { return game::B().weather + 0x0C; }
+    uintptr_t Rain() { return game::B().weather + 0x60; }
+    uintptr_t Wet() { return game::B().weather + 0x64; }
+    uintptr_t Season() { return game::B().weather + 0x84; }
+    uintptr_t Mode() { return game::B().look + 0x71C; }
+    uintptr_t Held() { return game::B().look + 0x720; }
+    uintptr_t Cycle() { return game::B().look + 0x724; }
 
     bool Fin(float v, float lo, float hi) { return std::isfinite(v) && v >= lo && v <= hi; }
 
     bool CallSetSeason(uintptr_t session, unsigned char season) {
+        uintptr_t fn = game::Fn(game::B().set_season);
+        if (!fn) return false;
         __try {
-            reinterpret_cast<void (*)(uintptr_t, unsigned char)>(game::Exe() + kSetSeason)(session, season);
+            reinterpret_cast<void (*)(uintptr_t, unsigned char)>(fn)(session, season);
             return true;
         } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
     }
@@ -58,22 +64,22 @@ struct Weather : Feature {
 
     // the live figures look like weather (a moved layout would not)
     bool Live(float& r, float& s, float& t, float& w, unsigned char& season) {
-        return game::Read(kRain, r) && game::Read(kSnow, s) && game::Read(kTemp, t) && game::Read(kWet, w) && game::Read(kSeason, season)
+        return game::Read(Rain(), r) && game::Read(Snow(), s) && game::Read(Temp(), t) && game::Read(Wet(), w) && game::Read(Season(), season)
             && Fin(r, 0, 1000) && Fin(s, 0, 20) && Fin(t, -90, 90) && Fin(w, 0, 1) && season <= 3;
     }
     bool Sky(int& mode, float& held, float& cycle) {
-        return game::Read(kMode, mode) && game::Read(kHeld, held) && game::Read(kCycle, cycle)
+        return game::Read(Mode(), mode) && game::Read(Held(), held) && game::Read(Cycle(), cycle)
             && mode >= 0 && mode <= 2 && Fin(held, 0, 24) && Fin(cycle, 0.01f, 100000);
     }
     // in someone else's game the host decides the weather
     bool Guest() {
         unsigned char net = 0; int me = 0;
-        return game::Read(kNetworked, net) && game::Read(game::off::local_player, me) && net && me != 0;
+        return game::Read(game::B().networked, net) && game::Read(game::B().local_player, me) && net && me != 0;
     }
 
     void GameWeatherBack() {                 // let the game pick the season's weather again
         float r, s, t, w; unsigned char season;
-        if (!Live(r, s, t, w, season) || !game::OnMainThread() || !game::Prolog(kSetSeason, kSetSeasonProlog)) return;
+        if (!Live(r, s, t, w, season) || !game::OnMainThread() || !game::Fn(game::B().set_season)) return;
         CallSetSeason(game::Session(), season);
     }
     void LoadSettings() override {
@@ -95,7 +101,7 @@ struct Weather : Feature {
         clockMine = false;
         if (!clockTouched) return;
         int m; float h, c;
-        if (game::Session() == seen && Sky(m, h, c)) { game::Write(kMode, origMode); game::Write(kHeld, origHeld); game::Write(kCycle, origCycle); }
+        if (game::Session() == seen && Sky(m, h, c)) { game::Write(Mode(), origMode); game::Write(Held(), origHeld); game::Write(Cycle(), origCycle); }
         clockTouched = false; clock = origMode;
     }
     void TouchClock() {
@@ -121,16 +127,16 @@ struct Weather : Feature {
         if (clockMine && !clockTouched) TouchClock();          // a kept clock: note this site's own, then ours goes over it
         float r, sn, t, w; unsigned char season;
         if (hold && !sky::melting && Live(r, sn, t, w, season)) {
-            if (r != rain) game::Write(kRain, rain);
-            if (sn != snow) game::Write(kSnow, snow);
-            if (t != temp) game::Write(kTemp, temp);
+            if (r != rain) game::Write(Rain(), rain);
+            if (sn != snow) game::Write(Snow(), snow);
+            if (t != temp) game::Write(Temp(), temp);
         }
         if (clockTouched) {
             int m; float h, c;
             if (Sky(m, h, c)) {
-                if (m != clock) game::Write(kMode, clock);
-                if (clock == 1 && h != hour) game::Write(kHeld, hour);
-                if (clock == 2 && c != dayMin) game::Write(kCycle, dayMin);
+                if (m != clock) game::Write(Mode(), clock);
+                if (clock == 1 && h != hour) game::Write(Held(), hour);
+                if (clock == 2 && c != dayMin) game::Write(Cycle(), dayMin);
             }
         }
     }
@@ -163,12 +169,12 @@ struct Weather : Feature {
         if (moved) hold = true;                                  // dragging a figure takes the weather over
 
         float wet = w;
-        if (ui::Slider("Ground wetness", &wet, 0, 1, "%.2f")) game::Write(kWet, wet);
+        if (ui::Slider("Ground wetness", &wet, 0, 1, "%.2f")) game::Write(Wet(), wet);
 
         static const char* seasons[] = { "Summer", "Fall", "Winter", "Spring" };
         int pick = ui::Pick("Season", seasons, 4, season);
         if (pick >= 0 && pick != season) {
-            if (!game::Prolog(kSetSeason, kSetSeasonProlog) || !game::OnMainThread()) snprintf(note, sizeof note, "the game's season routine has moved in this version");
+            if (!game::Fn(game::B().set_season) || !game::OnMainThread()) snprintf(note, sizeof note, "the game's season routine has moved in this version");
             else if (!CallSetSeason(game::Session(), static_cast<unsigned char>(pick))) snprintf(note, sizeof note, "the game refused the season");
             else { note[0] = 0; ui::Toast("%s", seasons[pick]); }
         }

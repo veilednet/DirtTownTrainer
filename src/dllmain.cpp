@@ -282,8 +282,8 @@ static void FrameImpl(IDXGISwapChain3* sc) {
         static uintptr_t loggedFor = 0;                // once per site: where the session is, which thread draws
         if (game::Session() && game::Session() != loggedFor) {
             loggedFor = game::Session();
-            Log("session: %s; present on the game thread: %s; game functions %s", game::Status(),
-                game::OnMainThread() ? "yes" : "NO", game::Ready() ? "match" : "DIFFER");
+            Log("session: %s; present on the game thread: %s; game build %s", game::Status(),
+                game::OnMainThread() ? "yes" : "NO", game::BuildName());
             // read-only self test: nothing here changes the game
             game::Vec3 c{}, w{}; float yaw = 0, pitch = 0, g = 0; double x0 = 0, z0 = 0, x1 = 0, z1 = 0;
             bool cam = game::Camera(c, yaw, pitch);

@@ -273,13 +273,13 @@ namespace menu {
 
         // under the rule: where you are on the left, the balance (as the game notes it) on the right
         double bal = 0;
-        bool attached = game::Session() && game::ReadDouble(game::off::balance, bal);
+        bool attached = game::Session() && game::ReadDouble(game::B().balance, bal);
         {
             ImVec2 p = ImGui::GetCursorScreenPos();
             float full = ImGui::GetContentRegionAvail().x;
             if (!attached && !game::Ready() && !game::PreviewMode()) ui::Warn("GAME VERSION NOT SUPPORTED \xC2\xB7 THE TRAINER STAYS OFF");
             else ui::Dim(attached ? "IN A SITE" : "NOT IN A SITE \xC2\xB7 LOAD ONE TO START");
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", game::Status());
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s\ngame build: %s", game::Status(), game::BuildName());
             if (attached) {
                 char m[48]; ui::Money(bal, m, sizeof m);
                 float mw, lw, mh;

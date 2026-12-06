@@ -6,7 +6,7 @@ cd /d "%~dp0"
 if not exist build mkdir build
 if not exist build\obj mkdir build\obj
 set IMGUI=third_party\imgui
-set SRC=src\dllmain.cpp src\game.cpp src\menu.cpp src\ui.cpp src\settings.cpp src\paths.cpp src\keys.cpp src\log.cpp src\features\*.cpp ^
+set SRC=src\dllmain.cpp src\game.cpp src\build.cpp src\menu.cpp src\ui.cpp src\settings.cpp src\paths.cpp src\keys.cpp src\log.cpp src\features\*.cpp ^
   %IMGUI%\imgui.cpp %IMGUI%\imgui_draw.cpp %IMGUI%\imgui_tables.cpp %IMGUI%\imgui_widgets.cpp ^
   %IMGUI%\backends\imgui_impl_win32.cpp %IMGUI%\backends\imgui_impl_dx12.cpp
 cl /nologo /O2 /MT /EHsc /std:c++20 /W3 /DNDEBUG /DNOMINMAX /D_CRT_SECURE_NO_WARNINGS /DWIN32_LEAN_AND_MEAN /DUNICODE /D_UNICODE ^

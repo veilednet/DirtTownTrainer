@@ -1,8 +1,8 @@
 // Shop: every machine for sale at the forward station, as a switch.
 //
 // The station's shop lists an item when two of the game's tables agree:
-//   the catalogue  (data/shop.toml, dirttown.exe+0xAB130 returns it): a vector of { name, tagline, price },
-//   the ship list  (data/ship.toml, dirttown.exe+0x12D54D0): a map of the items this build of the game ships.
+//   the catalogue  (data/shop.toml, B().catalogue returns it): a vector of { name, tagline, price },
+//   the ship list  (data/ship.toml, B().ship_list): a map of the items this build of the game ships.
 // The game ships the dozer, excavator, hauler and so on but leaves them out of the catalogue, so the shop
 // never offers them. The switch adds catalogue entries for them, in memory: no data file is replaced, so a
 // game update that changes shop.toml keeps working, and switching it off takes the offers out again at once.
@@ -33,16 +33,14 @@ namespace {
     struct Node { int color; int pad; Node* parent; Node* left; Node* right; GStr key; GVec files; };   // a ship-list entry
     static_assert(sizeof(GStr) == 0x20 && sizeof(Item) == 0x48 && sizeof(Node) == 0x58, "the game's layouts");
 
-    constexpr uintptr_t kCatalogue = 0xAB130;      // vector<Item>* ()
-    constexpr uintptr_t kShipList = 0x12D54D0;     // Ship* (): +0x20 the map's header node, +0x40 its count
-    // The station's board draws an item from the game's built-in list of 40 kinds (name, title, heading);
-    // a name that is not on it stops the game. This returns a kind's place on the list, -1 for none.
-    constexpr uintptr_t kKindIndex = 0x186EC80;    // int (const { size_t len; const char* p; }*)
-    const unsigned char kKindProlog[] = { 0x55, 0x57, 0x56, 0x53, 0x48, 0x83, 0xEC, 0x28, 0x48, 0x8D, 0x35, 0x91, 0xBB, 0x49, 0x00, 0x48 };
-    constexpr uintptr_t kTreeInsert = 0x1ABEDC0;   // std::_Rb_tree_insert_and_rebalance(bool left, node, parent, header&)
-    const unsigned char kCatalogueProlog[] = { 0x56, 0x53, 0x48, 0x81, 0xEC, 0x88, 0x00, 0x00, 0x00, 0x0F, 0xB6, 0x05, 0xF0, 0x54, 0xD8, 0x01 };
-    const unsigned char kShipProlog[] = { 0x41, 0x57, 0x41, 0x56, 0x57, 0x56, 0x53, 0x48, 0x81, 0xEC, 0x00, 0x01, 0x00, 0x00, 0x0F, 0xB6 };
-    const unsigned char kInsertProlog[] = { 0x84, 0xC9, 0x4C, 0x89, 0x42, 0x08, 0x48, 0x89, 0xD1, 0x48, 0xC7, 0x42, 0x10, 0x00, 0x00, 0x00 };
+    // the game's routines (build.h has each build's address):
+    //   B().catalogue    vector<Item>* ()
+    //   B().ship_list    Ship* (): +0x20 the map's header node, +0x40 its count
+    //   B().kind_index   int (const { size_t len; const char* p; }*): the station's board draws an item from the
+    //                    game's built-in list of kinds (name, title, heading), and a name that is not on it stops
+    //                    the game. This returns a kind's place on the list, -1 for none.
+    //   B().tree_insert  std::_Rb_tree_insert_and_rebalance(bool left, node, parent, header&)
+    template <class F> F Call(const game::Code& c) { return reinterpret_cast<F>(game::Fn(c)); }
 
     // What the switch offers. `mesh` is set for the cut machines: the model file a mod has to supply.
     struct Offer { const char* name; float price; const char* tagline; const char* mesh; bool needsToml; };
@@ -138,23 +136,21 @@ struct Shop : Feature {
     void Shutdown() override { bool keep = on, keepFree = free_; on = false; free_ = false; ApplyFree(); Apply(); on = keep; free_ = keepFree; }
 
     bool CodeMatches() {
-        static int ok = -1;
-        if (ok < 0) ok = GameMalloc() && game::Prolog(kCatalogue, kCatalogueProlog) && game::Prolog(kShipList, kShipProlog) &&
-                         game::Prolog(kTreeInsert, kInsertProlog) && game::Prolog(kKindIndex, kKindProlog);
-        return ok == 1;
+        const game::Build& L = game::B();
+        return GameMalloc() && game::Fn(L.catalogue) && game::Fn(L.ship_list) && game::Fn(L.tree_insert) && game::Fn(L.kind_index);
     }
 
     // is the name one of the kinds the station's board can draw?
     static bool Known(const char* name) {
         struct { size_t len; const char* p; } view{ strlen(name), name };
-        __try { return reinterpret_cast<int (*)(const void*)>(game::Exe() + kKindIndex)(&view) >= 0; }
+        __try { return Call<int (*)(const void*)>(game::B().kind_index)(&view) >= 0; }
         __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
     }
 
     // the ship list's header node (the map's end()), null when it cannot be read
     static Node* ShipHeader() {
         __try {
-            uintptr_t ship = reinterpret_cast<uintptr_t (*)()>(game::Exe() + kShipList)();
+            uintptr_t ship = Call<uintptr_t (*)()>(game::B().ship_list)();
             return ship ? reinterpret_cast<Node*>(ship + 0x20) : nullptr;
         } __except (EXCEPTION_EXECUTE_HANDLER) { return nullptr; }
     }
@@ -187,7 +183,7 @@ struct Shop : Feature {
             if (!MakeStr(node->key, name) || !MakeStr(*file, mesh)) return false;
             node->files.b = reinterpret_cast<uintptr_t>(file);
             node->files.e = node->files.cap = node->files.b + sizeof(GStr);
-            reinterpret_cast<void (*)(bool, Node*, Node*, Node*)>(game::Exe() + kTreeInsert)(left, node, parent, header);
+            Call<void (*)(bool, Node*, Node*, Node*)>(game::B().tree_insert)(left, node, parent, header);
             ++*reinterpret_cast<size_t*>(reinterpret_cast<uintptr_t>(header) + 0x20);          // the map's count
             return true;
         } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
@@ -219,7 +215,7 @@ struct Shop : Feature {
     void Apply() {
         if (!usable || !shipDone) return;
         __try {
-            GVec* v = reinterpret_cast<GVec* (*)()>(game::Exe() + kCatalogue)();
+            GVec* v = Call<GVec* (*)()>(game::B().catalogue)();
             if (!v || !v->b || v->e < v->b || (v->e - v->b) % sizeof(Item) || (v->e - v->b) / sizeof(Item) > 256) return;
             if (v->b != ourBuf) {
                 if (!on) return;                                           // never switched on: the game's table is untouched
@@ -269,7 +265,7 @@ struct Shop : Feature {
     void ApplyFree() {
         if (!usable) return;
         __try {
-            GVec* v = reinterpret_cast<GVec* (*)()>(game::Exe() + kCatalogue)();
+            GVec* v = Call<GVec* (*)()>(game::B().catalogue)();
             if (!v || !v->b || v->e < v->b || (v->e - v->b) % sizeof(Item)) return;
             size_t rows = v->b == ourBuf ? nGame + nOurs : (v->e - v->b) / sizeof(Item);
             if (rows > 256) return;
