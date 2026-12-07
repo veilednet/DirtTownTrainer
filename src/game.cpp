@@ -101,10 +101,12 @@ namespace {
         }
     }
 
-    uintptr_t Scan() {
-        if (!g_stackHi || !g_stackLo) return 0;
+    // every 8 bytes: where the session sits moves from one game start to the next (by 0x20 here, but
+    // that is not promised on every PC), so a coarser step can miss it for a whole game
+    uintptr_t Scan(uintptr_t lo, uintptr_t hi) {
         const uintptr_t need = 0x16A00;                // past the session's figures the scan checks
-        for (uintptr_t s = (g_stackHi - need) & ~uintptr_t(31); s >= g_stackLo; s -= 32)
+        if (!hi || !lo || hi - lo <= need) return 0;
+        for (uintptr_t s = (hi - need) & ~uintptr_t(7); s >= lo; s -= 8)
             if (Sane(s)) return s;
         return 0;
     }
@@ -132,9 +134,24 @@ namespace game {
             if (!told) { told = true; Log("%s (%s)", g_status, BuildName()); }
             return;
         }
-        if (!FindMainThread()) { snprintf(g_status, sizeof g_status, "main thread not found"); return; }
-        uintptr_t s = Scan();
-        if (!s) { snprintf(g_status, sizeof g_status, "no site loaded"); return; }
+        // this runs in the game's Present, on the game's own thread: its stack is looked at first. The
+        // earliest-made thread is the fallback (on some setups, Proton among them, thread times can't pick it)
+        auto tib = reinterpret_cast<NT_TIB*>(NtCurrentTeb());
+        uintptr_t hereLo = reinterpret_cast<uintptr_t>(tib->StackLimit), hereHi = reinterpret_cast<uintptr_t>(tib->StackBase);
+        uintptr_t s = Scan(hereLo, hereHi);
+        if (s) { g_mainTid = GetCurrentThreadId(); g_stackLo = hereLo; g_stackHi = hereHi; }
+        else if (FindMainThread() && g_mainTid != GetCurrentThreadId()) s = Scan(g_stackLo, g_stackHi);
+        if (!s) {
+            snprintf(g_status, sizeof g_status, "no site loaded");
+            static ULONGLONG lastNote = 0;             // for a player's log: what was looked at, once a minute
+            if (now - lastNote >= 60000) {
+                lastNote = now;
+                Log("no site found: drawing thread %lu stack %p..%p, earliest thread %lu stack %p..%p",
+                    GetCurrentThreadId(), reinterpret_cast<void*>(hereLo), reinterpret_cast<void*>(hereHi),
+                    g_mainTid, reinterpret_cast<void*>(g_stackLo), reinterpret_cast<void*>(g_stackHi));
+            }
+            return;
+        }
         g_session = s;
         snprintf(g_status, sizeof g_status, "session at stack top - 0x%llX", static_cast<unsigned long long>(g_stackHi - s));
     }

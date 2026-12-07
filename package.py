@@ -14,7 +14,7 @@ Run build.bat first, then
 """
 import pathlib, shutil, sys
 
-VERSION = '1.4'
+VERSION = '1.4.1'
 HERE = pathlib.Path(__file__).resolve().parent
 DLL = HERE / 'build' / 'dt_internal.dll'
 if '--dll' in sys.argv:
@@ -31,6 +31,13 @@ a map with waypoints, weather and time of day, dirt bike and tow chains, an over
 Meant for single-player sites.
 
 NEW IN {v}
+  - On some PCs the menu kept saying "Load into a site" with a site open. The trainer now looks for
+    the site on the thread that draws the game, closely enough to find it wherever it sits, and
+    writes to its log (%TEMP%\\dt_internal.log) what it looked at while it finds none.
+  - Playing together: the game lets you join only a host whose game data matches yours, and the
+    trainer's cut machines change that data. Everyone needs the same mods (or none) to join.
+
+NEW IN 1.4
   - Made for the Dirt Town Mod Loader 2.0. The zip no longer carries version.dll: install the
     loader once, on its own.
   - The shop's missing machines come with the trainer: the models of the machines the game

@@ -3,7 +3,7 @@
 In game cheat menu for [Dirt Town](https://store.steampowered.com/search/?term=Dirt%20Town), styled like the games own
 paper notes. Press Insert in game to open it. Works on both Steam branches, public and staging.
 
-Version 1.4. [Download](https://github.com/veilednet/DirtTownTrainer/releases/latest) -
+Version 1.4.1. [Download](https://github.com/veilednet/DirtTownTrainer/releases/latest) -
 [Nexus page](https://www.nexusmods.com/dirttown/mods/66) - needs the
 [Dirt Town Mod Loader 2.0](https://www.nexusmods.com/dirttown/mods/87)
 
@@ -25,7 +25,7 @@ Your trainer settings, saved spots and waypoints are kept.
 ## Install
 
 1. Install the [mod loader 2.0](https://www.nexusmods.com/dirttown/mods/87) first, `version.dll` next to `dirttown.exe`
-2. Download `DirtTownTrainer_1.4.zip` from the [latest release](https://github.com/veilednet/DirtTownTrainer/releases/latest)
+2. Download `DirtTownTrainer_1.4.1.zip` from the [latest release](https://github.com/veilednet/DirtTownTrainer/releases/latest)
 3. In Steam right click Dirt Town > Manage > Browse local files
 4. Drag the `mods` folder from the zip into that folder
 5. Start the game, a note at the top says "Trainer ready: Insert opens the menu"
@@ -135,6 +135,8 @@ are greyed out.
 |---|---|
 | No "Trainer ready" note | Check the loaders `version.dll` is right next to `dirttown.exe`. Open `mods\modloader.log`, it should say `code mod loaded: ...dt_trainer.dll` |
 | `modloader.log` is missing | The loader didnt start. Your antivirus may have quarantined `version.dll`, restore it and add an exception for the game folder |
+| "Not in a site" while you are in one | Update to 1.4.1 or newer. If it still says so, send `%TEMP%\dt_internal.log`: once a minute it notes where it looked |
+| Cant join a friend ("your game data differs") | The game only lets you join a host with the same game data, and the trainers cut machines change it. Everyone needs the same mods, or none |
 | Game version not supported | The game updated. The trainer stays off until a new release |
 | Snow comes back after Melt it all | Its still snowing, pick Clear on World > Weather first |
 | A hotkey clashes with the game | Change it on Game > Keys, clear it with X, or press End |
