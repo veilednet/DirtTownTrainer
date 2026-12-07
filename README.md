@@ -35,27 +35,32 @@ Works on both Steam branches of the game: the public one and the staging beta.
 
 ## Install
 
-1. Download **`DirtTownTrainer_1.2.zip`** from the [latest release](https://github.com/veilednet/DirtTownTrainer/releases/latest).
-2. Open the game folder: in Steam, right-click **Dirt Town** → **Manage** → **Browse local files**.
-3. Unzip everything **into that folder**, so `version.dll` sits next to `dirttown.exe`. If Windows asks whether to replace `version.dll`, choose **Replace** (see [the mod loader](#the-mod-loader-versiondll)):
+The trainer runs on the **Dirt Town Mod Loader 2.0**, a separate download that all of my Dirt Town mods share.
+
+1. Install the mod loader first: `version.dll` next to `dirttown.exe` (see [the mod loader](#the-mod-loader-versiondll)).
+2. Download **`DirtTownTrainer_1.4.zip`** from the [latest release](https://github.com/veilednet/DirtTownTrainer/releases/latest).
+3. Open the game folder: in Steam, right-click **Dirt Town** → **Manage** → **Browse local files**.
+4. Drag the `mods` folder from the zip **into that folder**:
 
    ```
    Dirt Town\
    ├── dirttown.exe
-   ├── version.dll                  ← the mod loader 1.8.2 (from the zip)
+   ├── version.dll                  ← the Dirt Town Mod Loader 2.0 (its own download)
    └── mods\
        └── trainer\                 ← the trainer (from the zip)
            ├── dt_trainer.dll
+           ├── mod.toml
            ├── README.txt
            ├── LICENSES.txt
            ├── assets\fonts\*.ttf
-           └── loader\              ← a copy of the same loader, and ABOUT THE MOD LOADER.txt
+           └── override\            ← the models of the machines the game has cut, for the shop
    ```
 
-4. Start the game from Steam as usual. When the trainer is ready, a note in the corner says
+5. Start the game from Steam as usual. When the trainer is ready, a note at the top of the screen says
    **"Trainer ready: Insert opens the menu"**.
 
 You don't need an installer, an injector or admin rights, and you don't need to install a Visual C++ runtime.
+If you had the separate **Shop Unlock Models** mod, delete `mods\shop_unlock_models`: the trainer brings those models now.
 
 ## Using it
 
@@ -77,6 +82,12 @@ Every key can be changed on **Game → Keys**:
 - Right-click a key to put its default back.
 - **X** leaves a line without a key.
 - **Use hotkeys** switches every hotkey off at once. The menu key always works.
+
+### Languages and keyboards
+
+The menu is in the language the game is in: the trainer follows **Settings → Language** in the game, and changing it there changes the menu within a second. With no language picked in the game, it uses the one Steam runs the game in, then Windows' display language, the same order the game itself uses. All 24 of the game's languages are covered: Български, Čeština, Deutsch, Ελληνικά, Español (España), Español (Latinoamérica), Français, Magyar, Bahasa Indonesia, Italiano, 日本語, 한국어, Bahasa Melayu, Nederlands, Polski, Português (Portugal), Português (Brasil), Română, Русский, Türkçe, Українська, Tiếng Việt, 简体中文 and 繁體中文. Japanese, Korean and Chinese use the game's own Noto Sans fonts, read from its `data.pack`.
+
+Any keyboard layout works (AZERTY, QWERTZ, Dvorak, Cyrillic and more). Like the game, fly mode reads keys by where they sit on the keyboard, not by the letter printed on them: on AZERTY you fly with **Z Q S D** and turn a machine with **A / E**, as you walk in the game. Every key name in the menu is the one printed on your keyboard, so the Keys page shows **Ù** or **ß** when you bind them.
 
 The menu has five tabs (Money, Move, Vehicle, World, Game), and each tab has a row of pages under it. Each page fits on one screen, so you never have to scroll. A red dot next to a page name means something on that page is switched on.
 
@@ -135,20 +146,22 @@ The trainer remembers your settings, saved spots, waypoints, keys and where you 
 
 ## The mod loader (version.dll)
 
-Dirt Town has no built-in mod support, so the release includes a small **mod loader**. It does three things:
+Dirt Town has no built-in mod support, so the trainer runs on the **Dirt Town Mod Loader**, a small proxy `version.dll`
+that is its own download ([GitHub](https://github.com/veilednet/DirtTownModLoader), [latest release](https://github.com/veilednet/DirtTownModLoader/releases/latest)). It passes every real `version.dll` function on to the system copy in `C:\Windows\System32`,
+loads every `mods\<mod name>\*.dll` (that is how `mods\trainer\dt_trainer.dll` gets into the game: there is no
+injector), and lets mods replace the game's data files with loose files in `mods\<mod name>\override\`. The trainer's
+`override\machines` puts the cut machines' models back, so **Sell every machine at the station** can list them.
 
-1. **It is a proxy `version.dll`.** Windows loads a DLL from the game folder before the system one. The loader passes every real `version.dll` function on to the system copy in `C:\Windows\System32`, so the game and Steam work exactly as before.
-2. **It loads code mods.** At startup it loads every `mods\<mod name>\*.dll`. That is how `mods\trainer\dt_trainer.dll` gets into the game: there is no injector and nothing runs outside the game.
-3. **It lets mods replace data files.** A loose file at `mods\<mod name>\override\<path>` is used instead of the copy packed in the game's `data.pack`, for example `mods\mymod\override\props.toml`. It also copies sites a mod ships in `mods\<mod name>\sites\` into your player profile.
+It writes **`mods\modloader.log`**, which lists every mod found, every DLL loaded and every file overridden. If something
+doesn't load, look there first.
 
-It writes **`mods\modloader.log`**, which lists every mod found, every DLL loaded and every file overridden. If something doesn't load, look there first.
-
-- **Only one `version.dll` can be in the folder.** This release ships *Dirt Town Mod Loader 1.8.2*, the same loader as my other Dirt Town mods (Heavy Haul, Cedar Creek, Diesel Smoke): all of those mods share it, and the newest one works for every mod, so when Windows asks whether to replace `version.dll`, choose **Replace**. The version is on the first line of the log (or right-click `version.dll` → **Properties** → **Details**).
-- **The newest loader puts itself back.** The zip also keeps a copy in `mods\trainer\loader\version.dll`. At every game start the loader (1.6 or newer) checks each `mods\<mod>\loader\version.dll` and, if one is newer than the `version.dll` next to `dirttown.exe`, puts it in place for the next start. So installing an older mod over a newer loader sorts itself out within two starts of the game. Trainer 1.1 and older shipped loader 1.2, which can't do this; installing it after Heavy Haul could stop Heavy Haul's trailers, straps and smoke from working.
-- Loader 1.8.2 also has a few features of its own, outside the trainer: **F10** in a site opens a spawner sheet with every machine, attachment and trailer (the key is set in `mods\modloader.ini`), and **L** straps down loads on Heavy Haul's flatbed and lowboy trailers. See `mods\trainer\loader\ABOUT THE MOD LOADER.txt`.
-- Antivirus programs sometimes flag proxy DLLs only because of what they are. The full source is in [`modloader/src/loader.cpp`](modloader/src/loader.cpp), and you can build it yourself.
-
-More for mod authors: [`modloader/README.md`](modloader/README.md).
+- **The trainer needs loader 2.0 or newer.** From 2.0 on, no mod carries its own `version.dll` any more: install the
+  loader once and every mod runs on it. The version is on the first line of the log (or right-click `version.dll` →
+  **Properties** → **Details**).
+- The loader has a few features of its own, outside the trainer: **F10** in a site opens a spawner sheet with every
+  machine, attachment and trailer (the key is set in `mod_configs\mod_loader.ini`).
+- Antivirus programs sometimes flag proxy DLLs only because of what they are. The loader's full source is public
+  ([veilednet/DirtTownModLoader](https://github.com/veilednet/DirtTownModLoader)), and you can build it yourself.
 
 ## Compatibility and safety
 
@@ -163,7 +176,7 @@ More for mod authors: [`modloader/README.md`](modloader/README.md).
 
 | Problem | What to do |
 |---|---|
-| No "Trainer ready" note, and Insert does nothing | Check that `version.dll` is next to `dirttown.exe` and not inside a sub-folder. Open `mods\modloader.log`: it should say `code mod loaded: ...dt_trainer.dll`. |
+| No "Trainer ready" note, and Insert does nothing | Check that the Mod Loader 2.0's `version.dll` is next to `dirttown.exe` and not inside a sub-folder. Open `mods\modloader.log`: it should say `code mod loaded: ...dt_trainer.dll`. |
 | `modloader.log` is missing | The loader didn't start. Your antivirus may have quarantined `version.dll`: restore it and add an exception for the game folder. |
 | "Game version not supported" | The game has updated (on the branch you play). The trainer stays off until a new release. The log names the build it found. |
 | Snow comes back after Melt it all | It's still snowing and freezing. Pick **Clear** on **World → Weather** first. |
@@ -175,7 +188,7 @@ Settings, saved spots and waypoints are stored in `%LOCALAPPDATA%\DirtTownTraine
 
 ## Uninstall
 
-Delete the `mods\trainer` folder. Also delete `version.dll` if no other mod needs it. Steam's **Verify integrity of game files** does not remove mods, but it doesn't need to: the game itself is never modified.
+Delete the `mods\trainer` folder. Steam's **Verify integrity of game files** does not remove mods, but it doesn't need to: the game itself is never modified.
 
 ---
 
@@ -193,25 +206,24 @@ Delete the `mods\trainer` folder. Also delete `version.dll` if no other mod need
 git clone --recursive https://github.com/veilednet/DirtTownTrainer.git
 cd DirtTownTrainer
 .\build.bat                 # -> build\dt_internal.dll   (the trainer)
-.\modloader\build.bat       # -> modloader\build\version.dll   (the loader, to work on it)
-python package.py           # -> dist\DirtTownTrainer_1.2.zip
+python package.py           # -> <game>\mods\trainer   (the trainer's mod folder; close the game first)
 ```
 
-`package.py` packs the released loader, `modloader\release\version.dll`, never the one in `modloader\build`: `modloader\release\loader_pack.py` puts it at the zip's root and in `mods\trainer\loader\`, the same way every mod that shares this loader packs it. `python package.py --dll PATH` packs another trainer DLL than `build\dt_internal.dll`.
+`package.py` copies the trainer DLL (as `dt_trainer.dll`), its fonts, `README.txt`, `LICENSES.txt` and `mod.toml` into
+`<game>\mods\trainer`. It finds the game through `%DIRT_TOWN_DIR%`, the folder the project sits in, or your Steam
+libraries, or you can pass the folder: `python package.py "D:\Games\Dirt Town"`. `python package.py --dll PATH` copies
+another trainer DLL than `build\dt_internal.dll`. The release zip is that folder, zipped (`mods\trainer\...`).
 
 Dear ImGui is a git submodule (`third_party/imgui`, pinned to the docking-branch commit the trainer was built with). If you cloned without `--recursive`, run `git submodule update --init`. GitHub's "Source code" zips don't include submodules, so clone with git instead.
 
-`python package.py --install` also copies the files into your game. It finds the game through `%DIRT_TOWN_DIR%`, the folder the project sits in, or your Steam libraries, or you can pass the folder: `python package.py --install "D:\Games\Dirt Town"`. Close the game first, because Windows locks `version.dll` while the game is running.
-
-Everything is built `/MT` (static runtime). The DLLs import only Windows system libraries.
+Everything is built `/MT` (static runtime). The DLL imports only Windows system libraries.
 
 ### Fast iteration
 
 | Tool | What it's for |
 |---|---|
-| `python inject.py` | Loads `build\dt_internal.dll` into the **running** game and unloads the previous build first. Rebuild, run it again, and see the change without restarting the game. |
-| `start_with_cheats.bat` | Waits for the game to start, then injects. This is for development; players use the mod loader. |
-| `tools\preview.bat` → `build\preview.exe` | Draws every page of the menu off-screen into `build\preview\*.bmp`, with a fake session and no game. Use it for layout work and screenshots. |
+| `tools\preview.bat` → `build\preview.exe` | Draws every page of the menu off-screen into `build\preview\*.bmp`, with a fake session and no game. Use it for layout work and screenshots. Set `DT_LANG` (e.g. `set DT_LANG=ja`) to draw the pages in one of the game's languages. |
+| `python tools\lang_strings.py` | After changing any text in the menu: collects every text into `lang\en.json` and lists, per language, what is not translated yet. A translation whose `%d` / `%s` placeholders differ from the English is left out (the English shows). |
 
 ### Project layout
 
@@ -222,11 +234,15 @@ src/
   menu.cpp / .h      the menu window: tabs, pages, header, toasts
   ui.cpp / .h        the paper-note widgets (rows, toggles, sliders, picks, buttons)
   keys.cpp / .h      the hotkey table and the key capture on the Keys page
+  input.cpp / .h     keys by where they sit (the game's scancodes) and key names in the player's keyboard layout
+  lang.cpp / .h      the menu in the game's language: finds it as the game does, T("text") translates
+  lang_data.cpp      built from lang/*.json by tools/gen_lang.py (build.bat runs it)
+  pack.cpp / .h      reads a file (a CJK font) out of the game's data.pack
   settings.cpp / .h  settings.ini (written to a temp file, then swapped in)
   paths.cpp / .h     Unicode-safe paths (%LOCALAPPDATA%, %TEMP%, game and module folders)
   features/*.cpp     one file per page: money, teleport, fly, vehicle, weather, map ...
-modloader/           the proxy version.dll mod loader (separate DLL, separate build)
-tools/               preview renderer, Visual Studio locator
+lang/                en.json (every text of the menu) and one <code>.json per language of the game
+tools/               preview renderer, Visual Studio locator, lang_strings.py / gen_lang.py (translations)
 assets/fonts/        the fonts the menu uses (the same files the game ships)
 third_party/imgui/   Dear ImGui (core + win32/dx11/dx12 backends)
 docs/images/         README screenshots
@@ -268,7 +284,7 @@ REGISTER_FEATURE(MyFeature);
 
 ## Credits and license
 
-- Trainer and mod loader: MIT. See [LICENSE](LICENSE).
+- Trainer: MIT. See [LICENSE](LICENSE).
 - [Dear ImGui](https://github.com/ocornut/imgui) by Omar Cornut: MIT.
 - Fonts in `assets/fonts` are unmodified copies of the ones the game ships. Roboto is under the Apache 2.0 / SIL OFL 1.1 licenses, and Courier Prime under SIL OFL 1.1. See `LICENSES.txt` in the release.
 

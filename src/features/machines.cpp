@@ -1,6 +1,7 @@
 // Machines: every machine on the site, where it is, go to it or bring it to you.
 #include "teleport.h"
 #include "../feature.h"
+#include "../lang.h"
 #include "../input.h"
 #include "../keys.h"
 #include "../log.h"
@@ -12,7 +13,7 @@
 #include <vector>
 
 struct Machines : Feature {
-    char note[128] = "";
+    char note[256] = "";
     int lastSeat = -1;                 // the machine you last sat in
 
     const char* Name() override { return "Machines"; }
@@ -20,8 +21,8 @@ struct Machines : Feature {
 
     // the card's note line and a pop-up, the pop-up with a capital
     void Say(const char* fmt, const char* what) {
-        snprintf(note, sizeof note, fmt, what);
-        char t[128]; snprintf(t, sizeof t, "%s", note);
+        snprintf(note, sizeof note, T(fmt), T(what));
+        char t[256]; snprintf(t, sizeof t, "%s", note);
         if (t[0] >= 'a' && t[0] <= 'z') t[0] -= 32;
         ui::Toast("%s", t);
     }
@@ -76,7 +77,7 @@ struct Machines : Feature {
     }
 
     void BringOut(const char* cls, game::Vec3 me) {
-        char nice[48]; tp::Pretty(cls, nice, sizeof nice);
+        char nice[96]; tp::Pretty(cls, nice, sizeof nice);
         const char* why = game::CanBringOut(cls);
         int i = why ? -1 : game::BringOut(cls);
         if (i < 0) { Say(why ? "could not bring it out: %s" : "%s", why ? why : "the game did not bring it out"); return; }
@@ -161,11 +162,11 @@ struct Machines : Feature {
         float k = ui::S(), gap = 5 * k, half = float(int((ImGui::GetContentRegionAvail().x - gap) / 2));
         ImGui::BeginDisabled(lastSeat < 0 || seat >= 0);
         if (ui::Button("Back to my machine", ImVec2(half, 0))) BackToMachine();
-        if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) ImGui::SetTooltip("%s: stand beside the machine you last drove.", keys::Name(keys::BackToMachine));
+        if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) ImGui::SetTooltip(T("%s: stand beside the machine you last drove."), keys::Name(keys::BackToMachine));
         ImGui::EndDisabled();
         ImGui::SameLine(0, gap);
         if (ui::Button("Line up all here", ImVec2(-1, 0)) && haveMe) LineUp(me);
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("Every vehicle on the site in a row in front of you, facing you.");
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip(T("Every vehicle on the site in a row in front of you, facing you."));
         ImGui::Dummy(ImVec2(0, 2 * k));
         size_t n = game::MachineCount();
         int feederOff = -1;
@@ -181,9 +182,9 @@ struct Machines : Feature {
         if (tableH > room) tableH = room > rowH * 4 ? room : rowH * 4;
         if (ImGui::BeginTable("##machines", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_ScrollY | ImGuiTableFlags_BordersInnerH,
                               ImVec2(0, tableH))) {
-            ImGui::TableSetupColumn("MACHINE", ImGuiTableColumnFlags_WidthStretch);
-            ImGui::TableSetupColumn("WHERE");
-            ImGui::TableSetupColumn("AWAY");
+            ImGui::TableSetupColumn(T("MACHINE"), ImGuiTableColumnFlags_WidthStretch);
+            ImGui::TableSetupColumn(T("WHERE"));
+            ImGui::TableSetupColumn(T("AWAY"));
             ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 118 * k);
             ImGui::TableSetupScrollFreeze(0, 1);
             {
@@ -202,14 +203,14 @@ struct Machines : Feature {
                 ImGui::PushID(int(i));
                 ImGui::TableNextRow();
                 ImGui::TableNextColumn();
-                char nice[64]; tp::Pretty(name, nice, sizeof nice);
-                if (i == self) ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::kRed), "you");
-                else if (int(i) == seat) { ui::Font f(ui::bold, ui::kLabel); ImGui::Text("%s (driving)", nice); }
+                char nice[96]; tp::Pretty(name, nice, sizeof nice);
+                if (i == self) ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::kRed), T("you"));
+                else if (int(i) == seat) { ui::Font f(ui::bold, ui::kLabel); ImGui::Text(T("%s (driving)"), nice); }
                 else ImGui::TextUnformatted(nice);
                 {
                     ui::Font f(ui::mono, ui::kMono);
                     ImGui::TableNextColumn();
-                    if (on) ImGui::Text("%.0f, %.0f", p.x, p.z); else ImGui::TextDisabled("stowed");
+                    if (on) ImGui::Text("%.0f, %.0f", p.x, p.z); else ImGui::TextDisabled(T("stowed"));
                     ImGui::TableNextColumn();
                     if (on && haveMe) ImGui::Text("%.0f m", std::sqrt((p.x - me.x) * (p.x - me.x) + (p.z - me.z) * (p.z - me.z)));
                 }
@@ -218,11 +219,11 @@ struct Machines : Feature {
                     if (ui::SmallButton("Go")) {
                         const char* why; game::Vec3 t = p; t.x += 4.0;
                         bool ok = tp::Player(t, true, &why);
-                        snprintf(note, sizeof note, ok ? "went to %s" : "go failed: %s", ok ? nice : why);
+                        snprintf(note, sizeof note, ok ? T("went to %s") : T("go failed: %s"), ok ? nice : why);
                     }
                     ImGui::SameLine(0, gap);
-                    if (Fixture(name)) { ui::Dim("site's"); if (ImGui::IsItemHovered()) ImGui::SetTooltip("The site's own load-out. The trainer never moves it."); }
-                    else if (Theirs(i)) { ui::Dim("theirs"); if (ImGui::IsItemHovered()) ImGui::SetTooltip("Another player's machine. The trainer does not move it."); }
+                    if (Fixture(name)) { ui::Dim("site's"); if (ImGui::IsItemHovered()) ImGui::SetTooltip(T("The site's own load-out. The trainer never moves it.")); }
+                    else if (Theirs(i)) { ui::Dim("theirs"); if (ImGui::IsItemHovered()) ImGui::SetTooltip(T("Another player's machine. The trainer does not move it.")); }
                     else if (ui::SmallButton("Bring") && haveMe) Bring(i, nice, me);
                 }
                 if (on && !strcmp(name, "feeder")) {                       // off its spot: offer to put it back
@@ -236,31 +237,31 @@ struct Machines : Feature {
         // a load-out truck whose tipper is not on its hook (it rides 1.9 m from the truck's centre) never loads
         int trucks[8], tippers[8];
         for (int j = 0, nt = game::LoadoutTrucks(trucks, tippers, 8); j < nt; ++j) {
-            game::Vec3 a, b; char raw[64], nice[64], text[96];
+            game::Vec3 a, b; char raw[64], nice[96], text[192];
             if (!game::MachinePos(trucks[j], a) || !game::MachinePos(tippers[j], b) || !game::MachineName(trucks[j], raw, sizeof raw) || !Fixture(raw)) continue;
             if (std::hypot(a.x - b.x, a.z - b.z) < 4.0) continue;
             tp::Pretty(raw, nice, sizeof nice);
             ui::Warn("%s has lost its tipper.", nice);
-            snprintf(text, sizeof text, "Send %s round again##%d", nice, j);
+            snprintf(text, sizeof text, T("Send %s round again##%d"), nice, j);
             if (ui::Button(text, ImVec2(-1, 0))) {
                 bool ok = game::LoadoutSendOut(size_t(trucks[j]));
                 Log("loadout: %s (machine %d, tipper %d) sent out by the game's own leave: %s", raw, trucks[j], tippers[j], ok ? "done" : "refused");
                 Say(ok ? "%s sent off the site: it comes back with its tipper" : "the game refused to send %s out", nice);
             }
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip("The game's own way: the truck and its tipper leave the site, then come back down the road as a pair.");
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip(T("The game's own way: the truck and its tipper leave the site, then come back down the road as a pair."));
         }
         if (feederOff >= 0) {
             ui::Warn("The load-out's feeder is not where the site put it.");
             if (ui::Button("Put the feeder back", ImVec2(-1, 0))) FeederBack(size_t(feederOff));
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip("Sets it on its pad, facing the way the site built it. Then save and load the site again: the game sets its trucks out afresh.");
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip(T("Sets it on its pad, facing the way the site built it. Then save and load the site again: the game sets its trucks out afresh."));
         }
         CheckDepot();
         if (nStowed) {
             ui::Sub("In the depot");
             for (int j = 0; j < nStowed; ++j) {
                 if (j % 2) ImGui::SameLine(0, gap);
-                char nice[48], text[80]; tp::Pretty(stowed[j], nice, sizeof nice);
-                snprintf(text, sizeof text, "Bring out: %s##%d", nice, j);
+                char nice[96], text[192]; tp::Pretty(stowed[j], nice, sizeof nice);
+                snprintf(text, sizeof text, T("Bring out: %s##%d"), nice, j);
                 if (ui::Button(text, ImVec2(j % 2 ? -1.0f : half, 0)) && haveMe) BringOut(stowed[j], me);
             }
             ui::Hint("Your machines that are stowed. They arrive 12 m in front of you.");
@@ -278,7 +279,7 @@ struct Machines : Feature {
         tp::ClampToMap(t);
         float g; if (game::GroundHeight(t.x, t.z, g)) t.y = g + 1.0;
         bool ok = game::Place(i, t, tp::PlayerYaw());
-        snprintf(note, sizeof note, ok ? "brought %s" : "bring %s failed", name);
+        snprintf(note, sizeof note, ok ? T("brought %s") : T("bring %s failed"), name);
     }
 };
 

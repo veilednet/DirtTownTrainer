@@ -1,5 +1,6 @@
 // Game tab: the trainer itself. Menu size, everything off at once, every hotkey, unload.
 #include "../feature.h"
+#include "../lang.h"
 #include "../input.h"
 #include "../keys.h"
 #include "../menu.h"
@@ -36,9 +37,9 @@ struct Trainer : Feature {
         int hit = ui::Pick("Menu size", sizes, 5, sel);
         if (hit >= 0) settings::Set("menu.scale", sizeV[hit]);
 
-        char off[72]; snprintf(off, sizeof off, "Switch everything off (%s)###alloff", keys::Name(keys::AllOff));
+        char off[192]; snprintf(off, sizeof off, T("Switch everything off (%s)###alloff"), keys::Name(keys::AllOff));
         if (ui::Button(off, ImVec2(-1, 0))) menu::ResetAll();
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("Every cheat off and every multiplier back to normal. Your HUD and menu settings stay.");
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip(T("Every cheat off and every multiplier back to normal. Your HUD and menu settings stay."));
 
         ImGui::Dummy(ImVec2(0, 4 * ui::S()));
         ui::Hint("Switching everything off puts every changed figure back to the game's own (money you set, season, "

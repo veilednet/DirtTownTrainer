@@ -1,0 +1,2206 @@
+[
+ {
+  "en": "Trainer ready: %s opens the menu",
+  "at": "src\\dllmain.cpp:205"
+ },
+ {
+  "en": "Dirt bike",
+  "at": "src\\features\\bike.cpp:30"
+ },
+ {
+  "en": "Bike",
+  "at": "src\\features\\bike.cpp:31"
+ },
+ {
+  "en": "Vehicle",
+  "at": "src\\features\\bike.cpp:32"
+ },
+ {
+  "en": "STAY ON",
+  "at": "src\\features\\bike.cpp:37"
+ },
+ {
+  "en": "Load into a site to use this.",
+  "at": "src\\features\\bike.cpp:94"
+ },
+ {
+  "en": "Stay on the bike",
+  "at": "src\\features\\bike.cpp:95"
+ },
+ {
+  "en": "Hard landings and hits no longer throw you off the dirt bike.",
+  "at": "src\\features\\bike.cpp:95"
+ },
+ {
+  "en": "1 dirt bike on the site",
+  "at": "src\\features\\bike.cpp:97"
+ },
+ {
+  "en": "%d dirt bikes on the site",
+  "at": "src\\features\\bike.cpp:97"
+ },
+ {
+  "en": "no dirt bike on the site yet",
+  "at": "src\\features\\bike.cpp:98"
+ },
+ {
+  "en": "Drill & dynamite",
+  "at": "src\\features\\blasting.cpp:62"
+ },
+ {
+  "en": "Blasting",
+  "at": "src\\features\\blasting.cpp:63"
+ },
+ {
+  "en": "World",
+  "at": "src\\features\\blasting.cpp:64"
+ },
+ {
+  "en": "DRILL x%.0f",
+  "at": "src\\features\\blasting.cpp:70"
+ },
+ {
+  "en": "BLAST+",
+  "at": "src\\features\\blasting.cpp:70"
+ },
+ {
+  "en": "This game version keeps its belt settings somewhere else.",
+  "at": "src\\features\\blasting.cpp:170"
+ },
+ {
+  "en": "The game lets %d charges stand at once.",
+  "at": "src\\features\\blasting.cpp:172"
+ },
+ {
+  "en": "Unlimited dynamite",
+  "at": "src\\features\\blasting.cpp:173"
+ },
+ {
+  "en": "A charge is in its hole at once and you can move again, instead of after %.1f s.",
+  "at": "src\\features\\blasting.cpp:175"
+ },
+ {
+  "en": "Load charges instantly",
+  "at": "src\\features\\blasting.cpp:176"
+ },
+ {
+  "en": "The detonator fires at once instead of after %.1f s.",
+  "at": "src\\features\\blasting.cpp:178"
+ },
+ {
+  "en": "Fire without delay",
+  "at": "src\\features\\blasting.cpp:179"
+ },
+ {
+  "en": "The game's safety distance to the charges is %.0f m; this makes it 0.",
+  "at": "src\\features\\blasting.cpp:180"
+ },
+ {
+  "en": "No safety distance",
+  "at": "src\\features\\blasting.cpp:181"
+ },
+ {
+  "en": "Drill",
+  "at": "src\\features\\blasting.cpp:183"
+ },
+ {
+  "en": "Faster drill",
+  "at": "src\\features\\blasting.cpp:184"
+ },
+ {
+  "en": "Drill speed",
+  "at": "src\\features\\blasting.cpp:185"
+ },
+ {
+  "en": "Instant",
+  "at": "src\\features\\blasting.cpp:186"
+ },
+ {
+  "en": "Set",
+  "at": "src\\features\\blasting.cpp:189"
+ },
+ {
+  "en": "Hole depth",
+  "at": "src\\features\\blasting.cpp:191"
+ },
+ {
+  "en": "Drill reach",
+  "at": "src\\features\\blasting.cpp:192"
+ },
+ {
+  "en": "Holes go to %.1f m, drilled from up to %.1f m away; a full one takes %.*f s (the game's own: %.0f s).",
+  "at": "src\\features\\blasting.cpp:194"
+ },
+ {
+  "en": "Blast",
+  "at": "src\\features\\blasting.cpp:197"
+ },
+ {
+  "en": "Blast size",
+  "at": "src\\features\\blasting.cpp:198"
+ },
+ {
+  "en": "Throw",
+  "at": "src\\features\\blasting.cpp:199"
+ },
+ {
+  "en": "Size widens what a charge breaks and the crater it leaves (%.1f m now). Throw is how hard the pieces fly. Big blasts with many charges can slow the game for a moment.",
+  "at": "src\\features\\blasting.cpp:200"
+ },
+ {
+  "en": "Tow chains",
+  "at": "src\\features\\chains.cpp:27"
+ },
+ {
+  "en": "Chains",
+  "at": "src\\features\\chains.cpp:28"
+ },
+ {
+  "en": "CHAINS HOLD",
+  "at": "src\\features\\chains.cpp:36"
+ },
+ {
+  "en": "MORE CHAINS",
+  "at": "src\\features\\chains.cpp:36"
+ },
+ {
+  "en": "This game build is not one the trainer knows (%s).",
+  "at": "src\\features\\chains.cpp:74"
+ },
+ {
+  "en": "Tow chains on this branch of the game never snap and have no limit, so there is nothing to change here. This page is for the staging branch (%s).",
+  "at": "src\\features\\chains.cpp:76"
+ },
+ {
+  "en": "Chains never snap",
+  "at": "src\\features\\chains.cpp:85"
+ },
+ {
+  "en": "Tow chains and winch lines hold whatever pulls on them.",
+  "at": "src\\features\\chains.cpp:85"
+ },
+ {
+  "en": "The site holds %d tow chains before the oldest is put away (stock %d).",
+  "at": "src\\features\\chains.cpp:88"
+ },
+ {
+  "en": "More tow chains",
+  "at": "src\\features\\chains.cpp:89"
+ },
+ {
+  "en": "never snap",
+  "at": "src\\features\\chains.cpp:92"
+ },
+ {
+  "en": "snap at %.0f kN",
+  "at": "src\\features\\chains.cpp:93"
+ },
+ {
+  "en": "chains %s · %d on the site at most",
+  "at": "src\\features\\chains.cpp:94"
+ },
+ {
+  "en": "In multiplayer this counts for the chains your PC runs.",
+  "at": "src\\features\\chains.cpp:96"
+ },
+ {
+  "en": "Earnings",
+  "at": "src\\features\\economy.cpp:34"
+ },
+ {
+  "en": "Money",
+  "at": "src\\features\\economy.cpp:35"
+ },
+ {
+  "en": "SALES x%g",
+  "at": "src\\features\\economy.cpp:41"
+ },
+ {
+  "en": "%s+$%.0f/MIN",
+  "at": "src\\features\\economy.cpp:42"
+ },
+ {
+  "en": "%sFREE RESPAWN",
+  "at": "src\\features\\economy.cpp:43"
+ },
+ {
+  "en": "Sale multiplier",
+  "at": "src\\features\\economy.cpp:114"
+ },
+ {
+  "en": "Every load you sell (and every machine you sell) pays this many times more. The game's own sale popup shows the boosted amount.",
+  "at": "src\\features\\economy.cpp:114"
+ },
+ {
+  "en": "Every sale pays",
+  "at": "src\\features\\economy.cpp:117"
+ },
+ {
+  "en": "Quick set",
+  "at": "src\\features\\economy.cpp:121"
+ },
+ {
+  "en": "Respawning normally costs $%.0f. This makes it free.",
+  "at": "src\\features\\economy.cpp:127"
+ },
+ {
+  "en": "Free recovery",
+  "at": "src\\features\\economy.cpp:128"
+ },
+ {
+  "en": "Passive income",
+  "at": "src\\features\\economy.cpp:130"
+ },
+ {
+  "en": "Money arrives every second while you are in a site, whatever you are doing.",
+  "at": "src\\features\\economy.cpp:130"
+ },
+ {
+  "en": "Per minute",
+  "at": "src\\features\\economy.cpp:132"
+ },
+ {
+  "en": "Fly / noclip",
+  "at": "src\\features\\fly.cpp:26"
+ },
+ {
+  "en": "Fly",
+  "at": "src\\features\\fly.cpp:27"
+ },
+ {
+  "en": "Move",
+  "at": "src\\features\\fly.cpp:28"
+ },
+ {
+  "en": "FLY",
+  "at": "src\\features\\fly.cpp:31"
+ },
+ {
+  "en": "Fly off",
+  "at": "src\\features\\fly.cpp:47"
+ },
+ {
+  "en": "Load a site first",
+  "at": "src\\features\\fly.cpp:48"
+ },
+ {
+  "en": "Fly on (machine)",
+  "at": "src\\features\\fly.cpp:49"
+ },
+ {
+  "en": "Fly on",
+  "at": "src\\features\\fly.cpp:49"
+ },
+ {
+  "en": "the game refused the move",
+  "at": "src\\features\\fly.cpp:84"
+ },
+ {
+  "en": "not on the game thread (report this)",
+  "at": "src\\features\\fly.cpp:84"
+ },
+ {
+  "en": "Walk through anything, no gravity. Works in machines too: it flies the machine, %s / %s turn it.",
+  "at": "src\\features\\fly.cpp:94"
+ },
+ {
+  "en": "Set me down when I stop",
+  "at": "src\\features\\fly.cpp:99"
+ },
+ {
+  "en": "Speed",
+  "at": "src\\features\\fly.cpp:100"
+ },
+ {
+  "en": "Fast is",
+  "at": "src\\features\\fly.cpp:101"
+ },
+ {
+  "en": "move",
+  "at": "src\\features\\fly.cpp:105"
+ },
+ {
+  "en": "up",
+  "at": "src\\features\\fly.cpp:106"
+ },
+ {
+  "en": "down",
+  "at": "src\\features\\fly.cpp:107"
+ },
+ {
+  "en": "fast",
+  "at": "src\\features\\fly.cpp:108"
+ },
+ {
+  "en": "turn the machine you are flying",
+  "at": "src\\features\\fly.cpp:109"
+ },
+ {
+  "en": "flying at %.0f, %.0f, %.0f",
+  "at": "src\\features\\fly.cpp:110"
+ },
+ {
+  "en": "excavator",
+  "at": "src\\features\\hydraulics.cpp:26"
+ },
+ {
+  "en": "dozer",
+  "at": "src\\features\\hydraulics.cpp:30"
+ },
+ {
+  "en": "hauler",
+  "at": "src\\features\\hydraulics.cpp:31"
+ },
+ {
+  "en": "hooklift",
+  "at": "src\\features\\hydraulics.cpp:32"
+ },
+ {
+  "en": "tractor",
+  "at": "src\\features\\hydraulics.cpp:33"
+ },
+ {
+  "en": "bandvagn",
+  "at": "src\\features\\hydraulics.cpp:34"
+ },
+ {
+  "en": "truck",
+  "at": "src\\features\\hydraulics.cpp:35"
+ },
+ {
+  "en": "Arms & hydraulics",
+  "at": "src\\features\\hydraulics.cpp:76"
+ },
+ {
+  "en": "Arms",
+  "at": "src\\features\\hydraulics.cpp:77"
+ },
+ {
+  "en": "HYDRAULICS x%g",
+  "at": "src\\features\\hydraulics.cpp:83"
+ },
+ {
+  "en": "rate",
+  "at": "src\\features\\hydraulics.cpp:159"
+ },
+ {
+  "en": "force",
+  "at": "src\\features\\hydraulics.cpp:159"
+ },
+ {
+  "en": "%s: %zu hydraulic settings found.",
+  "at": "src\\features\\hydraulics.cpp:213"
+ },
+ {
+  "en": "%s has no arm or bed this card knows.",
+  "at": "src\\features\\hydraulics.cpp:214"
+ },
+ {
+  "en": "Excavator, loaders, dozer blade, hooklift, hauler bed and the pickup's winch. %zu machines found on this site.",
+  "at": "src\\features\\hydraulics.cpp:216"
+ },
+ {
+  "en": "Arm speed",
+  "at": "src\\features\\hydraulics.cpp:218"
+ },
+ {
+  "en": "Arm strength",
+  "at": "src\\features\\hydraulics.cpp:219"
+ },
+ {
+  "en": "Stock",
+  "at": "src\\features\\hydraulics.cpp:220"
+ },
+ {
+  "en": "Quick ×2",
+  "at": "src\\features\\hydraulics.cpp:220"
+ },
+ {
+  "en": "Beast ×4",
+  "at": "src\\features\\hydraulics.cpp:220"
+ },
+ {
+  "en": "Preset",
+  "at": "src\\features\\hydraulics.cpp:222"
+ },
+ {
+  "en": "Speed moves the boom, stick, bucket, blade and bed faster. Strength lets them lift and push more.",
+  "at": "src\\features\\hydraulics.cpp:226"
+ },
+ {
+  "en": "Keys",
+  "at": "src\\features\\keybinds.cpp:12"
+ },
+ {
+  "en": "Game",
+  "at": "src\\features\\keybinds.cpp:13"
+ },
+ {
+  "en": "Use hotkeys",
+  "at": "src\\features\\keybinds.cpp:21"
+ },
+ {
+  "en": "Hotkeys on",
+  "at": "src\\features\\keybinds.cpp:21"
+ },
+ {
+  "en": "Hotkeys off",
+  "at": "src\\features\\keybinds.cpp:21"
+ },
+ {
+  "en": "Off: only the menu key and the hotkeys on / off key work (and the fly keys while flying).",
+  "at": "src\\features\\keybinds.cpp:23"
+ },
+ {
+  "en": "press a key",
+  "at": "src\\features\\keybinds.cpp:33"
+ },
+ {
+  "en": "Press the new key. Esc leaves it as it was.",
+  "at": "src\\features\\keybinds.cpp:35"
+ },
+ {
+  "en": "Click, then press the new key. Right-click: back to %s.",
+  "at": "src\\features\\keybinds.cpp:35"
+ },
+ {
+  "en": "The menu always needs a key.",
+  "at": "src\\features\\keybinds.cpp:41"
+ },
+ {
+  "en": "No key for this.",
+  "at": "src\\features\\keybinds.cpp:41"
+ },
+ {
+  "en": "All keys back to default",
+  "at": "src\\features\\keybinds.cpp:47"
+ },
+ {
+  "en": "Keys back to default",
+  "at": "src\\features\\keybinds.cpp:47"
+ },
+ {
+  "en": "A key can do one thing: giving it to another line takes it from the first. Flying moves with %s; %s and %s turn a machine. Keys are kept between game starts.",
+  "at": "src\\features\\keybinds.cpp:52"
+ },
+ {
+  "en": "Sell trucks",
+  "at": "src\\features\\loadout.cpp:25"
+ },
+ {
+  "en": "Trucks",
+  "at": "src\\features\\loadout.cpp:26"
+ },
+ {
+  "en": "TRUCKS+",
+  "at": "src\\features\\loadout.cpp:29"
+ },
+ {
+  "en": "This game version keeps its load-out settings somewhere else.",
+  "at": "src\\features\\loadout.cpp:65"
+ },
+ {
+  "en": "Truck speed",
+  "at": "src\\features\\loadout.cpp:66"
+ },
+ {
+  "en": "Trucks leave sooner",
+  "at": "src\\features\\loadout.cpp:67"
+ },
+ {
+  "en": "Wait when nothing is loaded",
+  "at": "src\\features\\loadout.cpp:68"
+ },
+ {
+  "en": "The sell trucks drive at %.0f %s (the game's own: %.0f) and leave with a part load after %.0f s without anything going in (the game's own: %.0f s). A full tipper always leaves at once.",
+  "at": "src\\features\\loadout.cpp:69"
+ },
+ {
+  "en": "Machines",
+  "at": "src\\features\\machines.cpp:19"
+ },
+ {
+  "en": "on foot",
+  "at": "src\\features\\machines.cpp:37"
+ },
+ {
+  "en": "You are in it",
+  "at": "src\\features\\machines.cpp:45"
+ },
+ {
+  "en": "No machine driven yet this visit",
+  "at": "src\\features\\machines.cpp:48"
+ },
+ {
+  "en": "machine",
+  "at": "src\\features\\machines.cpp:50"
+ },
+ {
+  "en": "back at the %s",
+  "at": "src\\features\\machines.cpp:55"
+ },
+ {
+  "en": "could not go back: %s",
+  "at": "src\\features\\machines.cpp:55"
+ },
+ {
+  "en": "compactor",
+  "at": "src\\features\\machines.cpp:62"
+ },
+ {
+  "en": "snowmobile",
+  "at": "src\\features\\machines.cpp:63"
+ },
+ {
+  "en": "feeder",
+  "at": "src\\features\\machines.cpp:63"
+ },
+ {
+  "en": "screener",
+  "at": "src\\features\\machines.cpp:63"
+ },
+ {
+  "en": "could not bring it out: %s",
+  "at": "src\\features\\machines.cpp:83"
+ },
+ {
+  "en": "the game did not bring it out",
+  "at": "src\\features\\machines.cpp:83"
+ },
+ {
+  "en": "%s brought out in front of you",
+  "at": "src\\features\\machines.cpp:91"
+ },
+ {
+  "en": "%s brought out at the station",
+  "at": "src\\features\\machines.cpp:91"
+ },
+ {
+  "en": "Valley's site file",
+  "at": "src\\features\\machines.cpp:112"
+ },
+ {
+  "en": "the site's roster",
+  "at": "src\\features\\machines.cpp:117"
+ },
+ {
+  "en": "this site's spot for the feeder is not known",
+  "at": "src\\features\\machines.cpp:123"
+ },
+ {
+  "en": "feeder back where the site put it: save, then load the site again",
+  "at": "src\\features\\machines.cpp:126"
+ },
+ {
+  "en": "the game refused to move the feeder",
+  "at": "src\\features\\machines.cpp:126"
+ },
+ {
+  "en": "%s machines lined up in front of you",
+  "at": "src\\features\\machines.cpp:150"
+ },
+ {
+  "en": "no machines to line up%s",
+  "at": "src\\features\\machines.cpp:150"
+ },
+ {
+  "en": "Back to my machine",
+  "at": "src\\features\\machines.cpp:164"
+ },
+ {
+  "en": "%s: stand beside the machine you last drove.",
+  "at": "src\\features\\machines.cpp:165"
+ },
+ {
+  "en": "Line up all here",
+  "at": "src\\features\\machines.cpp:168"
+ },
+ {
+  "en": "Every vehicle on the site in a row in front of you, facing you.",
+  "at": "src\\features\\machines.cpp:169"
+ },
+ {
+  "en": "MACHINE",
+  "at": "src\\features\\machines.cpp:185"
+ },
+ {
+  "en": "WHERE",
+  "at": "src\\features\\machines.cpp:186"
+ },
+ {
+  "en": "AWAY",
+  "at": "src\\features\\machines.cpp:187"
+ },
+ {
+  "en": "%s (driving)",
+  "at": "src\\features\\machines.cpp:208"
+ },
+ {
+  "en": "stowed",
+  "at": "src\\features\\machines.cpp:213"
+ },
+ {
+  "en": "Go",
+  "at": "src\\features\\machines.cpp:219"
+ },
+ {
+  "en": "went to %s",
+  "at": "src\\features\\machines.cpp:222"
+ },
+ {
+  "en": "go failed: %s",
+  "at": "src\\features\\machines.cpp:222"
+ },
+ {
+  "en": "site's",
+  "at": "src\\features\\machines.cpp:225"
+ },
+ {
+  "en": "The site's own load-out. The trainer never moves it.",
+  "at": "src\\features\\machines.cpp:225"
+ },
+ {
+  "en": "theirs",
+  "at": "src\\features\\machines.cpp:226"
+ },
+ {
+  "en": "Another player's machine. The trainer does not move it.",
+  "at": "src\\features\\machines.cpp:226"
+ },
+ {
+  "en": "Bring",
+  "at": "src\\features\\machines.cpp:227"
+ },
+ {
+  "en": "%s has lost its tipper.",
+  "at": "src\\features\\machines.cpp:244"
+ },
+ {
+  "en": "Send %s round again",
+  "at": "src\\features\\machines.cpp:245"
+ },
+ {
+  "en": "%s sent off the site: it comes back with its tipper",
+  "at": "src\\features\\machines.cpp:249"
+ },
+ {
+  "en": "the game refused to send %s out",
+  "at": "src\\features\\machines.cpp:249"
+ },
+ {
+  "en": "The game's own way: the truck and its tipper leave the site, then come back down the road as a pair.",
+  "at": "src\\features\\machines.cpp:251"
+ },
+ {
+  "en": "The load-out's feeder is not where the site put it.",
+  "at": "src\\features\\machines.cpp:254"
+ },
+ {
+  "en": "Put the feeder back",
+  "at": "src\\features\\machines.cpp:255"
+ },
+ {
+  "en": "Sets it on its pad, facing the way the site built it. Then save and load the site again: the game sets its trucks out afresh.",
+  "at": "src\\features\\machines.cpp:256"
+ },
+ {
+  "en": "In the depot",
+  "at": "src\\features\\machines.cpp:260"
+ },
+ {
+  "en": "Bring out: %s",
+  "at": "src\\features\\machines.cpp:264"
+ },
+ {
+  "en": "Your machines that are stowed. They arrive 12 m in front of you.",
+  "at": "src\\features\\machines.cpp:267"
+ },
+ {
+  "en": "Go takes you beside it. Bring puts it 8 m in front of you. The site's load-out (feeder, trucks, tippers) is never moved.",
+  "at": "src\\features\\machines.cpp:269"
+ },
+ {
+  "en": "the %s is the site's own and stays where it is",
+  "at": "src\\features\\machines.cpp:274"
+ },
+ {
+  "en": "the %s is another player's",
+  "at": "src\\features\\machines.cpp:275"
+ },
+ {
+  "en": "brought %s",
+  "at": "src\\features\\machines.cpp:282"
+ },
+ {
+  "en": "bring %s failed",
+  "at": "src\\features\\machines.cpp:282"
+ },
+ {
+  "en": "Map",
+  "at": "src\\features\\map.cpp:39"
+ },
+ {
+  "en": "40 waypoints is the most a site holds",
+  "at": "src\\features\\map.cpp:63"
+ },
+ {
+  "en": "waypoint %d at %.0f, %.0f",
+  "at": "src\\features\\map.cpp:69"
+ },
+ {
+  "en": "%d   %.0f yd",
+  "at": "src\\features\\map.cpp:108"
+ },
+ {
+  "en": "No height field for this site.",
+  "at": "src\\features\\map.cpp:150"
+ },
+ {
+  "en": "Click: teleport there. Right click: put a waypoint down, or take one away. Dots: machines, diamonds: saved spots, red arrow: you. North is up. %.0f x %.0f m.",
+  "at": "src\\features\\map.cpp:152"
+ },
+ {
+  "en": "Waypoint %d: click to go there, right click to take it away",
+  "at": "src\\features\\map.cpp:235"
+ },
+ {
+  "en": "%s (saved spot): click to go there",
+  "at": "src\\features\\map.cpp:236"
+ },
+ {
+  "en": "%.0f, %.0f  (height %.1f)",
+  "at": "src\\features\\map.cpp:238"
+ },
+ {
+  "en": "teleported to %s",
+  "at": "src\\features\\map.cpp:243"
+ },
+ {
+  "en": "teleported to waypoint %d",
+  "at": "src\\features\\map.cpp:247"
+ },
+ {
+  "en": "teleported to %.0f, %.0f",
+  "at": "src\\features\\map.cpp:248"
+ },
+ {
+  "en": "teleport failed: %s",
+  "at": "src\\features\\map.cpp:250"
+ },
+ {
+  "en": "waypoint %d taken away",
+  "at": "src\\features\\map.cpp:253"
+ },
+ {
+  "en": "1 waypoint",
+  "at": "src\\features\\map.cpp:260"
+ },
+ {
+  "en": "%d waypoints",
+  "at": "src\\features\\map.cpp:260"
+ },
+ {
+  "en": "Where I stand",
+  "at": "src\\features\\map.cpp:262"
+ },
+ {
+  "en": "Clear all",
+  "at": "src\\features\\map.cpp:262"
+ },
+ {
+  "en": "Redraw map",
+  "at": "src\\features\\map.cpp:262"
+ },
+ {
+  "en": "waypoints cleared",
+  "at": "src\\features\\map.cpp:268"
+ },
+ {
+  "en": "Reads the ground again (it also redraws itself every 15 s), after digging or blasting.",
+  "at": "src\\features\\map.cpp:273"
+ },
+ {
+  "en": "Show waypoints in the world",
+  "at": "src\\features\\map.cpp:274"
+ },
+ {
+  "en": "A red tag with its number and distance; at the screen's edge when it is out of view.",
+  "at": "src\\features\\map.cpp:274"
+ },
+ {
+  "en": "Balance",
+  "at": "src\\features\\money.cpp:18"
+ },
+ {
+  "en": "LOCK $",
+  "at": "src\\features\\money.cpp:21"
+ },
+ {
+  "en": "balance set to $%.2f",
+  "at": "src\\features\\money.cpp:33"
+ },
+ {
+  "en": "not in a site",
+  "at": "src\\features\\money.cpp:34"
+ },
+ {
+  "en": "In the bank",
+  "at": "src\\features\\money.cpp:41"
+ },
+ {
+  "en": "Set it to",
+  "at": "src\\features\\money.cpp:44"
+ },
+ {
+  "en": "Add",
+  "at": "src\\features\\money.cpp:55"
+ },
+ {
+  "en": "Lock balance",
+  "at": "src\\features\\money.cpp:58"
+ },
+ {
+  "en": "Anything you spend comes straight back. Money you earn is kept.",
+  "at": "src\\features\\money.cpp:58"
+ },
+ {
+  "en": "HUD & labels",
+  "at": "src\\features\\overlay.cpp:22"
+ },
+ {
+  "en": "HUD",
+  "at": "src\\features\\overlay.cpp:23"
+ },
+ {
+  "en": "compass N",
+  "at": "src\\features\\overlay.cpp:79"
+ },
+ {
+  "en": "compass NE",
+  "at": "src\\features\\overlay.cpp:79"
+ },
+ {
+  "en": "compass E",
+  "at": "src\\features\\overlay.cpp:79"
+ },
+ {
+  "en": "compass SE",
+  "at": "src\\features\\overlay.cpp:79"
+ },
+ {
+  "en": "compass S",
+  "at": "src\\features\\overlay.cpp:79"
+ },
+ {
+  "en": "compass SW",
+  "at": "src\\features\\overlay.cpp:79"
+ },
+ {
+  "en": "compass W",
+  "at": "src\\features\\overlay.cpp:79"
+ },
+ {
+  "en": "compass NW",
+  "at": "src\\features\\overlay.cpp:79"
+ },
+ {
+  "en": "%d deg",
+  "at": "src\\features\\overlay.cpp:98"
+ },
+ {
+  "en": "top %s",
+  "at": "src\\features\\overlay.cpp:100"
+ },
+ {
+  "en": "height %.0f",
+  "at": "src\\features\\overlay.cpp:102"
+ },
+ {
+  "en": "%s  %.0f yd",
+  "at": "src\\features\\overlay.cpp:184"
+ },
+ {
+  "en": "km/h",
+  "at": "src\\features\\overlay.cpp:198"
+ },
+ {
+  "en": "Speed units",
+  "at": "src\\features\\overlay.cpp:199"
+ },
+ {
+  "en": "Speed HUD",
+  "at": "src\\features\\overlay.cpp:202"
+ },
+ {
+  "en": "Speed and the cheats that are on, at the top of the screen. Stays when the menu is closed.",
+  "at": "src\\features\\overlay.cpp:202"
+ },
+ {
+  "en": "Compass",
+  "at": "src\\features\\overlay.cpp:204"
+ },
+ {
+  "en": "Top speed",
+  "at": "src\\features\\overlay.cpp:205"
+ },
+ {
+  "en": "Frames a second",
+  "at": "src\\features\\overlay.cpp:206"
+ },
+ {
+  "en": "Position",
+  "at": "src\\features\\overlay.cpp:207"
+ },
+ {
+  "en": "At the bottom",
+  "at": "src\\features\\overlay.cpp:208"
+ },
+ {
+  "en": "Puts the HUD along the bottom edge instead of the top.",
+  "at": "src\\features\\overlay.cpp:208"
+ },
+ {
+  "en": "Top speed so far: %.0f %s",
+  "at": "src\\features\\overlay.cpp:211"
+ },
+ {
+  "en": "Reset top speed",
+  "at": "src\\features\\overlay.cpp:212"
+ },
+ {
+  "en": "Crosshair dot",
+  "at": "src\\features\\overlay.cpp:214"
+ },
+ {
+  "en": "A small dot in the middle of the screen: aim it, then teleport.",
+  "at": "src\\features\\overlay.cpp:214"
+ },
+ {
+  "en": "Machine labels",
+  "at": "src\\features\\overlay.cpp:215"
+ },
+ {
+  "en": "Names and distances over every machine in view.",
+  "at": "src\\features\\overlay.cpp:215"
+ },
+ {
+  "en": "Label range",
+  "at": "src\\features\\overlay.cpp:217"
+ },
+ {
+  "en": "Walk speed",
+  "at": "src\\features\\player.cpp:14"
+ },
+ {
+  "en": "Run speed",
+  "at": "src\\features\\player.cpp:15"
+ },
+ {
+  "en": "Jump height",
+  "at": "src\\features\\player.cpp:16"
+ },
+ {
+  "en": "Swim speed",
+  "at": "src\\features\\player.cpp:17"
+ },
+ {
+  "en": "Rock you can carry",
+  "at": "src\\features\\player.cpp:18"
+ },
+ {
+  "en": "Reach for a rock",
+  "at": "src\\features\\player.cpp:19"
+ },
+ {
+  "en": "On foot",
+  "at": "src\\features\\player.cpp:24"
+ },
+ {
+  "en": "SUPER x%g",
+  "at": "src\\features\\player.cpp:31"
+ },
+ {
+  "en": "SLOW WALK",
+  "at": "src\\features\\player.cpp:31"
+ },
+ {
+  "en": "Normal",
+  "at": "src\\features\\player.cpp:79"
+ },
+ {
+  "en": "Super ×3",
+  "at": "src\\features\\player.cpp:79"
+ },
+ {
+  "en": "A tracked excavator: digs, loads and wears every bucket and tool the station sells.",
+  "at": "src\\features\\shop.cpp:49"
+ },
+ {
+  "en": "A crawler dozer for pushing a fill out, cutting a grade and shifting what will not be carried.",
+  "at": "src\\features\\shop.cpp:50"
+ },
+ {
+  "en": "A big wheel loader: fills a hauler in a few buckets and carries a stockpile across the site.",
+  "at": "src\\features\\shop.cpp:51"
+ },
+ {
+  "en": "An articulated hauler that takes a full load of spoil or ore over ground a truck would not.",
+  "at": "src\\features\\shop.cpp:52"
+ },
+ {
+  "en": "A work truck for the road and the tracks: tows, carries and gets you there.",
+  "at": "src\\features\\shop.cpp:53"
+ },
+ {
+  "en": "A hooklift truck: pulls a body up onto its back, hauls it and tips it.",
+  "at": "src\\features\\shop.cpp:54"
+ },
+ {
+  "en": "tipper",
+  "at": "src\\features\\shop.cpp:55"
+ },
+ {
+  "en": "A tipping body for the hooklift, for spoil, stone and ore.",
+  "at": "src\\features\\shop.cpp:55"
+ },
+ {
+  "en": "A light dirt bike for getting round the site quickly.",
+  "at": "src\\features\\shop.cpp:56"
+ },
+ {
+  "en": "A towed crusher: boulders and blasted rock in, stone you can sell out.",
+  "at": "src\\features\\shop.cpp:57"
+ },
+ {
+  "en": "A hopper and belt that loads what you tip into it onto a truck.",
+  "at": "src\\features\\shop.cpp:58"
+ },
+ {
+  "en": "A mid-size wheel loader that takes a bucket, forks, a flipper or a plow.",
+  "at": "src\\features\\shop.cpp:60"
+ },
+ {
+  "en": "A farm tractor with a front loader and a hitch for the trailers.",
+  "at": "src\\features\\shop.cpp:61"
+ },
+ {
+  "en": "A light tracked sled for deep snow and steep ground.",
+  "at": "src\\features\\shop.cpp:62"
+ },
+ {
+  "en": "A plow blade for the front of the truck.",
+  "at": "src\\features\\shop.cpp:63"
+ },
+ {
+  "en": "A flat trailer for the tractor: pallets, pipes and whatever is bulky.",
+  "at": "src\\features\\shop.cpp:64"
+ },
+ {
+  "en": "flatrack",
+  "at": "src\\features\\shop.cpp:65"
+ },
+ {
+  "en": "A flat body for the hooklift, to carry a machine or a stack of gear.",
+  "at": "src\\features\\shop.cpp:65"
+ },
+ {
+  "en": "flipper",
+  "at": "src\\features\\shop.cpp:66"
+ },
+ {
+  "en": "A wide folding-wing bucket for the medium loader, for snow and light bulk.",
+  "at": "src\\features\\shop.cpp:66"
+ },
+ {
+  "en": "Shop",
+  "at": "src\\features\\shop.cpp:130"
+ },
+ {
+  "en": "SHOP+ FREE",
+  "at": "src\\features\\shop.cpp:133"
+ },
+ {
+  "en": "SHOP FREE",
+  "at": "src\\features\\shop.cpp:133"
+ },
+ {
+  "en": "SHOP+",
+  "at": "src\\features\\shop.cpp:133"
+ },
+ {
+  "en": "Not available: this version of the game has different shop code.",
+  "at": "src\\features\\shop.cpp:297"
+ },
+ {
+  "en": "Sell every machine at the station",
+  "at": "src\\features\\shop.cpp:298"
+ },
+ {
+  "en": "the extra offers are on the station's board",
+  "at": "src\\features\\shop.cpp:298"
+ },
+ {
+  "en": "the extra offers are off the board",
+  "at": "src\\features\\shop.cpp:298"
+ },
+ {
+  "en": "Everything is free",
+  "at": "src\\features\\shop.cpp:299"
+ },
+ {
+  "en": "Every price on the station's board is $0 while this is on.",
+  "at": "src\\features\\shop.cpp:299"
+ },
+ {
+  "en": "Puts the machines the game ships but never sells on the forward station's board, at a price. Off, they are gone from the shop again; what you bought stays yours and stays on the board.",
+  "at": "src\\features\\shop.cpp:300"
+ },
+ {
+  "en": "Added to the shop",
+  "at": "src\\features\\shop.cpp:303"
+ },
+ {
+  "en": "Every machine is already on the board.",
+  "at": "src\\features\\shop.cpp:313"
+ },
+ {
+  "en": "%d of these are machines cut from the game, with models from a mod you have installed.",
+  "at": "src\\features\\shop.cpp:315"
+ },
+ {
+  "en": "The tractor, snowmobile, medium loader, trailers and the other cut machines join the list when a mod supplies their models (mods\\<mod>\\override\\machines).",
+  "at": "src\\features\\shop.cpp:316"
+ },
+ {
+  "en": "Wind, snow & night",
+  "at": "src\\features\\sky.cpp:127"
+ },
+ {
+  "en": "Sky",
+  "at": "src\\features\\sky.cpp:128"
+ },
+ {
+  "en": "WIND+NIGHT",
+  "at": "src\\features\\sky.cpp:133"
+ },
+ {
+  "en": "WIND",
+  "at": "src\\features\\sky.cpp:133"
+ },
+ {
+  "en": "NIGHT x%g",
+  "at": "src\\features\\sky.cpp:133"
+ },
+ {
+  "en": "the host decides the snow in multiplayer",
+  "at": "src\\features\\sky.cpp:195"
+ },
+ {
+  "en": "this game version keeps its snow somewhere else",
+  "at": "src\\features\\sky.cpp:198"
+ },
+ {
+  "en": "taking the snow away...",
+  "at": "src\\features\\sky.cpp:205"
+ },
+ {
+  "en": "the game stopped the clearing: some snow may be left",
+  "at": "src\\features\\sky.cpp:241"
+ },
+ {
+  "en": "snow gone: %.0f m³ taken off %u cells",
+  "at": "src\\features\\sky.cpp:255"
+ },
+ {
+  "en": "there is no snow on the ground here",
+  "at": "src\\features\\sky.cpp:256"
+ },
+ {
+  "en": "snow",
+  "at": "src\\features\\sky.cpp:268"
+ },
+ {
+  "en": "This game version keeps its look settings somewhere else.",
+  "at": "src\\features\\sky.cpp:275"
+ },
+ {
+  "en": "Wind on rain and snow",
+  "at": "src\\features\\sky.cpp:277"
+ },
+ {
+  "en": "Set the wind myself",
+  "at": "src\\features\\sky.cpp:278"
+ },
+ {
+  "en": "Strength",
+  "at": "src\\features\\sky.cpp:279"
+ },
+ {
+  "en": "Blowing towards",
+  "at": "src\\features\\sky.cpp:280"
+ },
+ {
+  "en": "How far rain and snow are blown sideways as they fall, and which way (rain at %.1f m/s now).",
+  "at": "src\\features\\sky.cpp:281"
+ },
+ {
+  "en": "Night",
+  "at": "src\\features\\sky.cpp:283"
+ },
+ {
+  "en": "Night brightness",
+  "at": "src\\features\\sky.cpp:284"
+ },
+ {
+  "en": "Game's",
+  "at": "src\\features\\sky.cpp:285"
+ },
+ {
+  "en": "Brightens the moonlight and the night's own light, so you can work after dark.",
+  "at": "src\\features\\sky.cpp:290"
+ },
+ {
+  "en": "Snow cover",
+  "at": "src\\features\\sky.cpp:292"
+ },
+ {
+  "en": "10 cm",
+  "at": "src\\features\\sky.cpp:295"
+ },
+ {
+  "en": "30 cm",
+  "at": "src\\features\\sky.cpp:295"
+ },
+ {
+  "en": "Lay snow now",
+  "at": "src\\features\\sky.cpp:297"
+ },
+ {
+  "en": "the game refused the snow",
+  "at": "src\\features\\sky.cpp:301"
+ },
+ {
+  "en": "asked the game for %s of snow over the site",
+  "at": "src\\features\\sky.cpp:302"
+ },
+ {
+  "en": "Remove the snow",
+  "at": "src\\features\\sky.cpp:305"
+ },
+ {
+  "en": "Melt it all",
+  "at": "src\\features\\sky.cpp:305"
+ },
+ {
+  "en": "This site has no snow material, so the game cannot lay any here.",
+  "at": "src\\features\\sky.cpp:308"
+ },
+ {
+  "en": "Melt it all takes every bit of snow off the ground in a second or two, laid or fallen. If it is still snowing and freezing, new snow settles again (World, Weather).",
+  "at": "src\\features\\sky.cpp:309"
+ },
+ {
+  "en": "Game speed",
+  "at": "src\\features\\speed.cpp:94"
+ },
+ {
+  "en": "TIME x%g",
+  "at": "src\\features\\speed.cpp:101"
+ },
+ {
+  "en": "Normal speed",
+  "at": "src\\features\\speed.cpp:114"
+ },
+ {
+  "en": "Game speed x%g",
+  "at": "src\\features\\speed.cpp:114"
+ },
+ {
+  "en": "QueryPerformanceCounter import not found",
+  "at": "src\\features\\speed.cpp:116"
+ },
+ {
+  "en": "twice as fast",
+  "at": "src\\features\\speed.cpp:130"
+ },
+ {
+  "en": "half",
+  "at": "src\\features\\speed.cpp:131"
+ },
+ {
+  "en": "normal",
+  "at": "src\\features\\speed.cpp:132"
+ },
+ {
+  "en": "Speeds the whole world up or down. Best in single player.",
+  "at": "src\\features\\speed.cpp:133"
+ },
+ {
+  "en": "This session",
+  "at": "src\\features\\stats.cpp:20"
+ },
+ {
+  "en": "Session",
+  "at": "src\\features\\stats.cpp:21"
+ },
+ {
+  "en": "Load into a site to see stats.",
+  "at": "src\\features\\stats.cpp:49"
+ },
+ {
+  "en": "%.1f mi",
+  "at": "src\\features\\stats.cpp:58"
+ },
+ {
+  "en": "%.0f yd",
+  "at": "src\\features\\stats.cpp:58"
+ },
+ {
+  "en": "%.1f km",
+  "at": "src\\features\\stats.cpp:59"
+ },
+ {
+  "en": "%d h %02d min",
+  "at": "src\\features\\stats.cpp:63"
+ },
+ {
+  "en": "playing for",
+  "at": "src\\features\\stats.cpp:63"
+ },
+ {
+  "en": "loads sold",
+  "at": "src\\features\\stats.cpp:64"
+ },
+ {
+  "en": "sales",
+  "at": "src\\features\\stats.cpp:65"
+ },
+ {
+  "en": "recovery",
+  "at": "src\\features\\stats.cpp:66"
+ },
+ {
+  "en": "balance change",
+  "at": "src\\features\\stats.cpp:67"
+ },
+ {
+  "en": "driven / walked",
+  "at": "src\\features\\stats.cpp:68"
+ },
+ {
+  "en": "all-time sales",
+  "at": "src\\features\\stats.cpp:69"
+ },
+ {
+  "en": "Per hour, from sales",
+  "at": "src\\features\\stats.cpp:70"
+ },
+ {
+  "en": "Start over",
+  "at": "src\\features\\stats.cpp:71"
+ },
+ {
+  "en": "counts from when the trainer saw this site",
+  "at": "src\\features\\stats.cpp:72"
+ },
+ {
+  "en": "this game build is not the one the trainer knows",
+  "at": "src\\features\\teleport.cpp:99"
+ },
+ {
+  "en": "the game refused",
+  "at": "src\\features\\teleport.cpp:109"
+ },
+ {
+  "en": "nowhere to go back to",
+  "at": "src\\features\\teleport.cpp:126"
+ },
+ {
+  "en": "Teleport",
+  "at": "src\\features\\teleport.cpp:174"
+ },
+ {
+  "en": "%s failed: %s",
+  "at": "src\\features\\teleport.cpp:181"
+ },
+ {
+  "en": "went back",
+  "at": "src\\features\\teleport.cpp:189"
+ },
+ {
+  "en": "no forward station on this site",
+  "at": "src\\features\\teleport.cpp:193"
+ },
+ {
+  "en": "station",
+  "at": "src\\features\\teleport.cpp:197"
+ },
+ {
+  "en": "teleported to the station",
+  "at": "src\\features\\teleport.cpp:203"
+ },
+ {
+  "en": "no ground in view",
+  "at": "src\\features\\teleport.cpp:228"
+ },
+ {
+  "en": "teleported to the crosshair",
+  "at": "src\\features\\teleport.cpp:230"
+ },
+ {
+  "en": "no position",
+  "at": "src\\features\\teleport.cpp:234"
+ },
+ {
+  "en": "moved forward",
+  "at": "src\\features\\teleport.cpp:240"
+ },
+ {
+  "en": "You are at %.0f, %.0f, %.0f (%s)%s",
+  "at": "src\\features\\teleport.cpp:257"
+ },
+ {
+  "en": ". Teleports take the machine with you.",
+  "at": "src\\features\\teleport.cpp:258"
+ },
+ {
+  "en": "To crosshair (%s)",
+  "at": "src\\features\\teleport.cpp:261"
+ },
+ {
+  "en": "Wherever the middle of your camera view meets the ground.",
+  "at": "src\\features\\teleport.cpp:263"
+ },
+ {
+  "en": "Forward %.0f m (%s)",
+  "at": "src\\features\\teleport.cpp:265"
+ },
+ {
+  "en": "Back (%s)",
+  "at": "src\\features\\teleport.cpp:268"
+ },
+ {
+  "en": "Undo the last teleport. Remembers the last 20.",
+  "at": "src\\features\\teleport.cpp:270"
+ },
+ {
+  "en": "Forward station",
+  "at": "src\\features\\teleport.cpp:273"
+ },
+ {
+  "en": "Forward distance",
+  "at": "src\\features\\teleport.cpp:274"
+ },
+ {
+  "en": "Coordinates",
+  "at": "src\\features\\teleport.cpp:276"
+ },
+ {
+  "en": "Here",
+  "at": "src\\features\\teleport.cpp:277"
+ },
+ {
+  "en": "teleported",
+  "at": "src\\features\\teleport.cpp:288"
+ },
+ {
+  "en": "Land on the ground, whatever the height",
+  "at": "src\\features\\teleport.cpp:290"
+ },
+ {
+  "en": "Saved spots",
+  "at": "src\\features\\teleport.cpp:292"
+ },
+ {
+  "en": "Save here",
+  "at": "src\\features\\teleport.cpp:293"
+ },
+ {
+  "en": "name this spot",
+  "at": "src\\features\\teleport.cpp:298"
+ },
+ {
+  "en": "Spot %d",
+  "at": "src\\features\\teleport.cpp:303"
+ },
+ {
+  "en": "Remove",
+  "at": "src\\features\\teleport.cpp:309"
+ },
+ {
+  "en": "No saved spots on this site yet. They are kept between game launches and shown on the map.",
+  "at": "src\\features\\teleport.cpp:324"
+ },
+ {
+  "en": "Trainer",
+  "at": "src\\features\\trainer.cpp:16"
+ },
+ {
+  "en": "Hotkeys off: %s turns them back on",
+  "at": "src\\features\\trainer.cpp:27"
+ },
+ {
+  "en": "Menu size",
+  "at": "src\\features\\trainer.cpp:37"
+ },
+ {
+  "en": "Switch everything off (%s)",
+  "at": "src\\features\\trainer.cpp:40"
+ },
+ {
+  "en": "Every cheat off and every multiplier back to normal. Your HUD and menu settings stay.",
+  "at": "src\\features\\trainer.cpp:42"
+ },
+ {
+  "en": "Switching everything off puts every changed figure back to the game's own (money you set, season, ground wetness and snow laid or melted are kept, as the game keeps them). Every setting, key and the menu's place are kept between game starts in %%LOCALAPPDATA%%\\DirtTownTrainer\\settings.ini. Log: %%TEMP%%\\dt_internal.log.",
+  "at": "src\\features\\trainer.cpp:45"
+ },
+ {
+  "en": "Fallen trees",
+  "at": "src\\features\\trees.cpp:68"
+ },
+ {
+  "en": "Trees",
+  "at": "src\\features\\trees.cpp:69"
+ },
+ {
+  "en": "this game version keeps its trees somewhere else",
+  "at": "src\\features\\trees.cpp:83"
+ },
+ {
+  "en": "nothing to clear: no tree on the site is down",
+  "at": "src\\features\\trees.cpp:85"
+ },
+ {
+  "en": "took 1 fallen tree off the site",
+  "at": "src\\features\\trees.cpp:89"
+ },
+ {
+  "en": "took %d fallen trees and logs off the site",
+  "at": "src\\features\\trees.cpp:90"
+ },
+ {
+  "en": "Cleared 1 fallen tree",
+  "at": "src\\features\\trees.cpp:91"
+ },
+ {
+  "en": "Cleared %d fallen trees",
+  "at": "src\\features\\trees.cpp:91"
+ },
+ {
+  "en": "This game version keeps its trees somewhere else.",
+  "at": "src\\features\\trees.cpp:107"
+ },
+ {
+  "en": "Trees on this site",
+  "at": "src\\features\\trees.cpp:109"
+ },
+ {
+  "en": "Standing",
+  "at": "src\\features\\trees.cpp:111"
+ },
+ {
+  "en": "Fallen",
+  "at": "src\\features\\trees.cpp:112"
+ },
+ {
+  "en": "Logs",
+  "at": "src\\features\\trees.cpp:113"
+ },
+ {
+  "en": "Clear the fallen ones",
+  "at": "src\\features\\trees.cpp:115"
+ },
+ {
+  "en": "Every tree that is down",
+  "at": "src\\features\\trees.cpp:119"
+ },
+ {
+  "en": "Clear them all",
+  "at": "src\\features\\trees.cpp:119"
+ },
+ {
+  "en": "The host decides what is on the site in multiplayer.",
+  "at": "src\\features\\trees.cpp:125"
+ },
+ {
+  "en": "Takes every tree that has gone over off the site at once: knocked down, pushed over, run into, felled or cut into logs. Standing trees stay. The game takes them away as it does when a machine crushes a log to dust.",
+  "at": "src\\features\\trees.cpp:126"
+ },
+ {
+  "en": "BOOST x%g",
+  "at": "src\\features\\vehicle.cpp:108"
+ },
+ {
+  "en": "ENGINE x%g",
+  "at": "src\\features\\vehicle.cpp:111"
+ },
+ {
+  "en": "Engine & speed",
+  "at": "src\\features\\vehicle.cpp:122"
+ },
+ {
+  "en": "Engine",
+  "at": "src\\features\\vehicle.cpp:123"
+ },
+ {
+  "en": "power",
+  "at": "src\\features\\vehicle.cpp:159"
+ },
+ {
+  "en": "speed",
+  "at": "src\\features\\vehicle.cpp:159"
+ },
+ {
+  "en": "brake",
+  "at": "src\\features\\vehicle.cpp:159"
+ },
+ {
+  "en": " (geared)",
+  "at": "src\\features\\vehicle.cpp:162"
+ },
+ {
+  "en": "get in a machine first",
+  "at": "src\\features\\vehicle.cpp:206"
+ },
+ {
+  "en": "Get in a machine first",
+  "at": "src\\features\\vehicle.cpp:206"
+ },
+ {
+  "en": "set back on its wheels",
+  "at": "src\\features\\vehicle.cpp:213"
+ },
+ {
+  "en": "could not move it",
+  "at": "src\\features\\vehicle.cpp:213"
+ },
+ {
+  "en": "Unflipped",
+  "at": "src\\features\\vehicle.cpp:214"
+ },
+ {
+  "en": "Could not move it",
+  "at": "src\\features\\vehicle.cpp:214"
+ },
+ {
+  "en": "Applies to every machine. Get in one to see its numbers.",
+  "at": "src\\features\\vehicle.cpp:223"
+ },
+ {
+  "en": "%s: no engine settings found for this one.",
+  "at": "src\\features\\vehicle.cpp:224"
+ },
+ {
+  "en": "Driving: %s",
+  "at": "src\\features\\vehicle.cpp:229"
+ },
+ {
+  "en": "engine",
+  "at": "src\\features\\vehicle.cpp:231"
+ },
+ {
+  "en": "rimpull",
+  "at": "src\\features\\vehicle.cpp:231"
+ },
+ {
+  "en": "top speed",
+  "at": "src\\features\\vehicle.cpp:234"
+ },
+ {
+  "en": "Engine power",
+  "at": "src\\features\\vehicle.cpp:237"
+ },
+ {
+  "en": "Brakes",
+  "at": "src\\features\\vehicle.cpp:239"
+ },
+ {
+  "en": "Boost, hold %s",
+  "at": "src\\features\\vehicle.cpp:240"
+ },
+ {
+  "en": "Hold %s while driving for this much extra power and top speed.",
+  "at": "src\\features\\vehicle.cpp:242"
+ },
+ {
+  "en": "Fast ×2",
+  "at": "src\\features\\vehicle.cpp:243"
+ },
+ {
+  "en": "Monster ×5",
+  "at": "src\\features\\vehicle.cpp:243"
+ },
+ {
+  "en": "Power helps climbing, pushing and digging. Top speed raises the speed limit; on geared trucks the engine still needs the power to get there. %zu machines found.",
+  "at": "src\\features\\vehicle.cpp:251"
+ },
+ {
+  "en": "Recovery",
+  "at": "src\\features\\vehicle.cpp:253"
+ },
+ {
+  "en": "Unflip this machine (%s)",
+  "at": "src\\features\\vehicle.cpp:255"
+ },
+ {
+  "en": "Weather & time",
+  "at": "src\\features\\weather.cpp:55"
+ },
+ {
+  "en": "Weather",
+  "at": "src\\features\\weather.cpp:56"
+ },
+ {
+  "en": "WEATHER+CLOCK",
+  "at": "src\\features\\weather.cpp:62"
+ },
+ {
+  "en": "WEATHER",
+  "at": "src\\features\\weather.cpp:62"
+ },
+ {
+  "en": "CLOCK",
+  "at": "src\\features\\weather.cpp:62"
+ },
+ {
+  "en": "Load a site to change its weather.",
+  "at": "src\\features\\weather.cpp:147"
+ },
+ {
+  "en": "This game version keeps its weather somewhere else.",
+  "at": "src\\features\\weather.cpp:148"
+ },
+ {
+  "en": "The host controls the weather in multiplayer.",
+  "at": "src\\features\\weather.cpp:150"
+ },
+ {
+  "en": "Set the weather myself",
+  "at": "src\\features\\weather.cpp:154"
+ },
+ {
+  "en": "Clear",
+  "at": "src\\features\\weather.cpp:159"
+ },
+ {
+  "en": "Shower",
+  "at": "src\\features\\weather.cpp:159"
+ },
+ {
+  "en": "Downpour",
+  "at": "src\\features\\weather.cpp:159"
+ },
+ {
+  "en": "Snow",
+  "at": "src\\features\\weather.cpp:159"
+ },
+ {
+  "en": "Blizzard",
+  "at": "src\\features\\weather.cpp:159"
+ },
+ {
+  "en": "Now",
+  "at": "src\\features\\weather.cpp:163"
+ },
+ {
+  "en": "Rain",
+  "at": "src\\features\\weather.cpp:167"
+ },
+ {
+  "en": "%.0f mm/h",
+  "at": "src\\features\\weather.cpp:167"
+ },
+ {
+  "en": "Snowfall",
+  "at": "src\\features\\weather.cpp:168"
+ },
+ {
+  "en": "Temperature",
+  "at": "src\\features\\weather.cpp:169"
+ },
+ {
+  "en": "Ground wetness",
+  "at": "src\\features\\weather.cpp:173"
+ },
+ {
+  "en": "Summer",
+  "at": "src\\features\\weather.cpp:175"
+ },
+ {
+  "en": "Fall",
+  "at": "src\\features\\weather.cpp:175"
+ },
+ {
+  "en": "Winter",
+  "at": "src\\features\\weather.cpp:175"
+ },
+ {
+  "en": "Spring",
+  "at": "src\\features\\weather.cpp:175"
+ },
+ {
+  "en": "Season",
+  "at": "src\\features\\weather.cpp:176"
+ },
+ {
+  "en": "the game refused the season",
+  "at": "src\\features\\weather.cpp:179"
+ },
+ {
+  "en": "Time of day",
+  "at": "src\\features\\weather.cpp:185"
+ },
+ {
+  "en": "Site's",
+  "at": "src\\features\\weather.cpp:187"
+ },
+ {
+  "en": "Hold",
+  "at": "src\\features\\weather.cpp:187"
+ },
+ {
+  "en": "Day & night",
+  "at": "src\\features\\weather.cpp:187"
+ },
+ {
+  "en": "Clock",
+  "at": "src\\features\\weather.cpp:188"
+ },
+ {
+  "en": "Hour",
+  "at": "src\\features\\weather.cpp:192"
+ },
+ {
+  "en": "Dawn",
+  "at": "src\\features\\weather.cpp:193"
+ },
+ {
+  "en": "Noon",
+  "at": "src\\features\\weather.cpp:193"
+ },
+ {
+  "en": "Dusk",
+  "at": "src\\features\\weather.cpp:193"
+ },
+ {
+  "en": "A day lasts",
+  "at": "src\\features\\weather.cpp:198"
+ },
+ {
+  "en": "%.0f min",
+  "at": "src\\features\\weather.cpp:198"
+ },
+ {
+  "en": "Your figures are held until you untick the box; then the season's own weather returns.",
+  "at": "src\\features\\weather.cpp:202"
+ },
+ {
+  "en": "Showing the game's own weather. Pick a preset or drag a figure to take over.",
+  "at": "src\\features\\weather.cpp:203"
+ },
+ {
+  "en": "not attached",
+  "at": "src\\game.cpp:12"
+ },
+ {
+  "en": "no site loaded",
+  "at": "src\\game.cpp:122"
+ },
+ {
+  "en": "this game build is not one the trainer knows: the trainer stays off",
+  "at": "src\\game.cpp:130"
+ },
+ {
+  "en": "main thread not found",
+  "at": "src\\game.cpp:135"
+ },
+ {
+  "en": "session at stack top - 0x%llX",
+  "at": "src\\game.cpp:139"
+ },
+ {
+  "en": "not on the game thread",
+  "at": "src\\game.cpp:354"
+ },
+ {
+  "en": "name too long",
+  "at": "src\\game.cpp:355"
+ },
+ {
+  "en": "the game raised an error",
+  "at": "src\\game.cpp:358"
+ },
+ {
+  "en": "none",
+  "at": "src\\input.cpp:26"
+ },
+ {
+  "en": "Insert",
+  "at": "src\\input.cpp:26"
+ },
+ {
+  "en": "Delete",
+  "at": "src\\input.cpp:26"
+ },
+ {
+  "en": "Home",
+  "at": "src\\input.cpp:26"
+ },
+ {
+  "en": "End",
+  "at": "src\\input.cpp:26"
+ },
+ {
+  "en": "PgUp",
+  "at": "src\\input.cpp:27"
+ },
+ {
+  "en": "PgDn",
+  "at": "src\\input.cpp:27"
+ },
+ {
+  "en": "Backspace",
+  "at": "src\\input.cpp:27"
+ },
+ {
+  "en": "Tab",
+  "at": "src\\input.cpp:27"
+ },
+ {
+  "en": "Enter",
+  "at": "src\\input.cpp:27"
+ },
+ {
+  "en": "Space",
+  "at": "src\\input.cpp:28"
+ },
+ {
+  "en": "Shift",
+  "at": "src\\input.cpp:28"
+ },
+ {
+  "en": "Ctrl",
+  "at": "src\\input.cpp:28"
+ },
+ {
+  "en": "Alt",
+  "at": "src\\input.cpp:28"
+ },
+ {
+  "en": "Esc",
+  "at": "src\\input.cpp:28"
+ },
+ {
+  "en": "Left Shift",
+  "at": "src\\input.cpp:29"
+ },
+ {
+  "en": "Right Shift",
+  "at": "src\\input.cpp:29"
+ },
+ {
+  "en": "Left Ctrl",
+  "at": "src\\input.cpp:29"
+ },
+ {
+  "en": "Right Ctrl",
+  "at": "src\\input.cpp:29"
+ },
+ {
+  "en": "Left Alt",
+  "at": "src\\input.cpp:30"
+ },
+ {
+  "en": "Right Alt",
+  "at": "src\\input.cpp:30"
+ },
+ {
+  "en": "Up",
+  "at": "src\\input.cpp:30"
+ },
+ {
+  "en": "Down",
+  "at": "src\\input.cpp:30"
+ },
+ {
+  "en": "Left",
+  "at": "src\\input.cpp:30"
+ },
+ {
+  "en": "Right",
+  "at": "src\\input.cpp:30"
+ },
+ {
+  "en": "Caps Lock",
+  "at": "src\\input.cpp:31"
+ },
+ {
+  "en": "Pause",
+  "at": "src\\input.cpp:31"
+ },
+ {
+  "en": "Scroll Lock",
+  "at": "src\\input.cpp:31"
+ },
+ {
+  "en": "Num Lock",
+  "at": "src\\input.cpp:31"
+ },
+ {
+  "en": "Mouse 1",
+  "at": "src\\input.cpp:32"
+ },
+ {
+  "en": "Mouse 2",
+  "at": "src\\input.cpp:32"
+ },
+ {
+  "en": "Mouse 3",
+  "at": "src\\input.cpp:32"
+ },
+ {
+  "en": "Mouse 4",
+  "at": "src\\input.cpp:32"
+ },
+ {
+  "en": "Mouse 5",
+  "at": "src\\input.cpp:32"
+ },
+ {
+  "en": "Num *",
+  "at": "src\\input.cpp:33"
+ },
+ {
+  "en": "Num +",
+  "at": "src\\input.cpp:33"
+ },
+ {
+  "en": "Num -",
+  "at": "src\\input.cpp:33"
+ },
+ {
+  "en": "Num .",
+  "at": "src\\input.cpp:33"
+ },
+ {
+  "en": "Num /",
+  "at": "src\\input.cpp:33"
+ },
+ {
+  "en": "Num %d",
+  "at": "src\\input.cpp:37"
+ },
+ {
+  "en": "Key %d",
+  "at": "src\\input.cpp:69"
+ },
+ {
+  "en": "Show or hide this menu",
+  "at": "src\\keys.cpp:13"
+ },
+ {
+  "en": "Switch everything off",
+  "at": "src\\keys.cpp:14"
+ },
+ {
+  "en": "All other hotkeys on or off",
+  "at": "src\\keys.cpp:15"
+ },
+ {
+  "en": "Teleport to the crosshair",
+  "at": "src\\keys.cpp:16"
+ },
+ {
+  "en": "Jump forward",
+  "at": "src\\keys.cpp:17"
+ },
+ {
+  "en": "Back to before the last teleport",
+  "at": "src\\keys.cpp:18"
+ },
+ {
+  "en": "Fly on or off",
+  "at": "src\\keys.cpp:19"
+ },
+ {
+  "en": "Fly up (hold)",
+  "at": "src\\keys.cpp:20"
+ },
+ {
+  "en": "Fly down (hold)",
+  "at": "src\\keys.cpp:21"
+ },
+ {
+  "en": "Fly fast (hold)",
+  "at": "src\\keys.cpp:22"
+ },
+ {
+  "en": "Unflip the machine you are in",
+  "at": "src\\keys.cpp:23"
+ },
+ {
+  "en": "Engine boost (hold)",
+  "at": "src\\keys.cpp:24"
+ },
+ {
+  "en": "Back to the machine you last drove",
+  "at": "src\\keys.cpp:25"
+ },
+ {
+  "en": "Game speed twice as fast",
+  "at": "src\\keys.cpp:26"
+ },
+ {
+  "en": "Game speed half",
+  "at": "src\\keys.cpp:27"
+ },
+ {
+  "en": "Normal game speed",
+  "at": "src\\keys.cpp:28"
+ },
+ {
+  "en": "%s now has no key",
+  "at": "src\\keys.cpp:88"
+ },
+ {
+  "en": "Everything switched off",
+  "at": "src\\menu.cpp:194"
+ },
+ {
+  "en": "Put the trainer away (%s brings it back)",
+  "at": "src\\menu.cpp:266"
+ },
+ {
+  "en": "GAME VERSION NOT SUPPORTED · THE TRAINER STAYS OFF",
+  "at": "src\\menu.cpp:285"
+ },
+ {
+  "en": "IN A SITE",
+  "at": "src\\menu.cpp:286"
+ },
+ {
+  "en": "NOT IN A SITE · LOAD ONE TO START",
+  "at": "src\\menu.cpp:286"
+ },
+ {
+  "en": "%s\ngame build: %s",
+  "at": "src\\menu.cpp:287"
+ },
+ {
+  "en": "Balance: ",
+  "at": "src\\menu.cpp:292"
+ },
+ {
+  "en": "Dirt Town trainer · %s puts it away · %s switches everything off",
+  "at": "src\\menu.cpp:348"
+ },
+ {
+  "en": "Dirt Town trainer · %s puts it away · hotkeys are off (Game, Keys)",
+  "at": "src\\menu.cpp:349"
+ },
+ {
+  "en": "Right-click: back to normal",
+  "at": "src\\ui.cpp:216"
+ }
+]

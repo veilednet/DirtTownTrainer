@@ -3,6 +3,7 @@
 #include "teleport.h"
 #include "../feature.h"
 #include "../input.h"
+#include "../lang.h"
 #include "../keys.h"
 #include "../settings.h"
 #include "../ui.h"
@@ -20,14 +21,14 @@ struct Fly : Feature {
     float facing = 0;
     int flyingIn = -1;                 // machine number moved: the walker, or the machine sat in
     LARGE_INTEGER last{};
-    char note[96] = "";
+    char note[256] = "";
 
     const char* Name() override { return "Fly / noclip"; }
     const char* Page() override { return "Fly"; }
     const char* Tab() override { return "Move"; }
     int Order() override { return 20; }
     const char* Key() override { return keys::Name(keys::Fly); }
-    bool Badge(char* b, size_t n) override { if (!on) return false; snprintf(b, n, "FLY"); return true; }
+    bool Badge(char* b, size_t n) override { if (!on) return false; snprintf(b, n, T("FLY")); return true; }
     void Reset() override { if (on) Stop(); }
     void LoadSettings() override { speed = settings::F("fly.speed", 12.0f, 2.0f, 80.0f); boost = settings::F("fly.boost", 4.0f, 1.0f, 10.0f); land = settings::B("fly.land", true); }
     void SaveSettings() override { settings::Set("fly.speed", speed); settings::Set("fly.boost", boost); settings::Set("fly.land", land); }
@@ -66,12 +67,13 @@ struct Fly : Feature {
 
         game::Vec3 c; float yaw = 0, pitch = 0;
         bool cam = game::Camera(c, yaw, pitch);
-        double f = (input::Down('W') ? 1 : 0) - (input::Down('S') ? 1 : 0);
-        double r = (input::Down('D') ? 1 : 0) - (input::Down('A') ? 1 : 0);
+        // the game's W / A / S / D by where they sit (Z / Q / S / D on AZERTY), as it reads its own
+        double f = (input::Phys(input::kW) ? 1 : 0) - (input::Phys(input::kS) ? 1 : 0);
+        double r = (input::Phys(input::kD) ? 1 : 0) - (input::Phys(input::kA) ? 1 : 0);
         double u = (keys::Down(keys::FlyUp) ? 1 : 0) - (keys::Down(keys::FlyDown) ? 1 : 0);
         double v = speed * (keys::Down(keys::FlyFast) ? boost : 1.0) * dt;
         // a machine keeps its heading (a chase camera would chase it round); Q / E turn it
-        if (seat >= 0) facing += float(((input::Down('E') ? 1 : 0) - (input::Down('Q') ? 1 : 0)) * 1.6 * dt);
+        if (seat >= 0) facing += float(((input::Phys(input::kE) ? 1 : 0) - (input::Phys(input::kQ) ? 1 : 0)) * 1.6 * dt);
         if (cam) {
             pos.x += (std::sin(yaw) * f + std::cos(yaw) * r) * v;
             pos.z += (-std::cos(yaw) * f + std::sin(yaw) * r) * v;
@@ -79,7 +81,7 @@ struct Fly : Feature {
         pos.y += u * v;
         tp::ClampToMap(pos);
         if (!game::Place(me, pos, facing)) {
-            snprintf(note, sizeof note, game::OnMainThread() ? "the game refused the move" : "not on the game thread (report this)");
+            snprintf(note, sizeof note, game::OnMainThread() ? T("the game refused the move") : T("not on the game thread (report this)"));
             on = false; have = false;
         }
     }
@@ -88,18 +90,23 @@ struct Fly : Feature {
 
     void Draw() override {
         bool want = on;
-        if (ui::Toggle("Fly", &want, "Walk through anything, no gravity. Works in machines too: it flies the machine, Q / E turn it.")) {
+        char hint[256];
+        snprintf(hint, sizeof hint, T("Walk through anything, no gravity. Works in machines too: it flies the machine, %s / %s turn it."),
+                 input::ScanName(input::kQ), input::ScanName(input::kE));
+        if (ui::Toggle("Fly", &want, hint)) {
             if (want) { on = true; note[0] = 0; } else Stop();
         }
         ui::Toggle("Set me down when I stop", &land);
         ui::Slider("Speed", &speed, 2, 80, "%.0f m/s", true);
         ui::Slider("Fast is", &boost, 1, 10, "%.0f\xC3\x97");
         float sp = 14 * ui::S();
-        ui::Key("W"); ImGui::SameLine(0, 2); ui::Key("A"); ImGui::SameLine(0, 2); ui::Key("S"); ImGui::SameLine(0, 2); ui::KeyHelp("D", "move");
+        // the keys in the places of W / A / S / D and Q / E, named in the player's layout (Z / Q / S / D on AZERTY)
+        ui::Key(input::ScanName(input::kW)); ImGui::SameLine(0, 2); ui::Key(input::ScanName(input::kA)); ImGui::SameLine(0, 2);
+        ui::Key(input::ScanName(input::kS)); ImGui::SameLine(0, 2); ui::KeyHelp(input::ScanName(input::kD), "move");
         ImGui::SameLine(0, sp); ui::KeyHelp(keys::Name(keys::FlyUp), "up");
         ImGui::SameLine(0, sp); ui::KeyHelp(keys::Name(keys::FlyDown), "down");
         ImGui::SameLine(0, sp); ui::KeyHelp(keys::Name(keys::FlyFast), "fast");
-        ui::Key("Q"); ImGui::SameLine(0, 2); ui::KeyHelp("E", "turn the machine you are flying");
+        ui::Key(input::ScanName(input::kQ)); ImGui::SameLine(0, 2); ui::KeyHelp(input::ScanName(input::kE), "turn the machine you are flying");
         if (on && have) ui::Note("flying at %.0f, %.0f, %.0f", pos.x, pos.y, pos.z);
         if (note[0]) ui::Warn("%s", note);
     }

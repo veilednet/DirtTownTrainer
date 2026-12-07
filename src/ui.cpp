@@ -1,5 +1,7 @@
 #include "ui.h"
 #include "settings.h"
+#include "lang.h"
+#include <windows.h>
 #include "imgui_internal.h"
 #include <cstdarg>
 #include <cstdio>
@@ -24,15 +26,26 @@ namespace ui {
         float RowH() { return std::floor(30.0f * S()); }
         float Px(float v) { float r = std::floor(v * S() + 0.5f); return r < 1.0f ? 1.0f : r; }   // a whole number of pixels
 
-        // the visible part of a label ("Stock##hyd" -> "STOCK"), in capitals when asked
+        // the visible part of a label in the player's language ("Stock##hyd" -> "STOCK"), in capitals when asked
+        // (any letters: "é" -> "É", "ж" -> "Ж")
         void Visible(const char* text, char* out, size_t n, bool upper) {
+            text = T(text);
             const char* end = ImGui::FindRenderedTextEnd(text);
             size_t len = size_t(end - text); if (len >= n) len = n - 1;
-            for (size_t i = 0; i < len; ++i) {
-                char c = text[i];
-                out[i] = upper && c >= 'a' && c <= 'z' ? char(c - 32) : c;
+            while (len && (text[len] & 0xC0) == 0x80) --len;            // not in the middle of a letter
+            memcpy(out, text, len); out[len] = 0;
+            if (!upper) return;
+            wchar_t w[256];
+            int wn = MultiByteToWideChar(CP_UTF8, 0, out, int(len), w, 255);
+            if (wn <= 0) return;
+            CharUpperBuffW(w, DWORD(wn));
+            for (int i = 0; i < wn; ++i) {               // Greek capitals take no accents, and final ς is Σ
+                static const wchar_t from[] = L"\x03C2\x0386\x0388\x0389\x038A\x038C\x038E\x038F\x0390\x03B0";
+                static const wchar_t to[]   = L"\x03A3\x0391\x0395\x0397\x0399\x039F\x03A5\x03A9\x03AA\x03AB";
+                if (const wchar_t* f = wcschr(from, w[i]); f && w[i]) w[i] = to[f - from];
             }
-            out[len] = 0;
+            int bn = WideCharToMultiByte(CP_UTF8, 0, w, wn, out, int(n) - 1, nullptr, nullptr);
+            if (bn > 0) out[bn] = 0;
         }
 
         // an ink frame drawn inside a..b
@@ -41,6 +54,8 @@ namespace ui {
             dl->AddRect(ImVec2(a.x + h, a.y + h), ImVec2(b.x - h, b.y - h), col, 0, 0, thick);
         }
     }
+
+    const char* Caps(const char* text, char* out, size_t n) { Visible(text, out, n, true); return out; }
 
     void Paper(ImDrawList* dl, ImVec2 a, ImVec2 b, float alpha, bool rules) {
         for (int i = 3; i >= 1; --i)                                   // the sheet's soft shadow, down and to the right
@@ -94,7 +109,7 @@ namespace ui {
         ImVec2 p = ImGui::GetCursorScreenPos();
         float full = ImGui::GetContentRegionAvail().x;
         ImDrawList* dl = ImGui::GetWindowDrawList();
-        char up[64]; Visible(title, up, sizeof up, true);
+        char up[256]; Visible(title, up, sizeof up, true);
         float x = p.x, h;
         {
             Font f(bold, kSection);
@@ -116,7 +131,7 @@ namespace ui {
         ImGui::Dummy(ImVec2(0, 3 * S()));
         ImVec2 p = ImGui::GetCursorScreenPos();
         float full = ImGui::GetContentRegionAvail().x;
-        char up[64]; Visible(title, up, sizeof up, true);
+        char up[256]; Visible(title, up, sizeof up, true);
         Font f(fine, kSmall);
         ImVec2 ts = ImGui::CalcTextSize(up);
         ImDrawList* dl = ImGui::GetWindowDrawList();
@@ -127,6 +142,7 @@ namespace ui {
 
     // ------------------------------------------------------------------------------------------ rows
     void Row(const char* text, float controlW) {
+        text = T(text);
         ImVec2 p = ImGui::GetCursorScreenPos();
         float h = RowH(), full = ImGui::GetContentRegionAvail().x;
         ImDrawList* dl = ImGui::GetWindowDrawList();
@@ -150,6 +166,7 @@ namespace ui {
         ImGui::PopID();
         if (clicked) *v = !*v;
         bool hov = ImGui::IsItemHovered();
+        text = T(text);
         ImDrawList* dl = w->DrawList;
         {
             Font f(label, kLabel);
@@ -166,7 +183,7 @@ namespace ui {
             dl->AddLine(ImVec2(a.x + in, a.y + in * 1.05f), ImVec2(b.x - in, b.y - in), Col(kRed), t);
             dl->AddLine(ImVec2(b.x - in * 0.95f, a.y + in), ImVec2(a.x + in * 1.1f, b.y - in * 0.95f), Col(kRed), t);
         }
-        if (hint && hov) ImGui::SetTooltip("%s", hint);
+        if (hint && hov) ImGui::SetTooltip("%s", T(hint));
         return clicked;
     }
 
@@ -201,7 +218,7 @@ namespace ui {
                 if (nv != *v) { *v = nv; changed = true; }
             }
             if (normal && hov && ImGui::IsMouseClicked(ImGuiMouseButton_Right) && *v != *normal) { *v = *normal; changed = true; }
-            if (normal && hov && *v != *normal && !ImGui::IsItemActive()) ImGui::SetTooltip("Right-click: back to normal");
+            if (normal && hov && *v != *normal && !ImGui::IsItemActive()) ImGui::SetTooltip("%s", T("Right-click: back to normal"));
 
             ImDrawList* dl = w->DrawList;
             float base = std::floor(p.y + h * 0.72f) + 0.5f;
@@ -217,7 +234,7 @@ namespace ui {
             float mx = x0 + (x1 - x0) * t;
             dl->AddLine(ImVec2(mx - 2.2f * s, base - 15 * s), ImVec2(mx + 1.6f * s, base + 3.5f * s), Col(kRed), 3.0f * s);
 
-            char buf[48]; snprintf(buf, sizeof buf, fmt, *v);
+            char buf[64]; snprintf(buf, sizeof buf, T(fmt), *v);
             {
                 Font f(mono, kMono);
                 ImVec2 ts = ImGui::CalcTextSize(buf);
@@ -257,7 +274,7 @@ namespace ui {
         Font f(mono, kMono);
         ImVec2 ts = ImGui::CalcTextSize(value);
         ImDrawList* dl = ImGui::GetWindowDrawList();
-        dl->AddText(p, Col(kMuted), key);
+        dl->AddText(p, Col(kMuted), T(key));
         dl->AddText(ImVec2(p.x + full - ts.x, p.y), Col(red ? kRed : kInk), value);
         ImGui::Dummy(ImVec2(full, ts.y + 3 * S()));
     }
@@ -276,7 +293,7 @@ namespace ui {
             vh = ts.y;
         }
         {
-            char up[64]; Visible(text, up, sizeof up, true);
+            char up[256]; Visible(text, up, sizeof up, true);
             Font f(fine, kSmall);
             ImVec2 ts = ImGui::CalcTextSize(up);
             dl->AddText(ImVec2(p.x, top + vh - ts.y - 3 * s), Col(kMuted), up);
@@ -289,11 +306,16 @@ namespace ui {
         bool ButtonImpl(const char* text, ImVec2 size, bool selected, float fontSize, float padX, float height) {
             ImGuiWindow* w = ImGui::GetCurrentWindow();
             if (w->SkipItems) return false;
-            char up[96]; Visible(text, up, sizeof up, true);
+            char up[256]; Visible(text, up, sizeof up, true);
             ImVec2 ts;
             { Font f(caps, fontSize); ts = ImGui::CalcTextSize(up); }
             float bw = size.x > 0 ? size.x : size.x < 0 ? ImGui::GetContentRegionAvail().x + size.x + 1 : ts.x + padX * 2;
             float bh = size.y > 0 ? size.y : height;
+            float room = bw - 8 * S();                  // a long translation in a fixed-width button: smaller text, not cut
+            if (ts.x > room && room > 0) {
+                fontSize *= room / ts.x;
+                Font f(caps, fontSize); ts = ImGui::CalcTextSize(up);
+            }
             ImVec2 a = ImGui::GetCursorScreenPos(), b(a.x + bw, a.y + bh);
             bool clicked = ImGui::InvisibleButton(text, ImVec2(bw, bh));
             bool held = ImGui::IsItemActive(), hov = ImGui::IsItemHovered();
@@ -313,7 +335,7 @@ namespace ui {
     }
 
     float ButtonWidth(const char* text) {
-        char up[96]; Visible(text, up, sizeof up, true);
+        char up[256]; Visible(text, up, sizeof up, true);
         Font f(caps, kCaps);
         return std::floor(ImGui::CalcTextSize(up).x + 26 * S());
     }
@@ -343,6 +365,7 @@ namespace ui {
     }
 
     void KeyHelp(const char* k, const char* what) {
+        what = T(what);
         float h = Key(k);
         ImGui::SameLine(0, 6 * S());
         Font f(fine, kSmall);
@@ -366,7 +389,7 @@ namespace ui {
 
     namespace {
         void TextV(ImFont* font, float size, ImU32 col, bool wrap, const char* fmt, va_list a) {
-            char buf[512]; vsnprintf(buf, sizeof buf, fmt, a);
+            char buf[1024]; vsnprintf(buf, sizeof buf, T(fmt), a);
             Font f(font, size);
             ImGui::PushStyleColor(ImGuiCol_Text, Col(col));
             if (wrap) ImGui::TextWrapped("%s", buf); else ImGui::TextUnformatted(buf);
@@ -381,40 +404,69 @@ namespace ui {
 
     // ------------------------------------------------------------------------------------------ pop-up notes
     namespace {
-        struct ToastItem { char text[128]; double born; };
+        struct ToastItem { char text[256]; double born, life; };
         ToastItem g_toasts[4]; int g_toastCount = 0;
+
+        void ToastV(double life, const char* fmt, va_list a) {
+            ToastItem t{};
+            vsnprintf(t.text, sizeof t.text, T(fmt), a);
+            t.born = ImGui::GetCurrentContext() ? ImGui::GetTime() : 0;
+            t.life = life;
+            if (g_toastCount == 4) { for (int i = 1; i < 4; ++i) g_toasts[i - 1] = g_toasts[i]; g_toastCount = 3; }
+            g_toasts[g_toastCount++] = t;
+        }
+
+        // The Dirt Town Mod Loader (version.dll beside the game) shows its own slip at the top when the game starts;
+        // the trainer's notes go below it. It exports where its slip ends: > 0 a y in pixels, -1 its slip is still
+        // to come (keep its room), 0 nothing of it at the top. Older loaders have no such export: 0.
+        float LoaderBottom() {
+            using Fn = float (*)();
+            static Fn fn = nullptr;
+            static bool looked = false;
+            if (!looked) {
+                looked = true;
+                wchar_t p[MAX_PATH];
+                DWORD n = GetModuleFileNameW(nullptr, p, MAX_PATH);
+                wchar_t* s = n && n < MAX_PATH ? wcsrchr(p, L'\\') : nullptr;
+                if (s && size_t(s + 1 - p) + 12 < MAX_PATH) {
+                    wcscpy_s(s + 1, MAX_PATH - size_t(s + 1 - p), L"version.dll");
+                    if (HMODULE m = GetModuleHandleW(p)) fn = reinterpret_cast<Fn>(GetProcAddress(m, "ModLoaderNoticeBottom"));
+                }
+            }
+            return fn ? fn() : 0.0f;
+        }
     }
 
-    void Toast(const char* fmt, ...) {
-        ToastItem t{};
-        va_list a; va_start(a, fmt); vsnprintf(t.text, sizeof t.text, fmt, a); va_end(a);
-        t.born = ImGui::GetCurrentContext() ? ImGui::GetTime() : 0;
-        if (g_toastCount == 4) { for (int i = 1; i < 4; ++i) g_toasts[i - 1] = g_toasts[i]; g_toastCount = 3; }
-        g_toasts[g_toastCount++] = t;
-    }
+    void Toast(const char* fmt, ...) { va_list a; va_start(a, fmt); ToastV(2.6, fmt, a); va_end(a); }
+    void ToastLong(const char* fmt, ...) { va_list a; va_start(a, fmt); ToastV(8.0, fmt, a); va_end(a); }
 
     bool ToastsActive() { return g_toastCount > 0; }
 
-    // slips of the game's paper, like its own "Balance: $22 206" note
+    // slips of the game's paper, like its own "Balance: $22 206" note, at the top of the screen: the mod loader's
+    // slip first (when it shows one), then these, the oldest on top
     void DrawToasts() {
-        const double life = 2.6;
         double now = ImGui::GetTime();
         int keep = 0;
-        for (int i = 0; i < g_toastCount; ++i) if (now - g_toasts[i].born < life) g_toasts[keep++] = g_toasts[i];
+        for (int i = 0; i < g_toastCount; ++i) if (now - g_toasts[i].born < g_toasts[i].life) g_toasts[keep++] = g_toasts[i];
         g_toastCount = keep;
+        if (!g_toastCount) return;
         ImDrawList* dl = ImGui::GetForegroundDrawList();
         ImVec2 disp = ImGui::GetIO().DisplaySize;
-        float y = disp.y * 0.72f, s = S();
+        float s = S();
         Font f(bold, 18.0f);
-        for (int i = g_toastCount - 1; i >= 0; --i) {
-            double age = now - g_toasts[i].born;
+        float slip = ImGui::CalcTextSize("Ag").y + 18 * s;
+        float y = std::floor(16 * s), below = LoaderBottom();
+        if (below > 0) y = std::floor(below);
+        else if (below < 0) y += slip + 10 * s;          // the loader's slip is on its way: leave its place
+        for (int i = 0; i < g_toastCount; ++i) {
+            double age = now - g_toasts[i].born, life = g_toasts[i].life;
             float a = float(age < 0.15 ? age / 0.15 : age > life - 0.4 ? (life - age) / 0.4 : 1.0);
             ImVec2 ts = ImGui::CalcTextSize(g_toasts[i].text);
-            float w = ts.x + 36 * s, h = ts.y + 18 * s, x = std::floor((disp.x - w) * 0.5f), rise = (1 - a) * 8;
-            ImVec2 p0(x, std::floor(y + rise)), p1(x + w, std::floor(y + rise) + h);
+            float w = ts.x + 36 * s, h = ts.y + 18 * s, x = std::floor((disp.x - w) * 0.5f), drop = (1 - a) * 8;
+            ImVec2 p0(x, std::floor(y - drop)), p1(x + w, std::floor(y - drop) + h);
             Paper(dl, p0, p1, a, false);
             dl->AddText(ImVec2(p0.x + 18 * s, p0.y + 9 * s), IM_COL32(42, 35, 22, int(255 * a)), g_toasts[i].text);
-            y -= h + 10 * s;
+            y += h + 10 * s;
         }
     }
 

@@ -8,6 +8,7 @@
 // tells the other players, and erases the tree from the vector (the ones after it move down one, so this goes from
 // the back).
 #include "../feature.h"
+#include "../lang.h"
 #include "../game.h"
 #include "../log.h"
 #include "../ui.h"
@@ -62,7 +63,7 @@ namespace {
 
 struct Trees : Feature {
     bool pending = false;
-    char note[112] = "";
+    char note[256] = "";
 
     const char* Name() override { return "Fallen trees"; }
     const char* Page() override { return "Trees"; }
@@ -79,14 +80,15 @@ struct Trees : Feature {
         pending = false;
         Count before;
         const uintptr_t fn = game::Fn(game::B().remove_tree);
-        if (!fn || !Tally(before)) { snprintf(note, sizeof note, "this game version keeps its trees somewhere else"); return; }
+        if (!fn || !Tally(before)) { snprintf(note, sizeof note, T("this game version keeps its trees somewhere else")); return; }
         const int down = before.felled + before.logs;
-        if (!down) { snprintf(note, sizeof note, "nothing to clear: no tree on the site is down"); return; }
+        if (!down) { snprintf(note, sizeof note, T("nothing to clear: no tree on the site is down")); return; }
         const int gone = ClearFallen(game::Session(), fn);
-        if (gone < 0) { snprintf(note, sizeof note, "the game faulted while taking the trees away"); Log("trees: clearing faulted"); return; }
+        if (gone < 0) { snprintf(note, sizeof note, "%s", T("the game faulted while taking the trees away")); Log("trees: clearing faulted"); return; }
         Count after; Tally(after);
-        snprintf(note, sizeof note, "took %d fallen tree%s and log%s off the site", gone, gone == 1 ? "" : "s", gone == 1 ? "" : "s");
-        ui::Toast("Cleared %d fallen tree%s", gone, gone == 1 ? "" : "s");
+        if (gone == 1) snprintf(note, sizeof note, "%s", T("took 1 fallen tree off the site"));
+        else snprintf(note, sizeof note, T("took %d fallen trees and logs off the site"), gone);
+        if (gone == 1) ui::Toast("Cleared 1 fallen tree"); else ui::Toast("Cleared %d fallen trees", gone);
         Log("trees: cleared %d (%d felled, %d logs); %d standing, %d down left", gone, before.felled, before.logs,
             after.standing, after.felled + after.logs);
     }

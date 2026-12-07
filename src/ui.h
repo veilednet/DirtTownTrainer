@@ -35,6 +35,9 @@ namespace ui {
     // "$22 206", the way the game writes money
     const char* Money(double v, char* out, size_t n, bool cents = false);
 
+    // the visible part of a label, in the player's language and in capitals ("Stock##hyd" -> "STOCK", "VORRAT")
+    const char* Caps(const char* text, char* out, size_t n);
+
     // --- headings
     void Section(const char* title, const char* note = nullptr);   // TITLE  note ..............
     void Sub(const char* title);                                   // small caps heading inside a section
@@ -68,6 +71,7 @@ namespace ui {
 
     // --- pop-up notes in the corner, also while the menu is hidden (hotkeys use them)
     void Toast(const char* fmt, ...);
+    void ToastLong(const char* fmt, ...);               // the same, longer on screen (the "ready" note at start)
     bool ToastsActive();
     void DrawToasts();
 

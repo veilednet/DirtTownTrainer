@@ -5,6 +5,7 @@
 // within 0x100 bytes of a force. Verified on excavator, large loader, dozer, hooklift and hauler.
 #include "teleport.h"
 #include "../feature.h"
+#include "../lang.h"
 #include "../paths.h"
 #include "../settings.h"
 #include "../ui.h"
@@ -79,7 +80,7 @@ struct Hydraulics : Feature {
 
     bool Badge(char* b, size_t n) override {
         if (mult[Rate] == 1 && mult[Force] == 1) return false;
-        snprintf(b, n, "HYDRAULICS x%g", mult[Rate] > mult[Force] ? mult[Rate] : mult[Force]);
+        snprintf(b, n, T("HYDRAULICS x%g"), mult[Rate] > mult[Force] ? mult[Rate] : mult[Force]);
         return true;
     }
     void Reset() override { mult[Rate] = mult[Force] = 1; }

@@ -5,6 +5,7 @@
 //   the crew table is world.toml [pay] crew = [1.0, 1.5, 1.75, 2.0], a vector<float> in the session.
 //   recovery: if fee > 0, fee is taken from the balance          (dirttown.exe+0xC8C260)
 #include "../feature.h"
+#include "../lang.h"
 #include "../game.h"
 #include "../settings.h"
 #include "../ui.h"
@@ -37,9 +38,9 @@ struct Economy : Feature {
     // the HUD shows one chip per feature: sales take it, free recovery only when that is all
     bool Badge(char* b, size_t n) override {
         int at = 0;
-        if (saleOn && mult != 1.0f) at += snprintf(b + at, n - at, "SALES x%g", mult);
-        if (income && at < int(n)) at += snprintf(b + at, n - at, "%s+$%.0f/MIN", at ? "  " : "", perMin);
-        if (freeRecovery && at < int(n)) at += snprintf(b + at, n - at, "%sFREE RESPAWN", at ? "  " : "");
+        if (saleOn && mult != 1.0f) at += snprintf(b + at, n - at, T("SALES x%g"), mult);
+        if (income && at < int(n)) at += snprintf(b + at, n - at, T("%s+$%.0f/MIN"), at ? "  " : "", perMin);
+        if (freeRecovery && at < int(n)) at += snprintf(b + at, n - at, T("%sFREE RESPAWN"), at ? "  " : "");
         return at > 0;
     }
     void Reset() override { saleOn = false; freeRecovery = false; income = false; }
@@ -123,7 +124,7 @@ struct Economy : Feature {
 
         float fee = 0;
         game::Read(game::B().respawn_fee, fee);
-        char hint[96]; snprintf(hint, sizeof hint, "Respawning normally costs $%.0f. This makes it free.", feeOrig >= 0 ? feeOrig : fee);
+        char hint[256]; snprintf(hint, sizeof hint, T("Respawning normally costs $%.0f. This makes it free."), feeOrig >= 0 ? feeOrig : fee);
         ui::Toggle("Free recovery", &freeRecovery, hint);
 
         ui::Toggle("Passive income", &income, "Money arrives every second while you are in a site, whatever you are doing.");

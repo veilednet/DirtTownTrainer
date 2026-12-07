@@ -1,5 +1,6 @@
 // Money: set the balance, quick add, lock (spending is undone, earnings kept).
 #include "../feature.h"
+#include "../lang.h"
 #include "../game.h"
 #include "../ui.h"
 #include "../settings.h"
@@ -12,12 +13,12 @@ struct Money : Feature {
     double lockedAt = -1;
     uintptr_t lockedFor = 0;              // the site lockedAt belongs to
     static constexpr double kMax = 1e11;  // the game (and the trainer's check that a site is loaded) wants sane sums
-    char note[96] = "";
+    char note[256] = "";
 
     const char* Name() override { return "Balance"; }
     const char* Tab() override { return "Money"; }
     int Order() override { return 10; }
-    bool Badge(char* b, size_t n) override { if (!lock) return false; snprintf(b, n, "LOCK $"); return true; }
+    bool Badge(char* b, size_t n) override { if (!lock) return false; snprintf(b, n, T("LOCK $")); return true; }
     void Reset() override { lock = false; }
     void LoadSettings() override {
         amount = settings::D("money.amount", 100000.0);
@@ -29,8 +30,8 @@ struct Money : Feature {
     void Set(double v) {
         if (!(v >= -kMax)) v = -kMax;
         if (v > kMax) v = kMax;
-        if (game::WriteDouble(game::B().balance, v)) { lockedAt = v; lockedFor = game::Session(); snprintf(note, sizeof note, "balance set to $%.2f", v); }
-        else snprintf(note, sizeof note, "not in a site");
+        if (game::WriteDouble(game::B().balance, v)) { lockedAt = v; lockedFor = game::Session(); snprintf(note, sizeof note, T("balance set to $%.2f"), v); }
+        else snprintf(note, sizeof note, T("not in a site"));
     }
 
     void Draw() override {

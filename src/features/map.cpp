@@ -5,6 +5,7 @@
 // The Teleport page's saved spots are drawn too (diamonds); a click on one goes exactly there.
 #include "teleport.h"
 #include "../feature.h"
+#include "../lang.h"
 #include "../paths.h"
 #include "../settings.h"
 #include "../ui.h"
@@ -30,7 +31,7 @@ struct Map : Feature {
     uintptr_t builtFor = 0;
     ULONGLONG builtAt = 0;
     float size = 330.0f;
-    char note[96] = "";
+    char note[256] = "";
     std::vector<Waypoint> wps;                 // every site's; `site` tells them apart
     bool wpLoaded = false, inWorld = true;
     long long site = 0;                        // this site's key (tp::SiteKey: from its file's name)
@@ -59,13 +60,13 @@ struct Map : Feature {
     }
     void AddWaypoint(double x, double z) {
         if (!site) return;
-        if (Count() >= 40) { snprintf(note, sizeof note, "40 waypoints is the most a site holds"); return; }
+        if (Count() >= 40) { snprintf(note, sizeof note, T("40 waypoints is the most a site holds")); return; }
         int no = 1;
         for (bool used = true; used; ) { used = false; for (auto& w : wps) if (w.site == site && w.no == no) { used = true; ++no; break; } }
         float gy = 0; game::GroundHeight(x, z, gy);
         wps.push_back({ site, no, { x, gy, z } });
         SaveWaypoints();
-        snprintf(note, sizeof note, "waypoint %d at %.0f, %.0f", no, x, z);
+        snprintf(note, sizeof note, T("waypoint %d at %.0f, %.0f"), no, x, z);
     }
     void Tick() override {
         if (!wpLoaded) LoadWaypoints();
@@ -103,8 +104,8 @@ struct Map : Feature {
                 sx = float(disp.x * 0.5 + ax * t); sy = float(disp.y * 0.5 + ay * t);
             }
             double dist = std::sqrt((w.p.x - me.x) * (w.p.x - me.x) + (w.p.z - me.z) * (w.p.z - me.z));
-            char line[48];
-            if (ui::Mph()) snprintf(line, sizeof line, "%d   %.0f yd", w.no, dist * 1.0936);
+            char line[192];
+            if (ui::Mph()) snprintf(line, sizeof line, T("%d   %.0f yd"), w.no, dist * 1.0936);
             else snprintf(line, sizeof line, "%d   %.0f m", w.no, dist);
             ui::Font f(ui::bold, ui::kSmall + 1.0f);
             ImVec2 ts = ImGui::CalcTextSize(line);
@@ -231,45 +232,45 @@ struct Map : Feature {
         if (hovered) {
             double wx = x0 + (mouse.x - o.x) / sz.x * (x1 - x0), wz = z0 + (mouse.y - o.y) / sz.y * (z1 - z0);
             float gy = 0; game::GroundHeight(wx, wz, gy);
-            if (overWp >= 0) ImGui::SetTooltip("Waypoint %d: click to go there, right click to take it away", wps[overWp].no);
-            else if (overSpot >= 0) ImGui::SetTooltip("%s (saved spot): click to go there", spots[overSpot].name.c_str());
+            if (overWp >= 0) ImGui::SetTooltip(T("Waypoint %d: click to go there, right click to take it away"), wps[overWp].no);
+            else if (overSpot >= 0) ImGui::SetTooltip(T("%s (saved spot): click to go there"), spots[overSpot].name.c_str());
             else if (hoverName) ImGui::SetTooltip("%s", hoverName);
-            else ImGui::SetTooltip("%.0f, %.0f  (height %.1f)", wx, wz, gy);
+            else ImGui::SetTooltip(T("%.0f, %.0f  (height %.1f)"), wx, wz, gy);
             if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
                 const char* why; bool ok;
                 if (overSpot >= 0 && overWp < 0) {
                     ok = tp::GoToSpot(spots[overSpot], &why);
-                    if (ok) snprintf(note, sizeof note, "teleported to %s", spots[overSpot].name.c_str());
+                    if (ok) snprintf(note, sizeof note, T("teleported to %s"), spots[overSpot].name.c_str());
                 } else {
                     if (overWp >= 0) { wx = wps[overWp].p.x; wz = wps[overWp].p.z; game::GroundHeight(wx, wz, gy); }
                     ok = tp::Player({ wx, gy, wz }, true, &why);
-                    if (ok && overWp >= 0) snprintf(note, sizeof note, "teleported to waypoint %d", wps[overWp].no);
-                    else if (ok) snprintf(note, sizeof note, "teleported to %.0f, %.0f", wx, wz);
+                    if (ok && overWp >= 0) snprintf(note, sizeof note, T("teleported to waypoint %d"), wps[overWp].no);
+                    else if (ok) snprintf(note, sizeof note, T("teleported to %.0f, %.0f"), wx, wz);
                 }
-                if (!ok) snprintf(note, sizeof note, "teleport failed: %s", why);
+                if (!ok) snprintf(note, sizeof note, T("teleport failed: %s"), why);
             } else if (ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
                 if (overWp >= 0) {
-                    snprintf(note, sizeof note, "waypoint %d taken away", wps[overWp].no);
+                    snprintf(note, sizeof note, T("waypoint %d taken away"), wps[overWp].no);
                     wps.erase(wps.begin() + overWp); SaveWaypoints();
                 } else AddWaypoint(wx, wz);
             }
         }
 
         int n = Count();
-        char label[40]; snprintf(label, sizeof label, n == 1 ? "1 waypoint" : "%d waypoints", n);
+        char label[128]; snprintf(label, sizeof label, n == 1 ? T("1 waypoint") : T("%d waypoints"), n);
         const float gap = 5 * kk;
-        ui::Row(label, ui::ButtonWidth("Where I stand") + gap + ui::ButtonWidth("Clear") + gap + ui::ButtonWidth("Redraw map"));
+        ui::Row(label, ui::ButtonWidth("Where I stand") + gap + ui::ButtonWidth("Clear all") + gap + ui::ButtonWidth("Redraw map"));
         if (ui::Button("Where I stand") && tp::PlayerPos(me)) AddWaypoint(me.x, me.z);
         ImGui::SameLine(0, gap);
         ImGui::BeginDisabled(n == 0);
-        if (ui::Button("Clear")) {
+        if (ui::Button("Clear all")) {
             for (size_t i = wps.size(); i-- > 0; ) if (wps[i].site == site) wps.erase(wps.begin() + i);
-            SaveWaypoints(); snprintf(note, sizeof note, "waypoints cleared");
+            SaveWaypoints(); snprintf(note, sizeof note, T("waypoints cleared"));
         }
         ImGui::EndDisabled();
         ImGui::SameLine(0, gap);
         if (ui::Button("Redraw map")) Build();
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("Reads the ground again (it also redraws itself every 15 s), after digging or blasting.");
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip(T("Reads the ground again (it also redraws itself every 15 s), after digging or blasting."));
         ui::Toggle("Show waypoints in the world", &inWorld, "A red tag with its number and distance; at the screen's edge when it is out of view.");
         if (note[0]) ui::Note("%s", note);
     }

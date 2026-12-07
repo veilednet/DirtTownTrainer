@@ -1,4 +1,5 @@
 #include "keys.h"
+#include "lang.h"
 #include "input.h"
 #include "settings.h"
 #include "ui.h"
@@ -56,28 +57,7 @@ namespace keys {
     int Default(Id id) { return g_b[id].def; }
     int Vk(Id id) { Load(); return g_b[id].vk; }
 
-    const char* VkName(int vk) {
-        static const struct { int vk; const char* n; } known[] = {
-            { 0, "none" }, { VK_INSERT, "Insert" }, { VK_DELETE, "Delete" }, { VK_HOME, "Home" }, { VK_END, "End" },
-            { VK_PRIOR, "PgUp" }, { VK_NEXT, "PgDn" }, { VK_BACK, "Backspace" }, { VK_TAB, "Tab" }, { VK_RETURN, "Enter" },
-            { VK_SPACE, "Space" }, { VK_SHIFT, "Shift" }, { VK_CONTROL, "Ctrl" }, { VK_MENU, "Alt" },
-            { VK_LSHIFT, "Left Shift" }, { VK_RSHIFT, "Right Shift" }, { VK_LCONTROL, "Left Ctrl" }, { VK_RCONTROL, "Right Ctrl" },
-            { VK_LMENU, "Left Alt" }, { VK_RMENU, "Right Alt" }, { VK_UP, "Up" }, { VK_DOWN, "Down" }, { VK_LEFT, "Left" }, { VK_RIGHT, "Right" },
-            { VK_CAPITAL, "Caps Lock" }, { VK_PAUSE, "Pause" }, { VK_SCROLL, "Scroll Lock" }, { VK_NUMLOCK, "Num Lock" },
-            { VK_MBUTTON, "Mouse 3" }, { VK_XBUTTON1, "Mouse 4" }, { VK_XBUTTON2, "Mouse 5" },
-            { VK_MULTIPLY, "Num *" }, { VK_ADD, "Num +" }, { VK_SUBTRACT, "Num -" }, { VK_DECIMAL, "Num ." }, { VK_DIVIDE, "Num /" },
-            { VK_OEM_1, ";" }, { VK_OEM_PLUS, "=" }, { VK_OEM_COMMA, "," }, { VK_OEM_MINUS, "-" }, { VK_OEM_PERIOD, "." },
-            { VK_OEM_2, "/" }, { VK_OEM_3, "`" }, { VK_OEM_4, "[" }, { VK_OEM_5, "\\" }, { VK_OEM_6, "]" }, { VK_OEM_7, "'" },
-        };
-        for (auto& k : known) if (k.vk == vk) return k.n;
-        static char buf[4][16]; static int turn = 0;
-        char* b = buf[turn++ & 3];
-        if (vk >= VK_F1 && vk <= VK_F24) snprintf(b, 16, "F%d", vk - VK_F1 + 1);
-        else if ((vk >= '0' && vk <= '9') || (vk >= 'A' && vk <= 'Z')) snprintf(b, 16, "%c", vk);
-        else if (vk >= VK_NUMPAD0 && vk <= VK_NUMPAD9) snprintf(b, 16, "Num %d", vk - VK_NUMPAD0);
-        else snprintf(b, 16, "Key %d", vk);
-        return b;
-    }
+    const char* VkName(int vk) { return T(input::VkName(vk)); }     // as the game names keys, in the player's layout
     const char* Name(Id id) { snprintf(g_names[id], sizeof g_names[id], "%s", VkName(Vk(id))); return g_names[id]; }
 
     bool Pressed(Id id) {
@@ -105,7 +85,7 @@ namespace keys {
         if (vk) for (int i = 0; i < Count; ++i)
             if (i != id && g_b[i].vk == vk) {            // one key, one job
                 g_b[i].vk = 0; Save(g_b[i]);
-                ui::Toast("%s now has no key", g_b[i].what);
+                ui::Toast("%s now has no key", T(g_b[i].what));
             }
         g_b[id].vk = vk; g_b[id].was = true;             // the press that chose it does not also fire it
         Save(g_b[id]);

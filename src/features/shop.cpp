@@ -15,6 +15,7 @@
 // Both tables are the game's own libstdc++ containers. Everything put into them is allocated with the
 // game's allocator (ucrtbase malloc), so the game can free it at exit like its own.
 #include "../feature.h"
+#include "../lang.h"
 #include "../game.h"
 #include "../log.h"
 #include "../paths.h"
@@ -121,7 +122,7 @@ struct Shop : Feature {
     int nCut = 0;                  // cut machines found
     // the catalogue as we rebuilt it: the game's rows first, ours after them
     uintptr_t ourBuf = 0; size_t nGame = 0, nOurs = 0;
-    char note[160] = "";
+    char note[256] = "";
     // "everything is free": the catalogue's prices at 0, the game's own kept here by row
     bool free_ = false;
     uintptr_t freeBuf = 0; size_t freeN = 0; float freeOrig[256] = {};
@@ -129,7 +130,7 @@ struct Shop : Feature {
     const char* Name() override { return "Shop"; }
     const char* Tab() override { return "Money"; }
     int Order() override { return 30; }
-    bool Badge(char* b, size_t n) override { if (!usable || (!on && !free_)) return false; snprintf(b, n, free_ ? (on ? "SHOP+ FREE" : "SHOP FREE") : "SHOP+"); return true; }
+    bool Badge(char* b, size_t n) override { if (!usable || (!on && !free_)) return false; snprintf(b, n, free_ ? (on ? T("SHOP+ FREE") : T("SHOP FREE")) : T("SHOP+")); return true; }
     void Reset() override { on = false; free_ = false; }
     void LoadSettings() override { on = settings::B("shop.all", false); free_ = settings::B("shop.free", false); }
     void SaveSettings() override { settings::Set("shop.all", on); settings::Set("shop.free", free_); }
@@ -294,7 +295,7 @@ struct Shop : Feature {
 
     void Draw() override {
         if (!usable) { ui::Hint("Not available: this version of the game has different shop code."); return; }
-        if (ui::Toggle("Sell every machine at the station", &on)) snprintf(note, sizeof note, on ? "the extra offers are on the station's board" : "the extra offers are off the board");
+        if (ui::Toggle("Sell every machine at the station", &on)) snprintf(note, sizeof note, on ? T("the extra offers are on the station's board") : T("the extra offers are off the board"));
         ui::Toggle("Everything is free", &free_, "Every price on the station's board is $0 while this is on.");
         ui::Hint("Puts the machines the game ships but never sells on the forward station's board, at a price. "
                  "Off, they are gone from the shop again; what you bought stays yours and stays on the board.");

@@ -16,6 +16,7 @@
 //   whole site), through those routines. The weather's own snow cover (depth in 2 mm steps, +0x22CBC), when there
 //   is any, is thawed too: a warm air temperature (+0x80C) and a very high melt rate (+0x828) until it is gone.
 #include "../feature.h"
+#include "../lang.h"
 #include "../game.h"
 #include "../log.h"
 #include "../settings.h"
@@ -115,7 +116,7 @@ struct Sky : Feature {
     uintptr_t seen = 0; bool have = false;
     float oSnowW = 0, oSnowD = 0, oRainW = 0, oRainD = 0, oTint[3] = {}, oMoon[3] = {};
     std::map<uintptr_t, float> wrote;                          // what we last wrote: found again as is, the originals stay
-    char note[96] = "";
+    char note[256] = "";
     float mRate = 0, mAir = 0, mFall = 0; int mSteps = 0, mThaw = 0; ULONGLONG mStart = 0, mMoved = 0;   // the weather's cover thawing
     bool thawing = false;
     // the ground's snow being taken out: where the sweep is, how many columns, how much came out so far
@@ -129,7 +130,7 @@ struct Sky : Feature {
     int Order() override { return 16; }
     bool Badge(char* b, size_t n) override {
         if (!windMine && night == 1) return false;
-        snprintf(b, n, windMine && night != 1 ? "WIND+NIGHT" : windMine ? "WIND" : "NIGHT x%g", night);
+        snprintf(b, n, windMine && night != 1 ? T("WIND+NIGHT") : windMine ? T("WIND") : T("NIGHT x%g"), night);
         return true;
     }
     void Reset() override { windMine = false; night = 1; StopMelt(true); }
@@ -191,17 +192,17 @@ struct Sky : Feature {
     }
     void StartMelt() {
         if (sky::melting || clearing) return;
-        if (HostOnly()) { snprintf(note, sizeof note, "the host decides the snow in multiplayer"); return; }
+        if (HostOnly()) { snprintf(note, sizeof note, T("the host decides the snow in multiplayer")); return; }
         clearSnow = SnowMaterial(); clearEnd = Columns();
         if (clearSnow < 0 || !clearEnd || !game::Fn(game::B().cell_at) || !game::Fn(game::B().put_cell)) {
-            snprintf(note, sizeof note, "this game version keeps its snow somewhere else"); return;
+            snprintf(note, sizeof note, T("this game version keeps its snow somewhere else")); return;
         }
         clearing = true; clearStart = GetTickCount64(); clearAt = 0; clearPass = 1; clearCells = passCells = 0; clearMetres = 0;
         float m = 0; clearArea = game::Read(game::B().block_m, m) && m > 0 && m < 10 ? double(m) * m : 0.0625;
         // the weather's own cover, if it has any depth: thawed alongside
         thawing = MeltFigures(mRate, mAir, mFall, mSteps, mThaw) && mSteps > 0;
         if (thawing) { sky::melting = true; mStart = mMoved = GetTickCount64(); }
-        snprintf(note, sizeof note, "taking the snow away...");
+        snprintf(note, sizeof note, T("taking the snow away..."));
     }
     void StopMelt(bool write) {
         clearing = false;
@@ -237,7 +238,7 @@ struct Sky : Feature {
             double v = 0;
             if (game::ReadAt(tb + 8 * clearSnow, v) && std::isfinite(v)) { v -= metres * clearArea; game::CopyOut(tb + 8 * clearSnow, &v, sizeof v); }
         }
-        if (!ok) { clearing = false; snprintf(note, sizeof note, "the game stopped the clearing: some snow may be left"); return; }
+        if (!ok) { clearing = false; snprintf(note, sizeof note, T("the game stopped the clearing: some snow may be left")); return; }
         clearAt = to;
         if (clearAt < clearEnd) return;
         // another look while the last one found any: snow that settled meanwhile (loose snow landing, the weather)
@@ -251,8 +252,8 @@ struct Sky : Feature {
             if (game::Session() != seen) { note[0] = 0; return; }   // the site went away mid-way: nothing to report
             Log("snow: melt it all took %.1f m3 off %u cell(s) in %d pass(es), %llu ms", clearMetres * clearArea, clearCells, clearPass,
                 (unsigned long long)(GetTickCount64() - clearStart));
-            if (clearCells) snprintf(note, sizeof note, "snow gone: %.0f m\xC2\xB3 taken off %u cells", clearMetres * clearArea, clearCells);
-            else snprintf(note, sizeof note, "there is no snow on the ground here");
+            if (clearCells) snprintf(note, sizeof note, T("snow gone: %.0f m\xC2\xB3 taken off %u cells"), clearMetres * clearArea, clearCells);
+            else snprintf(note, sizeof note, T("there is no snow on the ground here"));
         }
     }
     void Tick() override { Apply(false); MeltTick(); }
@@ -296,9 +297,9 @@ struct Sky : Feature {
         int sp = ui::Pick("Lay snow now", sl, 3);
         ImGui::EndDisabled();
         if (sp >= 0) {
-            if (!game::Fn(game::B().lay_snow) || !game::OnMainThread()) snprintf(note, sizeof note, "the game's snow routine has moved in this version");
-            else if (!CallLaySnow(game::Session(), snow, sv[sp])) snprintf(note, sizeof note, "the game refused the snow");
-            else snprintf(note, sizeof note, "asked the game for %s of snow over the site", sl[sp]);
+            if (!game::Fn(game::B().lay_snow) || !game::OnMainThread()) snprintf(note, sizeof note, T("the game's snow routine has moved in this version"));
+            else if (!CallLaySnow(game::Session(), snow, sv[sp])) snprintf(note, sizeof note, T("the game refused the snow"));
+            else snprintf(note, sizeof note, T("asked the game for %s of snow over the site"), T(sl[sp]));
         }
         ImGui::BeginDisabled(sky::melting || clearing);
         ui::Row("Remove the snow", ui::ButtonWidth("Melt it all"));

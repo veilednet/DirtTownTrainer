@@ -10,3 +10,6 @@ __pycache__/
 third_party/imgui/examples/
 third_party/imgui/docs/
 third_party/imgui/misc/
+
+# the release folder package.py builds (holds the game's own machine models: shipped in the release zip, not in git)
+mod/

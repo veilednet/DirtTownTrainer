@@ -7,6 +7,7 @@
 // The sky's clock is in the look settings at session + 0x253A8: +0x71C mode (0 the site's hour,
 // 1 held at +0x720, 2 a day/night cycle of +0x724 minutes).
 #include "../feature.h"
+#include "../lang.h"
 #include "../game.h"
 #include "../settings.h"
 #include "../ui.h"
@@ -49,7 +50,7 @@ struct Weather : Feature {
     bool clockTouched = false;               // this site's own clock is noted in orig*, ours is written over it
     int origMode = 0; float origHeld = 12, origCycle = 24;
     uintptr_t seen = 0;                      // the session those originals belong to
-    char note[96] = "";
+    char note[256] = "";
 
     const char* Name() override { return "Weather & time"; }
     const char* Page() override { return "Weather"; }
@@ -58,7 +59,7 @@ struct Weather : Feature {
 
     bool Badge(char* b, size_t n) override {
         if (!hold && !clockMine) return false;
-        snprintf(b, n, hold && clockMine ? "WEATHER+CLOCK" : hold ? "WEATHER" : "CLOCK");
+        snprintf(b, n, hold && clockMine ? T("WEATHER+CLOCK") : hold ? T("WEATHER") : T("CLOCK"));
         return true;
     }
 
@@ -174,8 +175,8 @@ struct Weather : Feature {
         static const char* seasons[] = { "Summer", "Fall", "Winter", "Spring" };
         int pick = ui::Pick("Season", seasons, 4, season);
         if (pick >= 0 && pick != season) {
-            if (!game::Fn(game::B().set_season) || !game::OnMainThread()) snprintf(note, sizeof note, "the game's season routine has moved in this version");
-            else if (!CallSetSeason(game::Session(), static_cast<unsigned char>(pick))) snprintf(note, sizeof note, "the game refused the season");
+            if (!game::Fn(game::B().set_season) || !game::OnMainThread()) snprintf(note, sizeof note, T("the game's season routine has moved in this version"));
+            else if (!CallSetSeason(game::Session(), static_cast<unsigned char>(pick))) snprintf(note, sizeof note, T("the game refused the season"));
             else { note[0] = 0; ui::Toast("%s", seasons[pick]); }
         }
 

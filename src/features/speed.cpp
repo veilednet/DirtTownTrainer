@@ -2,6 +2,7 @@
 // scaled clock runs the whole world faster or slower. The menu itself keeps real time (the DLL
 // imports its own QueryPerformanceCounter).
 #include "../feature.h"
+#include "../lang.h"
 #include "../hooks.h"
 #include "../ui.h"
 #include "../keys.h"
@@ -88,7 +89,7 @@ namespace {
 struct Speed : Feature {
     float speed = 1.0f;
     float applied = 1.0f;
-    char note[64] = "";
+    char note[256] = "";
 
     const char* Name() override { return "Game speed"; }
     const char* Page() override { return "Speed"; }
@@ -97,7 +98,7 @@ struct Speed : Feature {
     const char* Key() override { static char k[56]; snprintf(k, sizeof k, "%s / %s", keys::Name(keys::SpeedUp), keys::Name(keys::SpeedDown)); return k; }
     void LoadSettings() override { speed = settings::F("speed.game", 1.0f); if (!(speed >= 0.125f && speed <= 16.0f)) speed = 1.0f; }
     void SaveSettings() override { settings::Set("speed.game", speed); }
-    bool Badge(char* b, size_t n) override { if (applied == 1.0f) return false; snprintf(b, n, "TIME x%g", applied); return true; }
+    bool Badge(char* b, size_t n) override { if (applied == 1.0f) return false; snprintf(b, n, T("TIME x%g"), applied); return true; }
 
     void Reset() override { speed = 1.0f; }
 
@@ -112,7 +113,7 @@ struct Speed : Feature {
             SetSpeed(speed);
             if (hotkey && oQpc) ui::Toast(speed == 1.0f ? "Normal speed" : "Game speed x%g", speed);
             applied = oQpc ? speed : 1.0f;
-            if (!oQpc) { speed = 1.0f; snprintf(note, sizeof note, "QueryPerformanceCounter import not found"); }
+            if (!oQpc) { speed = 1.0f; snprintf(note, sizeof note, T("QueryPerformanceCounter import not found")); }
         }
     }
 

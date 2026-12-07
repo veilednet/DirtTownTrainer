@@ -5,6 +5,7 @@
 #include "ui.h"
 #include "settings.h"
 #include "keys.h"
+#include "lang.h"
 #include <windows.h>
 #include "imgui.h"
 #include <cstring>
@@ -71,6 +72,13 @@ namespace menu {
         ui::black = load(L"Roboto-Black.ttf", L"seguibl.ttf", ui::kTitle, 1.3f);
         ui::mono = load(L"CourierPrime-Regular.ttf", L"consola.ttf", ui::kMono, 0.0f);
         ui::monoBold = load(L"CourierPrime-Bold.ttf", L"consolab.ttf", ui::kMono, 0.0f);
+        // Courier Prime has no Cyrillic or Vietnamese letters: Roboto stands in for those (Japanese, Korean and
+        // Chinese come from the game's data.pack when the game is in one of them, lang.cpp)
+        for (ImFont* f : { ui::mono, ui::monoBold }) {
+            if (!f || dir.empty()) continue;
+            ImFontConfig cfg; cfg.MergeMode = true; cfg.DstFont = f; cfg.OversampleH = 2;
+            io.Fonts->AddFontFromFileTTF(paths::Utf8(dir + L"Roboto-Regular.ttf").c_str(), f->LegacySize, &cfg);
+        }
         if (ui::label) io.FontDefault = ui::label;
         Log(dir.empty() ? "fonts: assets\\fonts not found, using Windows fonts" : "fonts: the game's, from %s", paths::Utf8(dir).c_str());
 
@@ -138,10 +146,7 @@ namespace menu {
         float gap = 16 * k, h = ImGui::GetTextLineHeight() + 9 * k;
         ImGui::Dummy(ImVec2(0, 1 * k));
         for (int i = 0; i < n; ++i) {
-            const char* name = pages[i]->Page();
-            char up[40]; size_t j = 0;
-            for (; name[j] && j + 1 < sizeof up; ++j) up[j] = (name[j] >= 'a' && name[j] <= 'z') ? char(name[j] - 32) : name[j];
-            up[j] = 0;
+            char up[128]; ui::Caps(pages[i]->Page(), up, sizeof up);
             ImVec2 ts = ImGui::CalcTextSize(up);
             if (i) ImGui::SameLine(0, gap);
             ImVec2 p = ImGui::GetCursorScreenPos();
@@ -149,7 +154,7 @@ namespace menu {
             if (ImGui::InvisibleButton("##pg", ImVec2(ts.x, h))) *sel = i;
             bool hov = ImGui::IsItemHovered();
             ImGui::PopID();
-            char badge[48];
+            char badge[128];
             bool on = pages[i]->Badge(badge, sizeof badge);
             dl->AddText(ImVec2(p.x, p.y + 3 * k), i == *sel || hov ? ui::kInk : ui::kMuted, up);
             if (i == *sel) ui::Underline(dl, p.x, p.x + ts.x, p.y + 3 * k + ts.y + 1 * k);
@@ -249,7 +254,7 @@ namespace menu {
         ImGui::Dummy(ImVec2(0, 4 * k));
         {
             ui::Font f(ui::black, ui::kTitle);
-            ImGui::TextUnformatted("TRAINER");
+            char up[64]; ImGui::TextUnformatted(ui::Caps("Trainer", up, sizeof up));
         }
         {
             ImVec2 back = ImGui::GetCursorScreenPos();
@@ -258,7 +263,7 @@ namespace menu {
             ImGui::SetCursorScreenPos(a);
             if (ImGui::InvisibleButton("##close", ImVec2(c, c))) Toggle();
             bool hov = ImGui::IsItemHovered();
-            if (hov) ImGui::SetTooltip("Put the trainer away (%s brings it back)", keys::Name(keys::Menu));
+            if (hov) ImGui::SetTooltip(T("Put the trainer away (%s brings it back)"), keys::Name(keys::Menu));
             float in = hov ? 2 * k : 3.5f * k;
             dl->AddLine(ImVec2(a.x + in, a.y + in), ImVec2(a.x + c - in, a.y + c - in), ui::kRed, 4.2f * k);
             dl->AddLine(ImVec2(a.x + c - in, a.y + in), ImVec2(a.x + in, a.y + c - in), ui::kRed, 4.2f * k);
@@ -279,14 +284,14 @@ namespace menu {
             float full = ImGui::GetContentRegionAvail().x;
             if (!attached && !game::Ready() && !game::PreviewMode()) ui::Warn("GAME VERSION NOT SUPPORTED \xC2\xB7 THE TRAINER STAYS OFF");
             else ui::Dim(attached ? "IN A SITE" : "NOT IN A SITE \xC2\xB7 LOAD ONE TO START");
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s\ngame build: %s", game::Status(), game::BuildName());
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip(T("%s\ngame build: %s"), T(game::Status()), game::BuildName());
             if (attached) {
                 char m[48]; ui::Money(bal, m, sizeof m);
                 float mw, lw, mh;
                 { ui::Font f(ui::bold, ui::kSection); ImVec2 ts = ImGui::CalcTextSize(m); mw = ts.x; mh = ts.y; }
-                { ui::Font f(ui::label, ui::kLabel * 0.94f); lw = ImGui::CalcTextSize("Balance: ").x; }
+                { ui::Font f(ui::label, ui::kLabel * 0.94f); lw = ImGui::CalcTextSize(T("Balance: ")).x; }
                 float x = p.x + full - mw - 8 * k, y = p.y - 1 * k;
-                { ui::Font f(ui::label, ui::kLabel * 0.94f); dl->AddText(ImVec2(x - lw, y + 1 * k), ui::kInk, "Balance: "); }
+                { ui::Font f(ui::label, ui::kLabel * 0.94f); dl->AddText(ImVec2(x - lw, y + 1 * k), ui::kInk, T("Balance: ")); }
                 { ui::Font f(ui::bold, ui::kSection); dl->AddText(ImVec2(x, y), ui::kInk, m); }
                 ui::Underline(dl, x, x + mw, y + mh - 1 * k);
             }
@@ -300,13 +305,14 @@ namespace menu {
             int shown = 0;
             ui::Font f(ui::caps, ui::kCaps * 0.86f);
             for (Feature* ft : Features()) {
-                char b[48];
+                char b[128];
                 if (!ft->Badge(b, sizeof b)) continue;
-                ImVec2 ts = ImGui::CalcTextSize(b);
+                char tb[128]; snprintf(tb, sizeof tb, "%s", T(b));
+                ImVec2 ts = ImGui::CalcTextSize(tb);
                 float tw = ts.x + 14 * k; h = ts.y + 7 * k;
                 if (x + tw > maxX && x > at.x) { x = at.x; y += h + 4 * k; }
                 dl->AddRectFilled(ImVec2(x, y), ImVec2(x + tw, y + h), ui::kInk);
-                dl->AddText(ImVec2(x + 7 * k, y + 3.5f * k), ui::kPaper, b);
+                dl->AddText(ImVec2(x + 7 * k, y + 3.5f * k), ui::kPaper, tb);
                 x += tw + 5 * k; ++shown;
             }
             if (shown) ImGui::Dummy(ImVec2(1, y - at.y + h + 3 * k));

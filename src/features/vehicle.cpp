@@ -8,6 +8,7 @@
 // They are found by shape at run time, so every class (and new ones) is covered.
 #include "teleport.h"
 #include "../feature.h"
+#include "../lang.h"
 #include "../paths.h"
 #include "../input.h"
 #include "../keys.h"
@@ -101,13 +102,13 @@ struct Vehicle : Feature {
     std::map<size_t, Drive> drives;       // by machine number
     ULONGLONG lastScan = 0;
     uintptr_t scannedFor = 0;
-    char note[96] = "";
+    char note[256] = "";
 
     bool Badge(char* b, size_t n) override {
-        if (boosting) { snprintf(b, n, "BOOST x%g", boost); return true; }
+        if (boosting) { snprintf(b, n, T("BOOST x%g"), boost); return true; }
         float hi = mult[0]; for (float m : mult) if (m > hi) hi = m;
         if (mult[0] == 1 && mult[1] == 1 && mult[2] == 1) return false;
-        snprintf(b, n, "ENGINE x%g", hi);
+        snprintf(b, n, T("ENGINE x%g"), hi);
         return true;
     }
     void Reset() override { mult[Power] = mult[Speed] = mult[Brake] = 1; }
@@ -202,14 +203,14 @@ struct Vehicle : Feature {
 
     void Unflip() {
         int seat = game::Seat();
-        if (seat < 0) { snprintf(note, sizeof note, "get in a machine first"); ui::Toast("Get in a machine first"); return; }
+        if (seat < 0) { snprintf(note, sizeof note, T("get in a machine first")); ui::Toast("Get in a machine first"); return; }
         game::Vec3 p, c; float yaw = 0, pitch = 0;
         if (!game::MachinePos(seat, p)) return;
         game::Camera(c, yaw, pitch);
         float g; if (game::GroundHeight(p.x, p.z, g) && p.y < g + 1.5) p.y = g + 1.5;
         else p.y += 1.0;
         bool ok = game::Place(seat, p, yaw);
-        snprintf(note, sizeof note, ok ? "set back on its wheels" : "could not move it");
+        snprintf(note, sizeof note, ok ? T("set back on its wheels") : T("could not move it"));
         ui::Toast(ok ? "Unflipped" : "Could not move it");
     }
 
@@ -226,7 +227,7 @@ struct Vehicle : Feature {
             float pw = 0, sp = 0;
             for (auto& f : d.fields) { if (f.kind == Power && f.orig > pw) pw = f.orig; if (f.kind == Speed) sp = f.orig; }
             ui::Strong("Driving: %s", seatName);
-            char line[96];
+            char line[192];
             snprintf(line, sizeof line, "%.0f -> %.0f", pw, pw * mult[Power]); ui::Stat(d.geared ? "engine" : "rimpull", line);
             if (sp > 0) {
                 snprintf(line, sizeof line, "%.0f -> %.0f %s", ui::Speed(sp), ui::Speed(sp * mult[Speed]), ui::SpeedUnit());
@@ -236,9 +237,9 @@ struct Vehicle : Feature {
         ui::Mult("Engine power", &mult[Power], 0.5f, 20.0f);
         ui::Mult("Top speed", &mult[Speed], 0.5f, 10.0f);
         ui::Mult("Brakes", &mult[Brake], 0.5f, 10.0f);
-        char bl[64]; snprintf(bl, sizeof bl, "Boost, hold %s###boost", keys::Name(keys::Boost));
+        char bl[192]; snprintf(bl, sizeof bl, T("Boost, hold %s###boost"), keys::Name(keys::Boost));
         ui::Slider(bl, &boost, 1, 10, boost > 1 ? "%.1f\xC3\x97" : "off");
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("Hold %s while driving for this much extra power and top speed.", keys::Name(keys::Boost));
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip(T("Hold %s while driving for this much extra power and top speed."), keys::Name(keys::Boost));
         static const char* presets[] = { "Stock", "Fast \xC3\x97" "2", "Monster \xC3\x97" "5" };
         bool stock = mult[Power] == 1 && mult[Speed] == 1 && mult[Brake] == 1;
         bool fast = mult[Power] == 2 && mult[Speed] == 2 && mult[Brake] == 2;
@@ -251,7 +252,7 @@ struct Vehicle : Feature {
 
         ui::Sub("Recovery");
         ImGui::BeginDisabled(seat < 0);
-        char uf[64]; snprintf(uf, sizeof uf, "Unflip this machine (%s)###unflip", keys::Name(keys::Unflip));
+        char uf[192]; snprintf(uf, sizeof uf, T("Unflip this machine (%s)###unflip"), keys::Name(keys::Unflip));
         if (ui::Button(uf, ImVec2(-1, 0))) Unflip();
         ImGui::EndDisabled();
         if (note[0]) ui::Note("%s", note);

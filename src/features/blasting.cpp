@@ -9,6 +9,7 @@
 //   animation's length has passed, so "instant" shortens all three.
 // Only these numbers are changed; the game's own code does the drilling, loading and firing.
 #include "../feature.h"
+#include "../lang.h"
 #include "../game.h"
 #include "../settings.h"
 #include "../ui.h"
@@ -66,7 +67,7 @@ struct Blasting : Feature {
     bool Badge(char* b, size_t n) override {
         if (!Any()) return false;
         bool only = fast && !unlimited && !instant && !noDelay && !noSafe && reach == 1 && depth == 1 && size == 1 && toss == 1;
-        if (only) snprintf(b, n, "DRILL x%.0f", speed); else snprintf(b, n, "BLAST+");
+        if (only) snprintf(b, n, T("DRILL x%.0f"), speed); else snprintf(b, n, T("BLAST+"));
         return true;
     }
     void Reset() override { unlimited = instant = fast = noDelay = noSafe = false; reach = depth = size = toss = 1; }
@@ -167,16 +168,16 @@ struct Blasting : Feature {
     void Draw() override {
         if (!game::Session()) { ui::Hint("Load into a site to use this."); return; }
         if (!have) { ui::Warn("This game version keeps its belt settings somewhere else."); return; }
-        char hint[112];
-        snprintf(hint, sizeof hint, "The game lets %d charges stand at once.", origMax);
+        char hint[256];
+        snprintf(hint, sizeof hint, T("The game lets %d charges stand at once."), origMax);
         ui::Toggle("Unlimited dynamite", &unlimited, hint);
         ImGui::BeginDisabled(!havePush);
-        snprintf(hint, sizeof hint, "A charge is in its hole at once and you can move again, instead of after %.1f s.", origPlace);
+        snprintf(hint, sizeof hint, T("A charge is in its hole at once and you can move again, instead of after %.1f s."), origPlace);
         ui::Toggle("Load charges instantly", &instant, hint);
         ImGui::EndDisabled();
-        snprintf(hint, sizeof hint, "The detonator fires at once instead of after %.1f s.", orig[FireS]);
+        snprintf(hint, sizeof hint, T("The detonator fires at once instead of after %.1f s."), orig[FireS]);
         ui::Toggle("Fire without delay", &noDelay, hint);
-        snprintf(hint, sizeof hint, "The game's safety distance to the charges is %.0f m; this makes it 0.", orig[SafeM]);
+        snprintf(hint, sizeof hint, T("The game's safety distance to the charges is %.0f m; this makes it 0."), orig[SafeM]);
         ui::Toggle("No safety distance", &noSafe, hint);
 
         ui::Sub("Drill");

@@ -1,5 +1,6 @@
 // Player: walk / run speed, jump height and swim speed on foot (avatar.toml values, scaled live).
 #include "../feature.h"
+#include "../lang.h"
 #include "../game.h"
 #include "../settings.h"
 #include "../ui.h"
@@ -27,7 +28,7 @@ struct Player : Feature {
         float hi = 0; for (auto& k : knobs) if (k.mult > hi) hi = k.mult;
         bool any = false; for (auto& k : knobs) any |= k.mult != 1;
         if (!any) return false;
-        snprintf(b, n, hi > 1 ? "SUPER x%g" : "SLOW WALK", hi);
+        snprintf(b, n, hi > 1 ? T("SUPER x%g") : T("SLOW WALK"), hi);
         return true;
     }
     void Reset() override { for (auto& k : knobs) k.mult = 1; }

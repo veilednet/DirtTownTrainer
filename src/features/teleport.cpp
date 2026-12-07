@@ -1,6 +1,7 @@
 // Teleport: to the crosshair, forward, to typed coordinates, and to saved spots.
 #include "teleport.h"
 #include "../feature.h"
+#include "../lang.h"
 #include "../input.h"
 #include "../keys.h"
 #include "../paths.h"
@@ -45,6 +46,21 @@ namespace tp {
     void Pretty(const char* raw, char* out, size_t n) {
         if (!n) return;
         if (!strncmp(raw, "delivered_", 10)) raw += 10;
+        // the class's word in the player's language ("excavator_2" -> "Pelle hydraulique 2"), the number kept
+        char base[48]; size_t b = 0;
+        while (raw[b] && raw[b] != '_' && !(raw[b] >= '0' && raw[b] <= '9') && b + 1 < sizeof base) { base[b] = raw[b]; ++b; }
+        base[b] = 0;
+        const char* word = b ? T(base) : base;
+        if (word != base) {
+            const char* rest = raw + b;
+            while (*rest == '_') ++rest;
+            snprintf(out, n, *rest ? "%s %s" : "%s", word, rest);
+            for (char* c = out; *c; ++c) if (*c == '_') *c = ' ';
+            wchar_t w[64];                                              // a capital first letter, in any alphabet
+            int wn = MultiByteToWideChar(CP_UTF8, 0, out, -1, w, 64);
+            if (wn > 1) { CharUpperBuffW(w, 1); WideCharToMultiByte(CP_UTF8, 0, w, -1, out, int(n), nullptr, nullptr); }
+            return;
+        }
         size_t i = 0;
         for (; raw[i] && i + 1 < n; ++i) out[i] = raw[i] == '_' ? ' ' : raw[i];
         out[i] = 0;
@@ -152,7 +168,7 @@ struct Teleport : Feature {
     bool targetGround = true;
     std::vector<tp::Spot>& spots = tp::Spots();
     char spotName[48] = "";
-    char note[128] = "";
+    char note[256] = "";
     bool loaded = false;
 
     const char* Name() override { return "Teleport"; }
@@ -161,8 +177,9 @@ struct Teleport : Feature {
     const char* Key() override { return keys::Name(keys::Teleport); }
 
     void Note(bool ok, const char* what, const char* why) {
-        snprintf(note, sizeof note, ok ? "%s" : "%s failed: %s", what, why);
-        if (ok) { char t[64]; snprintf(t, sizeof t, "%s", what); if (t[0] >= 'a' && t[0] <= 'z') t[0] -= 32; ui::Toast("%s", t); }
+        what = T(what); why = T(why);
+        snprintf(note, sizeof note, ok ? "%s" : T("%s failed: %s"), what, why);
+        if (ok) { char t[256]; snprintf(t, sizeof t, "%s", what); if (t[0] >= 'a' && t[0] <= 'z') t[0] -= 32; ui::Toast("%s", t); }
         else ui::Toast("%s", note);
     }
 
@@ -241,16 +258,16 @@ struct Teleport : Feature {
                                        seat >= 0 ? ". Teleports take the machine with you." : "");
 
         float gap = 5 * ui::S(), half = float(int((ImGui::GetContentRegionAvail().x - gap) / 2));
-        char cross[64]; snprintf(cross, sizeof cross, "To crosshair (%s)###cross", keys::Name(keys::Teleport));
+        char cross[192]; snprintf(cross, sizeof cross, T("To crosshair (%s)###cross"), keys::Name(keys::Teleport));
         if (ui::Button(cross, ImVec2(half, 0))) ToCrosshair();
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("Wherever the middle of your camera view meets the ground.");
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip(T("Wherever the middle of your camera view meets the ground."));
         ImGui::SameLine(0, gap);
-        char fwd[64]; snprintf(fwd, sizeof fwd, "Forward %.0f m (%s)###fwd", forward, keys::Name(keys::Jump));
+        char fwd[192]; snprintf(fwd, sizeof fwd, T("Forward %.0f m (%s)###fwd"), forward, keys::Name(keys::Jump));
         if (ui::Button(fwd, ImVec2(-1, 0))) Forward(forward);
         ImGui::BeginDisabled(!tp::HasBack());
-        char bk[64]; snprintf(bk, sizeof bk, "Back (%s)###back", keys::Name(keys::Back));
+        char bk[192]; snprintf(bk, sizeof bk, T("Back (%s)###back"), keys::Name(keys::Back));
         if (ui::Button(bk, ImVec2(half, 0))) GoBack();
-        if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) ImGui::SetTooltip("Undo the last teleport. Remembers the last 20.");
+        if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) ImGui::SetTooltip(T("Undo the last teleport. Remembers the last 20."));
         ImGui::EndDisabled();
         ImGui::SameLine(0, gap);
         if (ui::Button("Forward station", ImVec2(-1, 0))) ToStation();
@@ -278,30 +295,30 @@ struct Teleport : Feature {
         {
             ui::Font f(ui::mono, ui::kMono);
             ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - saveW - gap);
-            enter = ImGui::InputTextWithHint("##spot", "name this spot", spotName, sizeof spotName, ImGuiInputTextFlags_EnterReturnsTrue);
+            enter = ImGui::InputTextWithHint("##spot", T("name this spot"), spotName, sizeof spotName, ImGuiInputTextFlags_EnterReturnsTrue);
         }
         ImGui::SameLine(0, gap);
         if ((ui::Button("Save here") || enter) && tp::PlayerPos(p)) {
             int here = 0; for (auto& s : spots) here += tp::SpotHere(s);
-            char auto_name[48]; snprintf(auto_name, sizeof auto_name, "Spot %d", here + 1);
+            char auto_name[48]; snprintf(auto_name, sizeof auto_name, T("Spot %d"), here + 1);
             spots.push_back({ spotName[0] ? spotName : auto_name, p, tp::SiteKey() });
             spotName[0] = 0; Save();
         }
         int shown = 0;
         int remove = -1;
-        float goS = ui::ButtonWidth("Go"), delS = ui::ButtonWidth("Delete");
+        float goS = ui::ButtonWidth("Go"), delS = ui::ButtonWidth("Remove");
         for (int i = 0; i < int(spots.size()); ++i) {
             if (!tp::SpotHere(spots[i])) continue;                      // each site has its own
             ++shown;
             ImGui::PushID(i);
-            char line[96]; snprintf(line, sizeof line, "%s  (%.0f, %.0f)", spots[i].name.c_str(), spots[i].p.x, spots[i].p.z);
+            char line[192]; snprintf(line, sizeof line, "%s  (%.0f, %.0f)", spots[i].name.c_str(), spots[i].p.x, spots[i].p.z);
             ui::Row(line, goS + gap + delS);
             if (ui::Button("Go")) {
                 const char* why; bool ok = tp::GoToSpot(spots[i], &why);
                 Note(ok, "teleported", why);
             }
             ImGui::SameLine(0, gap);
-            if (ui::Button("Delete")) remove = i;
+            if (ui::Button("Remove")) remove = i;
             ImGui::PopID();
         }
         if (!shown) ui::Hint("No saved spots on this site yet. They are kept between game launches and shown on the map.");

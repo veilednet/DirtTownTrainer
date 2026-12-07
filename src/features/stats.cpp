@@ -1,6 +1,7 @@
 // Session stats: what this play session has earned, per hour, and how far you have travelled.
 #include "teleport.h"
 #include "../feature.h"
+#include "../lang.h"
 #include "../ui.h"
 #include "imgui.h"
 #include <windows.h>
@@ -54,12 +55,12 @@ struct Stats : Feature {
 
         bool mph = ui::Mph();
         auto Dist = [&](double m, char* out, size_t n) {
-            if (mph) snprintf(out, n, m > 1609 ? "%.1f mi" : "%.0f yd", m > 1609 ? m / 1609.34 : m * 1.0936);
-            else snprintf(out, n, m > 1000 ? "%.1f km" : "%.0f m", m > 1000 ? m / 1000 : m);
+            if (mph) snprintf(out, n, m > 1609 ? T("%.1f mi") : T("%.0f yd"), m > 1609 ? m / 1609.34 : m * 1.0936);
+            else snprintf(out, n, m > 1000 ? T("%.1f km") : "%.0f m", m > 1000 ? m / 1000 : m);
         };
         char dd[32], dw[32]; Dist(driven, dd, sizeof dd); Dist(walked, dw, sizeof dw);
         char a[48], b[96];
-        snprintf(b, sizeof b, "%d h %02d min", mins / 60, mins % 60); ui::Stat("playing for", b);
+        snprintf(b, sizeof b, T("%d h %02d min"), mins / 60, mins % 60); ui::Stat("playing for", b);
         snprintf(b, sizeof b, "%d", loads); ui::Stat("loads sold", b);
         ui::Stat("sales", ui::Money(earned, a, sizeof a));
         snprintf(b, sizeof b, "%s%s", fees >= 0.5 ? "-" : "", ui::Money(fees, a, sizeof a)); ui::Stat("recovery", b, fees >= 0.5);

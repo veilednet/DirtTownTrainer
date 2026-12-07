@@ -2,6 +2,7 @@
 // Drawn behind the menu, and while the menu is hidden.
 #include "teleport.h"
 #include "../feature.h"
+#include "../lang.h"
 #include "../settings.h"
 #include "../ui.h"
 #include "imgui.h"
@@ -74,15 +75,18 @@ struct HudOverlay : Feature {
         double d = std::fmod(yawRad * 180.0 / 3.14159265, 360.0);
         if (d < 0) d += 360;
         deg = int(d + 0.5) % 360;
-        static const char* n[] = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
-        return n[int((d + 22.5) / 45.0) % 8];
+        // "compass E" in the translations, not "E" (that is also a key's name); untranslated, the letters after "compass "
+        static const char* n[] = { "compass N", "compass NE", "compass E", "compass SE", "compass S", "compass SW", "compass W", "compass NW" };
+        const char* en = n[int((d + 22.5) / 45.0) % 8];
+        const char* t = T(en);
+        return t == en ? en + 8 : t;
     }
 
     // a slip of the game's paper along the top: speed, then heading / top speed / position / fps, then what is on
     void DrawHud(ImDrawList* dl, ImVec2 disp) {
         const float k = ui::S();
         char sp[32]; snprintf(sp, sizeof sp, "%.0f", ui::Speed(speed));
-        char where[64] = "on foot";
+        char where[96]; snprintf(where, sizeof where, "%s", T("on foot"));
         int seat = game::Seat();
         if (seat >= 0) { char raw[64]; if (game::MachineName(seat, raw, sizeof raw)) tp::Pretty(raw, where, sizeof where); }
         const char* unit = ui::SpeedUnit();
@@ -91,12 +95,12 @@ struct HudOverlay : Feature {
         game::Vec3 c; float yaw, pitch;
         if (compass && game::Camera(c, yaw, pitch)) {
             int deg; const char* h = Heading(yaw, deg);
-            snprintf(cols[ncol][0], 32, "%s", h); snprintf(cols[ncol][1], 32, "%d deg", deg); ++ncol;
+            snprintf(cols[ncol][0], 32, "%s", h); snprintf(cols[ncol][1], 32, T("%d deg"), deg); ++ncol;
         }
-        if (topSpeed && best > 0.5) { snprintf(cols[ncol][0], 32, "%.0f", ui::Speed(best)); snprintf(cols[ncol][1], 32, "top %s", unit); ++ncol; }
+        if (topSpeed && best > 0.5) { snprintf(cols[ncol][0], 32, "%.0f", ui::Speed(best)); snprintf(cols[ncol][1], 32, T("top %s"), unit); ++ncol; }
         game::Vec3 me;
-        if (coords && tp::PlayerPos(me)) { snprintf(cols[ncol][0], 32, "%.0f, %.0f", me.x, me.z); snprintf(cols[ncol][1], 32, "height %.0f", me.y); ++ncol; }
-        if (fps) { snprintf(cols[ncol][0], 32, "%.0f", ImGui::GetIO().Framerate); snprintf(cols[ncol][1], 32, "fps"); ++ncol; }
+        if (coords && tp::PlayerPos(me)) { snprintf(cols[ncol][0], 32, "%.0f, %.0f", me.x, me.z); snprintf(cols[ncol][1], 32, T("height %.0f"), me.y); ++ncol; }
+        if (fps) { snprintf(cols[ncol][0], 32, "%.0f", ImGui::GetIO().Framerate); snprintf(cols[ncol][1], 32, T("fps")); ++ncol; }
 
         char chips[8][48]; int nc = 0;
         for (Feature* f : Features()) if (nc < 8 && f->Badge(chips[nc], sizeof chips[nc])) ++nc;
@@ -176,8 +180,8 @@ struct HudOverlay : Feature {
             float sy = float(disp.y * 0.5 - (dx * ux + dy * uy + dz * uz) / z * focal);
             if (sx < -100 || sx > disp.x + 100 || sy < -50 || sy > disp.y + 50) continue;
             char name[64]; tp::Pretty(raw, name, sizeof name);
-            char line[96];
-            if (mph) snprintf(line, sizeof line, "%s  %.0f yd", name, dist * 1.0936);
+            char line[192];
+            if (mph) snprintf(line, sizeof line, T("%s  %.0f yd"), name, dist * 1.0936);
             else snprintf(line, sizeof line, "%s  %.0f m", name, dist);
             float fade = dist < labelDist * 0.7 ? 1.0f : float(1.0 - (dist - labelDist * 0.7) / (labelDist * 0.3));
             // a paper tag with a point, in the game's label face

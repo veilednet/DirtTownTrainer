@@ -7,6 +7,7 @@
 //               so a higher cap only means more of them)
 // The public branch's chains have neither: B().chain_snap / chain_cap are 0 there and this page says so.
 #include "../feature.h"
+#include "../lang.h"
 #include "../game.h"
 #include "../settings.h"
 #include "../ui.h"
@@ -32,7 +33,7 @@ struct Chains : Feature {
 
     bool Badge(char* b, size_t n) override {
         if (!Has() || (!noSnap && !moreChains)) return false;
-        snprintf(b, n, noSnap ? "CHAINS HOLD" : "MORE CHAINS");
+        snprintf(b, n, noSnap ? T("CHAINS HOLD") : T("MORE CHAINS"));
         return true;
     }
     void Reset() override { noSnap = moreChains = false; }
@@ -83,13 +84,13 @@ struct Chains : Feature {
     void Body() {
         ui::Toggle("Chains never snap", &noSnap, "Tow chains and winch lines hold whatever pulls on them.");
         const int cap = moreChains && capOrig < kManyChains ? kManyChains : capOrig;
-        char hint[96];
-        snprintf(hint, sizeof hint, "The site holds %d tow chains before the oldest is put away (stock %d).", cap, capOrig);
+        char hint[256];
+        snprintf(hint, sizeof hint, T("The site holds %d tow chains before the oldest is put away (stock %d)."), cap, capOrig);
         ui::Toggle("More tow chains", &moreChains, hint);
         if (cfg) {
-            char snap[32];
-            if (noSnap) snprintf(snap, sizeof snap, "never snap");
-            else snprintf(snap, sizeof snap, "snap at %.0f kN", snapOrig);
+            char snap[64];
+            if (noSnap) snprintf(snap, sizeof snap, T("never snap"));
+            else snprintf(snap, sizeof snap, T("snap at %.0f kN"), snapOrig);
             ui::Dim("chains %s \xC2\xB7 %d on the site at most", snap, cap);
         }
         ui::Hint("In multiplayer this counts for the chains your PC runs.");

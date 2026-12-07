@@ -21,6 +21,8 @@
 #include "menu.h"
 #include "ui.h"
 #include "keys.h"
+#include "input.h"
+#include "lang.h"
 #include "hooks.h"
 #include "game.h"
 #include "log.h"
@@ -162,6 +164,7 @@ static bool InitRenderImpl(IDXGISwapChain3* sc) {
     if (FAILED(sc->GetDevice(IID_PPV_ARGS(&R.dev)))) { Log("GetDevice failed"); return false; }
     DXGI_SWAP_CHAIN_DESC d; sc->GetDesc(&d);
     g_hwnd = d.OutputWindow;
+    input::SetWindow(g_hwnd);
     R.format = d.BufferDesc.Format;
     R.slots = d.BufferCount < 2 ? 2 : (d.BufferCount > 8 ? 8 : d.BufferCount);
 
@@ -198,7 +201,8 @@ static bool InitRenderImpl(IDXGISwapChain3* sc) {
 
     oWndProc = reinterpret_cast<WNDPROC>(SetWindowLongPtrW(g_hwnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(HkWndProc)));
     R.ready = true;
-    ui::Toast("Trainer ready: %s opens the menu", keys::Name(keys::Menu));
+    lang::Tick();                                      // the note below in the game's language
+    ui::ToastLong("Trainer ready: %s opens the menu", keys::Name(keys::Menu));
     Log("renderer ready: %u buffers, format %d, hwnd %p, queue %p", d.BufferCount, int(d.BufferDesc.Format), g_hwnd, g_queue);
     return true;
 }
@@ -334,6 +338,7 @@ static void FrameImpl(IDXGISwapChain3* sc) {
         R.fence->SetEventOnCompletion(R.slotFence[slot], R.ev); WaitForSingleObject(R.ev, 1000);
     }
 
+    lang::Tick();                                      // the game's language, and its fonts (outside a frame)
     ImGui_ImplDX12_NewFrame();
     ImGui_ImplWin32_NewFrame();
     ImGui::NewFrame();

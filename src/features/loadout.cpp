@@ -2,6 +2,7 @@
 //   cruise_mps +0, lat_accel +0xC, brake_decel +0x10, fill_m3 +0x14, idle_s +0x18, leave_m3 +0x1C, settle_s +0x20
 // A truck drives off when its tipper is full (fill_m3), or when nothing has gone in for idle_s seconds.
 #include "../feature.h"
+#include "../lang.h"
 #include "../game.h"
 #include "../settings.h"
 #include "../ui.h"
@@ -25,7 +26,7 @@ struct Loadout : Feature {
     const char* Page() override { return "Trucks"; }
     const char* Tab() override { return "Money"; }
     int Order() override { return 25; }
-    bool Badge(char* b, size_t n) override { if (speed == 1 && !quick) return false; snprintf(b, n, "TRUCKS+"); return true; }
+    bool Badge(char* b, size_t n) override { if (speed == 1 && !quick) return false; snprintf(b, n, T("TRUCKS+")); return true; }
     void Reset() override { speed = 1; quick = false; }
     void LoadSettings() override {
         speed = settings::F("trucks.speed", 1); quick = settings::B("trucks.quick", false); idle = settings::F("trucks.idle", 3);

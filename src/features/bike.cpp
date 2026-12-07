@@ -4,6 +4,7 @@
 // public), the two limits the throw is checked against (the checks were matched instruction for instruction).
 // The bike still falls over when it is upside down; then you get off as usual.
 #include "../feature.h"
+#include "../lang.h"
 #include "../game.h"
 #include "../settings.h"
 #include "../ui.h"
@@ -33,7 +34,7 @@ struct Bike : Feature {
 
     bool Badge(char* b, size_t n) override {
         if (!stayOn) return false;
-        snprintf(b, n, "STAY ON");
+        snprintf(b, n, T("STAY ON"));
         return true;
     }
     void Reset() override { stayOn = false; }
@@ -93,7 +94,7 @@ struct Bike : Feature {
         if (!game::Session()) { ui::Hint("Load into a site to use this."); return; }
         ui::Toggle("Stay on the bike", &stayOn, "Hard landings and hits no longer throw you off the dirt bike.");
         if (stayOn) {
-            if (bikes) ui::Dim("%d dirt bike%s on the site", bikes, bikes == 1 ? "" : "s");
+            if (bikes == 1) ui::Dim("1 dirt bike on the site"); else if (bikes) ui::Dim("%d dirt bikes on the site", bikes);
             else ui::Dim("no dirt bike on the site yet");
         }
     }

@@ -12,6 +12,7 @@
 #include "imgui_impl_win32.h"
 #include "imgui_impl_dx11.h"
 #include "../src/menu.h"
+#include "../src/lang.h"
 #include "../src/ui.h"
 #include "../src/settings.h"
 #include "../src/feature.h"
@@ -96,6 +97,9 @@ int main(int argc, char** argv) {
     ImGuiIO& io = ImGui::GetIO(); io.IniFilename = nullptr;
     menu::Style();
     ImGui_ImplWin32_Init(hwnd); ImGui_ImplDX11_Init(dev, ctx);
+    lang::Tick();                                                              // DT_LANG=fr: the pages in that language
+    while (lang::FontLoading()) { Sleep(50); lang::Tick(); }                   // Japanese, Korean, Chinese: the game's font
+    if (!menu::Visible()) menu::Toggle();                                      // the menu starts closed in the game
     settings::Set("menu.scale", scale); settings::Set("menu.x", 60.0f); settings::Set("menu.y", 60.0f);                 // in memory only: nothing here calls Flush
 
     // a stand-in session: zeroes, with believable figures where the pages read them (so they draw as in a site)
@@ -135,6 +139,7 @@ int main(int argc, char** argv) {
           for (int pg = 0; pg < (withSession ? menu::PageCount(t) : 1); ++pg) {
             menu::SetTab(t); menu::SetPage(t, pg);
             for (int frame = 0; frame < 8; ++frame) {    // a few frames so sizes settle
+                lang::Tick();
                 ImGui_ImplDX11_NewFrame(); ImGui_ImplWin32_NewFrame();
                 io.DisplaySize = ImVec2(float(W), float(H)); io.DeltaTime = 1.0f / 60.0f;
                 ImGui::NewFrame();
