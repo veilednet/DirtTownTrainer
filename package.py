@@ -1,31 +1,39 @@
 r"""Packs the trainer for Nexus Mods / GitHub: dist/DirtTownTrainer_<version>.zip, unzipped into the game folder.
 
-    version.dll                         the Dirt Town Mod Loader (modloader/build): loads mods/<mod>/*.dll
-    mods/trainer/dt_trainer.dll         the trainer (build/dt_internal.dll)
+    version.dll                         the Dirt Town Mod Loader (modloader/release, loader_pack.py): loads mods/<mod>/*.dll
+    mods/trainer/dt_trainer.dll         the trainer (build/dt_internal.dll, or --dll)
     mods/trainer/assets/fonts/*.ttf     the faces its menu is set in
     mods/trainer/README.txt
     mods/trainer/LICENSES.txt
+    mods/trainer/loader/version.dll     the same loader (the newest copy in any mods/<mod>/loader wins at game start)
+    mods/trainer/loader/ABOUT THE MOD LOADER.txt
 
-Run build.bat and modloader\build.bat first.
+The loader is always modloader/release/version.dll (the released, tested one, packed the same way into every mod's
+zip by modloader/release/loader_pack.py), never modloader/build's work in progress.
+
+Run build.bat first.
     python package.py                       writes the zip
+    python package.py --dll PATH            packs that trainer DLL instead of build/dt_internal.dll
+                                            (to ship a released trainer while a newer one is in the works:
+                                            1.1.1 is dist/dt_trainer_1.1.dll, the 1.1 trainer, with loader 1.7.1)
     python package.py --install             also copies the files into the game folder (close the game first)
     python package.py --install "D:\Games\Dirt Town"   ... into that folder
-    python package.py --loader PATH         packs that version.dll instead of modloader/build's
-                                            (to ship a released loader while a newer one is in the works)
 
 The game folder for --install, when none is given: %DIRT_TOWN_DIR%, then the folder this project sits in
 (when it is <game>\mods\<this>), then Steam's own library list.
 """
 import os, pathlib, re, shutil, sys, zipfile
 
-VERSION = '1.1'
+VERSION = '1.2'
 HERE = pathlib.Path(__file__).resolve().parent
-LOADER = HERE / 'modloader' / 'build' / 'version.dll'
-if '--loader' in sys.argv:
-    i = sys.argv.index('--loader')
-    LOADER = pathlib.Path(sys.argv[i + 1]).resolve()
-    del sys.argv[i:i + 2]
+sys.path.insert(0, str(HERE / 'modloader' / 'release'))
+import loader_pack
+LOADER = loader_pack.LOADER
 DLL = HERE / 'build' / 'dt_internal.dll'
+if '--dll' in sys.argv:
+    i = sys.argv.index('--dll')
+    DLL = pathlib.Path(sys.argv[i + 1]).resolve()
+    del sys.argv[i:i + 2]
 FONTS = sorted((HERE / 'assets' / 'fonts').glob('*.ttf'))
 
 README = '''Dirt Town Trainer, version {v}
@@ -53,12 +61,21 @@ USE
   something on it is switched on.
 
 WHAT THE FILES DO
-  version.dll               Dirt Town Mod Loader. The game loads it at start; it loads every
+  version.dll               Dirt Town Mod Loader {lv}. The game loads it at start; it loads every
                             mods/<mod>/*.dll and lets mods replace the game's data files.
-                            It writes mods/modloader.log. If you already have it from another
-                            mod, keep whichever copy is newer (this one is loader 1.2).
+                            It writes mods/modloader.log. All of my Dirt Town mods (Heavy Haul,
+                            Cedar Creek, this trainer) share this one loader. If Windows asks
+                            whether to replace version.dll, choose Replace: the newest one works
+                            for every mod.
+  mods/trainer/loader       a copy of the same loader. At game start the loader checks every
+                            mods/<mod>/loader/version.dll and puts the newest one in place, so an
+                            older mod's version.dll can't hold back a newer one for long
+                            (see mods/trainer/loader/ABOUT THE MOD LOADER.txt).
   mods/trainer/dt_trainer.dll   the trainer
   mods/trainer/assets/fonts     the fonts of its menu
+
+  The loader {lv} also has its own keys, outside the trainer: F10 in a site opens its spawner
+  sheet (mods/modloader.ini changes the key); L straps down loads on Heavy Haul's flatbed and lowboy.
 
   Settings are kept in %LOCALAPPDATA%\\DirtTownTrainer\\settings.ini.
   A log is written to %TEMP%\\dt_internal.log.
@@ -89,6 +106,9 @@ NOTES
   World tab, Sky: wind strength and direction for rain and snow, night brightness, and the
   game's own "lay snow" (10 cm, 30 cm or 1 m) on sites that have snow. "Melt it all" takes
   every bit of snow off the ground in a second or two: laid or fallen.
+  World tab, Trees: how many trees on the site are standing, fallen or cut into logs, and
+  "Clear them all", which takes every tree that is down off the site at once (knocked over,
+  pushed over, run into or felled), the way the game does when a log is crushed to dust.
   World tab, Map: click to teleport. Right click puts a numbered waypoint down (right click it
   again to take it away); waypoints show in the world as red tags with their distance and are
   kept per site. The saved spots of Move, Teleport are on the map too (diamonds): click one to
@@ -128,7 +148,7 @@ game's own THIRD-PARTY-LICENSES.md, next to dirttown.exe):
 
 
 def files():
-    yield LOADER, 'version.dll'
+    """the trainer's own files; the loader goes in through loader_pack.add_loader"""
     yield DLL, 'mods/trainer/dt_trainer.dll'
     for f in FONTS: yield f, 'mods/trainer/assets/fonts/' + f.name
 
@@ -156,22 +176,26 @@ def find_game():
 
 
 def main():
-    for p in (LOADER, DLL):
-        if not p.exists(): sys.exit(f'missing {p}: run build.bat (and modloader\\build.bat) first')
+    if not DLL.exists(): sys.exit(f'missing {DLL}: run build.bat first')
+    if not LOADER.exists(): sys.exit(f'missing {LOADER}: the released mod loader (see modloader/release/loader_pack.py)')
     if len(FONTS) < 6: sys.exit('assets/fonts is incomplete')
-    texts = {'mods/trainer/README.txt': README.format(v=VERSION), 'mods/trainer/LICENSES.txt': LICENSES}
+    lv = loader_pack.version()
+    texts = {'mods/trainer/README.txt': README.format(v=VERSION, lv=lv), 'mods/trainer/LICENSES.txt': LICENSES}
     dist = HERE / 'dist'; dist.mkdir(exist_ok=True)
     out = dist / f'DirtTownTrainer_{VERSION}.zip'
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+        lv = loader_pack.add_loader(z, 'trainer')
         for src, name in files(): z.write(src, name)
         for name, text in texts.items(): z.writestr(name, text.replace('\n', '\r\n'))
-    print(f'{out} ({out.stat().st_size // 1024} KB)')
+    print(f'{out} ({out.stat().st_size // 1024} KB), trainer {DLL.name}, loader {lv}')
     for i in zipfile.ZipFile(out).infolist(): print(f'  {i.filename}  {i.file_size}')
 
     if '--install' in sys.argv:
         GAME = find_game()
         failed = []
-        for src, name in files():
+        texts['mods/trainer/loader/ABOUT THE MOD LOADER.txt'] = loader_pack.ABOUT.read_text(encoding='utf-8')
+        loader = [(LOADER, 'version.dll'), (LOADER, 'mods/trainer/loader/version.dll')]
+        for src, name in loader + list(files()):
             dst = GAME / name
             dst.parent.mkdir(parents=True, exist_ok=True)
             try: shutil.copy2(src, dst)

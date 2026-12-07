@@ -45,6 +45,10 @@ namespace game {
         // the dirt bike: the bike's tuning pointer, and in the tuning crash_land and hold_dv (the limits a landing or
         // a hit must stay under to keep the rider on), and where its mass, wheelbase, thrust, brake ... power row starts
         uintptr_t bike_tuning, bike_crash, bike_hold, bike_row;
+        // the site's trees: the game's own "this felled tree is gone" (session, index), and where the session keeps
+        // its std::vector of every tree, standing or felled (0x2E0 bytes a tree in both builds)
+        Code remove_tree;
+        uintptr_t trees;
     };
 
     const Build& B();                   // the game's build (the public one's table until it is known)

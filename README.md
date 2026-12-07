@@ -35,20 +35,21 @@ Works on both Steam branches of the game: the public one and the staging beta.
 
 ## Install
 
-1. Download **`DirtTownTrainer_1.1.zip`** from the [latest release](https://github.com/veilednet/DirtTownTrainer/releases/latest).
+1. Download **`DirtTownTrainer_1.2.zip`** from the [latest release](https://github.com/veilednet/DirtTownTrainer/releases/latest).
 2. Open the game folder: in Steam, right-click **Dirt Town** → **Manage** → **Browse local files**.
-3. Unzip everything **into that folder**, so `version.dll` sits next to `dirttown.exe`:
+3. Unzip everything **into that folder**, so `version.dll` sits next to `dirttown.exe`. If Windows asks whether to replace `version.dll`, choose **Replace** (see [the mod loader](#the-mod-loader-versiondll)):
 
    ```
    Dirt Town\
    ├── dirttown.exe
-   ├── version.dll                  ← the mod loader (from the zip)
+   ├── version.dll                  ← the mod loader 1.8.2 (from the zip)
    └── mods\
        └── trainer\                 ← the trainer (from the zip)
            ├── dt_trainer.dll
            ├── README.txt
            ├── LICENSES.txt
-           └── assets\fonts\*.ttf
+           ├── assets\fonts\*.ttf
+           └── loader\              ← a copy of the same loader, and ABOUT THE MOD LOADER.txt
    ```
 
 4. Start the game from Steam as usual. When the trainer is ready, a note in the corner says
@@ -119,6 +120,7 @@ The trainer remembers your settings, saved spots, waypoints, keys and where you 
 | <img src="docs/images/map.png" width="420"> | **Map**: a top-down map of the site. Click to teleport there. Right-click to put down a numbered waypoint, which also shows in the world as a red tag with its distance. Your saved spots appear as diamonds. Everything is kept per site. |
 | <img src="docs/images/weather.png" width="420"> | **Weather & time**: hold rain, snowfall, temperature and ground wetness at your own values, or use a preset (Clear, Shower, Downpour, Snow, Blizzard). Change the season. Time of day can follow the site, hold an hour, or run a day/night cycle of any length. |
 | <img src="docs/images/sky.png" width="420"> | **Sky**: wind strength and direction for rain and snow, and brighter nights. **Lay snow** (10 cm / 30 cm / 1 m) through the game's own routine, and **Melt it all**, which takes every bit of snow off the whole site in a second or two, whether it was laid or fell. |
+| | **Trees**: how many trees on the site are standing, fallen or cut into logs. **Clear them all** takes every tree that is down off the site at once (knocked over, pushed over, run into or felled), through the same routine the game uses when a machine crushes a log to dust. Standing trees stay. |
 | <img src="docs/images/blasting.png" width="420"> | **Blasting**: unlimited dynamite, charges placed instantly, no fuse delay, no safety distance, drill speed up to instant, deeper holes, longer drill reach, bigger blasts and harder throws. |
 | <img src="docs/images/machines.png" width="420"> | **Machines**: every machine on the site, with where it is and how far away. **Go** takes you to it, **Bring** puts it in front of you, and **Line up all here** brings them all. The site's own sell-point load-out is never moved. |
 
@@ -141,7 +143,9 @@ Dirt Town has no built-in mod support, so the release includes a small **mod loa
 
 It writes **`mods\modloader.log`**, which lists every mod found, every DLL loaded and every file overridden. If something doesn't load, look there first.
 
-- **Only one `version.dll` can be in the folder.** If another Dirt Town mod already came with this loader, keep the newer copy. This one is *Dirt Town Mod Loader 1.2*, and the version is printed on the first line of the log.
+- **Only one `version.dll` can be in the folder.** This release ships *Dirt Town Mod Loader 1.8.2*, the same loader as my other Dirt Town mods (Heavy Haul, Cedar Creek, Diesel Smoke): all of those mods share it, and the newest one works for every mod, so when Windows asks whether to replace `version.dll`, choose **Replace**. The version is on the first line of the log (or right-click `version.dll` → **Properties** → **Details**).
+- **The newest loader puts itself back.** The zip also keeps a copy in `mods\trainer\loader\version.dll`. At every game start the loader (1.6 or newer) checks each `mods\<mod>\loader\version.dll` and, if one is newer than the `version.dll` next to `dirttown.exe`, puts it in place for the next start. So installing an older mod over a newer loader sorts itself out within two starts of the game. Trainer 1.1 and older shipped loader 1.2, which can't do this; installing it after Heavy Haul could stop Heavy Haul's trailers, straps and smoke from working.
+- Loader 1.8.2 also has a few features of its own, outside the trainer: **F10** in a site opens a spawner sheet with every machine, attachment and trailer (the key is set in `mods\modloader.ini`), and **L** straps down loads on Heavy Haul's flatbed and lowboy trailers. See `mods\trainer\loader\ABOUT THE MOD LOADER.txt`.
 - Antivirus programs sometimes flag proxy DLLs only because of what they are. The full source is in [`modloader/src/loader.cpp`](modloader/src/loader.cpp), and you can build it yourself.
 
 More for mod authors: [`modloader/README.md`](modloader/README.md).
@@ -189,9 +193,11 @@ Delete the `mods\trainer` folder. Also delete `version.dll` if no other mod need
 git clone --recursive https://github.com/veilednet/DirtTownTrainer.git
 cd DirtTownTrainer
 .\build.bat                 # -> build\dt_internal.dll   (the trainer)
-.\modloader\build.bat       # -> modloader\build\version.dll   (the loader)
-python package.py           # -> dist\DirtTownTrainer_1.1.zip
+.\modloader\build.bat       # -> modloader\build\version.dll   (the loader, to work on it)
+python package.py           # -> dist\DirtTownTrainer_1.2.zip
 ```
+
+`package.py` packs the released loader, `modloader\release\version.dll`, never the one in `modloader\build`: `modloader\release\loader_pack.py` puts it at the zip's root and in `mods\trainer\loader\`, the same way every mod that shares this loader packs it. `python package.py --dll PATH` packs another trainer DLL than `build\dt_internal.dll`.
 
 Dear ImGui is a git submodule (`third_party/imgui`, pinned to the docking-branch commit the trainer was built with). If you cloned without `--recursive`, run `git submodule update --init`. GitHub's "Source code" zips don't include submodules, so clone with git instead.
 

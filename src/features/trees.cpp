@@ -1,0 +1,131 @@
+// Fallen trees: takes every felled tree and log off the site at once.
+// The session keeps every tree of the site, standing or not, in one std::vector (B().trees), 0x2E0 bytes a tree
+// in both builds:
+//   +0x00 int species, +0xE0 byte standing (0 once it has gone over), +0xE1 byte a log (its crown shed, or a cut
+//   piece), +0x144 byte awake in the physics, +0x2C4 int its physics body (-1: none)
+// B().remove_tree (session, index) is the game's own. It runs when a log is crushed to dust, when a charge splinters a
+// felled tree, and when a felled tree goes off the map. It takes the body out of the physics, unhooks any chain on it,
+// tells the other players, and erases the tree from the vector (the ones after it move down one, so this goes from
+// the back).
+#include "../feature.h"
+#include "../game.h"
+#include "../log.h"
+#include "../ui.h"
+#include "imgui.h"
+#include <windows.h>
+#include <cstdio>
+
+namespace {
+    constexpr uintptr_t kTree = 0x2E0, kStanding = 0xE0, kLog = 0xE1;
+    constexpr size_t kMaxTrees = 200000;
+
+    // the vector's start and how many trees it holds; false when it does not look like one
+    bool List(uintptr_t& begin, size_t& n) {
+        uintptr_t b = 0, e = 0;
+        if (!game::Read(game::B().trees, b) || !game::Read(game::B().trees + 8, e)) return false;
+        if (b == 0 && e == 0) { begin = 0; n = 0; return true; }
+        if (!b || e < b || (e - b) % kTree || (e - b) / kTree > kMaxTrees) return false;
+        begin = b; n = (e - b) / kTree;
+        return true;
+    }
+
+    struct Count { int standing = 0, felled = 0, logs = 0; };
+    bool Tally(Count& c) {
+        uintptr_t b; size_t n;
+        if (!List(b, n)) return false;
+        for (size_t i = 0; i < n; ++i) {
+            unsigned char f[2];
+            if (!game::CopyIn(b + i * kTree + kStanding, f, 2)) return false;
+            if (f[0]) ++c.standing; else if (f[1]) ++c.logs; else ++c.felled;
+        }
+        return true;
+    }
+
+    // every tree that is down, through the game's own routine; how many went, -1 when the game faulted
+    int ClearFallen(uintptr_t session, uintptr_t fn) {
+        using Remove = void (*)(uintptr_t, size_t);
+        const uintptr_t at = session + game::B().trees;
+        int gone = 0;
+        __try {
+            size_t i = (*reinterpret_cast<uintptr_t*>(at + 8) - *reinterpret_cast<uintptr_t*>(at)) / kTree;
+            while (i-- > 0) {
+                const uintptr_t b = *reinterpret_cast<uintptr_t*>(at), e = *reinterpret_cast<uintptr_t*>(at + 8);
+                if (i >= (e - b) / kTree) continue;
+                if (*reinterpret_cast<unsigned char*>(b + i * kTree + kStanding)) continue;
+                reinterpret_cast<Remove>(fn)(session, i);
+                ++gone;
+            }
+        } __except (EXCEPTION_EXECUTE_HANDLER) { return -1; }
+        return gone;
+    }
+}
+
+struct Trees : Feature {
+    bool pending = false;
+    char note[112] = "";
+
+    const char* Name() override { return "Fallen trees"; }
+    const char* Page() override { return "Trees"; }
+    const char* Tab() override { return "World"; }
+    int Order() override { return 19; }
+
+    // in someone else's game the host decides what is on the site
+    static bool Guest() {
+        unsigned char net = 0; int me = 0;
+        return game::Read(game::B().networked, net) && game::Read(game::B().local_player, me) && net && me != 0;
+    }
+
+    void Clear() {
+        pending = false;
+        Count before;
+        const uintptr_t fn = game::Fn(game::B().remove_tree);
+        if (!fn || !Tally(before)) { snprintf(note, sizeof note, "this game version keeps its trees somewhere else"); return; }
+        const int down = before.felled + before.logs;
+        if (!down) { snprintf(note, sizeof note, "nothing to clear: no tree on the site is down"); return; }
+        const int gone = ClearFallen(game::Session(), fn);
+        if (gone < 0) { snprintf(note, sizeof note, "the game faulted while taking the trees away"); Log("trees: clearing faulted"); return; }
+        Count after; Tally(after);
+        snprintf(note, sizeof note, "took %d fallen tree%s and log%s off the site", gone, gone == 1 ? "" : "s", gone == 1 ? "" : "s");
+        ui::Toast("Cleared %d fallen tree%s", gone, gone == 1 ? "" : "s");
+        Log("trees: cleared %d (%d felled, %d logs); %d standing, %d down left", gone, before.felled, before.logs,
+            after.standing, after.felled + after.logs);
+    }
+
+    // the game's code has to run on its own thread: the menu is drawn there, but a press while it is not waits a frame
+    void Tick() override {
+        if (!pending) return;
+        if (!game::Session()) { pending = false; return; }
+        if (game::OnMainThread()) Clear();
+    }
+
+    void Draw() override {
+        if (!game::Session()) { ui::Hint("Load into a site to use this."); return; }
+        Count c;
+        const bool known = game::Fn(game::B().remove_tree) && Tally(c);
+        if (!known) { ui::Warn("This game version keeps its trees somewhere else."); return; }
+
+        ui::Sub("Trees on this site");
+        char v[32];
+        snprintf(v, sizeof v, "%d", c.standing); ui::Stat("Standing", v);
+        snprintf(v, sizeof v, "%d", c.felled); ui::Stat("Fallen", v);
+        snprintf(v, sizeof v, "%d", c.logs); ui::Stat("Logs", v);
+
+        ui::Sub("Clear the fallen ones");
+        const bool guest = Guest();
+        const int down = c.felled + c.logs;
+        ImGui::BeginDisabled(guest || down == 0 || pending);
+        ui::Row("Every tree that is down", ui::ButtonWidth("Clear them all"));
+        if (ui::Button("Clear them all")) {
+            pending = true;
+            if (game::OnMainThread()) Clear();
+        }
+        ImGui::EndDisabled();
+        if (guest) ui::Hint("The host decides what is on the site in multiplayer.");
+        else ui::Hint("Takes every tree that has gone over off the site at once: knocked down, pushed over, run into, "
+                      "felled or cut into logs. Standing trees stay. The game takes them away as it does when "
+                      "a machine crushes a log to dust.");
+        if (note[0]) ui::Note("%s", note);
+    }
+};
+
+REGISTER_FEATURE(Trees);
