@@ -1,196 +1,150 @@
-<div align="center">
-
 # Dirt Town Trainer
 
-**An in-game cheat menu for [Dirt Town](https://store.steampowered.com/search/?term=Dirt%20Town), styled to look like the game's own paper notes.**
+In game cheat menu for [Dirt Town](https://store.steampowered.com/search/?term=Dirt%20Town), styled like the games own
+paper notes. Press Insert in game to open it. Works on both Steam branches, public and staging.
 
-Money · teleports and fly · engine and hydraulics power · a map with waypoints · weather, snow and time of day ·
-dynamite and drilling · dirt bike and tow chains · game speed · HUD overlays. Every hotkey can be changed.
-Works on both Steam branches of the game: the public one and the staging beta.
-
-[![Download](https://img.shields.io/github/v/release/veilednet/DirtTownTrainer?label=download&style=for-the-badge&color=2b2b2b)](https://github.com/veilednet/DirtTownTrainer/releases/latest)
-![Game version](https://img.shields.io/badge/Dirt%20Town-0.1.0%20public%20%26%20staging-6b8e23?style=for-the-badge)
-![Platform](https://img.shields.io/badge/Windows-x64-0078d4?style=for-the-badge)
-![License](https://img.shields.io/badge/license-MIT-lightgrey?style=for-the-badge)
+Version 1.4. [Download](https://github.com/veilednet/DirtTownTrainer/releases/latest) -
+[Nexus page](https://www.nexusmods.com/dirttown/mods/66) - needs the
+[Dirt Town Mod Loader 2.0](https://www.nexusmods.com/dirttown/mods/87)
 
 <img src="docs/images/hero.png" alt="Five pages of the trainer menu: Balance, Teleport, Map, Blasting, Weather" width="100%">
 
-</div>
+## IMPORTANT if you had any of my mods before
 
----
+All my mods run on my mod loader now. Its its own download and none of my mods have `version.dll` in them anymore.
+Old versions wont work right with it so uninstall and reinstall everything from scratch:
 
-## Contents
+1. Delete `version.dll` next to `dirttown.exe`
+2. In the `mods` folder delete my old folders: `heavy_haul`, `diesel_smoke`, `cab_screen`, `cedar_creek`, `trainer`,
+   `dump_truck`, `mod_loader` (and `shop_unlock_models` if you have it)
+3. Install the [mod loader 2.0](https://www.nexusmods.com/dirttown/mods/87)
+4. Redownload each of my mods and drag the `mods` folder from the zip into the game folder
 
-- [Install](#install)
-- [Using it](#using-it)
-- [Features](#features)
-- [The mod loader (version.dll)](#the-mod-loader-versiondll)
-- [Compatibility and safety](#compatibility-and-safety)
-- [Troubleshooting](#troubleshooting)
-- [Uninstall](#uninstall)
-- [Building from source](#building-from-source)
-- [Credits and license](#credits-and-license)
-
----
+Your trainer settings, saved spots and waypoints are kept.
 
 ## Install
 
-The trainer runs on the **Dirt Town Mod Loader 2.0**, a separate download that all of my Dirt Town mods share.
+1. Install the [mod loader 2.0](https://www.nexusmods.com/dirttown/mods/87) first, `version.dll` next to `dirttown.exe`
+2. Download `DirtTownTrainer_1.4.zip` from the [latest release](https://github.com/veilednet/DirtTownTrainer/releases/latest)
+3. In Steam right click Dirt Town > Manage > Browse local files
+4. Drag the `mods` folder from the zip into that folder
+5. Start the game, a note at the top says "Trainer ready: Insert opens the menu"
 
-1. Install the mod loader first: `version.dll` next to `dirttown.exe` (see [the mod loader](#the-mod-loader-versiondll)).
-2. Download **`DirtTownTrainer_1.4.zip`** from the [latest release](https://github.com/veilednet/DirtTownTrainer/releases/latest).
-3. Open the game folder: in Steam, right-click **Dirt Town** → **Manage** → **Browse local files**.
-4. Drag the `mods` folder from the zip **into that folder**:
+```
+Dirt Town\
+  dirttown.exe
+  version.dll           <- the mod loader (its own download)
+  mods\
+    trainer\            <- from the zip
+      dt_trainer.dll
+      mod.toml
+      override\         <- models of the machines the game has cut, for the shop
+```
 
-   ```
-   Dirt Town\
-   ├── dirttown.exe
-   ├── version.dll                  ← the Dirt Town Mod Loader 2.0 (its own download)
-   └── mods\
-       └── trainer\                 ← the trainer (from the zip)
-           ├── dt_trainer.dll
-           ├── mod.toml
-           ├── README.txt
-           ├── LICENSES.txt
-           ├── assets\fonts\*.ttf
-           └── override\            ← the models of the machines the game has cut, for the shop
-   ```
+The cut machines models are in the trainer now so you dont need the Shop Unlock Models mod anymore.
 
-5. Start the game from Steam as usual. When the trainer is ready, a note at the top of the screen says
-   **"Trainer ready: Insert opens the menu"**.
-
-You don't need an installer, an injector or admin rights, and you don't need to install a Visual C++ runtime.
-If you had the separate **Shop Unlock Models** mod, delete `mods\shop_unlock_models`: the trainer brings those models now.
-
-## Using it
+## Keys
 
 | Key | What it does |
 |---|---|
-| **Insert** | Opens or closes the menu |
-| **Delete** | Switches everything off and puts every value the trainer changed back to normal |
-| **End** | Turns all other hotkeys off, so they never clash with the game's keys. Press it again to turn them back on |
-| F2 / F4 / F6 | Teleport to the crosshair / jump 25 m forward / go back to where you were before the last teleport |
-| F3 | Fly on or off (Space up, Ctrl down, Shift fast) |
-| F5 | Unflip the machine you are in |
+| Insert | Opens or closes the menu |
+| Delete | Switches everything off and puts every value back to normal |
+| End | Turns all the other hotkeys off or on so they never clash with the game |
+| F2 / F4 / F6 | Teleport to the crosshair / jump 25 m forward / go back |
+| F3 | Fly (Space up, Ctrl down, Shift fast) |
+| F5 | Unflip the machine youre in |
 | Left Alt (hold) | Engine boost |
 | Backspace | Back to the machine you last drove |
-| PgUp / PgDn / Home | Game speed ×2 / ½ / normal |
+| PgUp / PgDn / Home | Game speed x2 / half / normal |
 
-Every key can be changed on **Game → Keys**:
+Every key can be changed on Game > Keys. Click a key and press the new one, right click puts the default back, X
+clears it.
 
-- Click a key, then press the new one.
-- Right-click a key to put its default back.
-- **X** leaves a line without a key.
-- **Use hotkeys** switches every hotkey off at once. The menu key always works.
+The menu is in the language the game is in (all 24 of the games languages) and follows it when you change it in the
+game settings. Any keyboard layout works, fly mode reads keys by where they sit like the game does so on AZERTY you
+fly with Z Q S D.
 
-### Languages and keyboards
+The menu has five tabs (Money, Move, Vehicle, World, Game) with pages under each. A red dot next to a page means
+something on it is on. Settings, saved spots, waypoints and keys are kept between launches.
 
-The menu is in the language the game is in: the trainer follows **Settings → Language** in the game, and changing it there changes the menu within a second. With no language picked in the game, it uses the one Steam runs the game in, then Windows' display language, the same order the game itself uses. All 24 of the game's languages are covered: Български, Čeština, Deutsch, Ελληνικά, Español (España), Español (Latinoamérica), Français, Magyar, Bahasa Indonesia, Italiano, 日本語, 한국어, Bahasa Melayu, Nederlands, Polski, Português (Portugal), Português (Brasil), Română, Русский, Türkçe, Українська, Tiếng Việt, 简体中文 and 繁體中文. Japanese, Korean and Chinese use the game's own Noto Sans fonts, read from its `data.pack`.
+## Whats in it
 
-Any keyboard layout works (AZERTY, QWERTZ, Dvorak, Cyrillic and more). Like the game, fly mode reads keys by where they sit on the keyboard, not by the letter printed on them: on AZERTY you fly with **Z Q S D** and turn a machine with **A / E**, as you walk in the game. Every key name in the menu is the one printed on your keyboard, so the Keys page shows **Ù** or **ß** when you bind them.
+The pictures come from the trainers preview renderer (`tools/preview.cpp`) with sample values, thats why some things
+are greyed out.
 
-The menu has five tabs (Money, Move, Vehicle, World, Game), and each tab has a row of pages under it. Each page fits on one screen, so you never have to scroll. A red dot next to a page name means something on that page is switched on.
-
-The trainer remembers your settings, saved spots, waypoints, keys and where you left the menu between game launches. The menu's size follows your screen resolution (larger on 1440p and 4K), and you can change it on **Game → Trainer**.
-
-## Features
-
-> The screenshots come from the trainer's preview renderer (`tools/preview.cpp`), which draws the real menu code with sample values. That is why some controls show as greyed out.
-
-### 💰 Money
+### Money
 
 | | |
 |---|---|
-| <img src="docs/images/balance.png" width="420"> | **Balance**: see your money, set it to any amount, add +1K to +1M, or **lock** it so anything you spend comes straight back. Money you earn is kept. |
-| <img src="docs/images/earnings.png" width="420"> | **Earnings**: multiply what every sale pays, make recovering machines free, and add a passive income per minute. |
-| <img src="docs/images/trucks.png" width="420"> | **Trucks**: sell trucks leave sooner, even with a part load. |
-| <img src="docs/images/shop.png" width="420"> | **Shop**: sells every machine the game ships but never offers (excavator, dozer, loader, hauler, hooklift, crusher, feeder …) at the forward station. **Everything is free** sets every price to $0. Machines cut from the game join the list when another mod supplies their models. Nothing on disk is replaced. |
-| <img src="docs/images/session.png" width="420"> | **Session**: time played, loads sold, sales, recovery fees, balance change, distance driven and walked, and earnings per hour. |
+| <img src="docs/images/balance.png" width="420"> | **Balance**: set your money, add +1K to +1M, or lock it so anything you spend comes straight back |
+| <img src="docs/images/earnings.png" width="420"> | **Earnings**: multiply what every sale pays, free recovery, passive income per minute |
+| <img src="docs/images/trucks.png" width="420"> | **Trucks**: sell trucks leave sooner, even with a part load |
+| <img src="docs/images/shop.png" width="420"> | **Shop**: sells every machine the game has but doesnt sell (excavator, dozer, loader, hauler, hooklift, crusher, feeder and more) at the forward station. Everything is free sets every price to $0 |
+| <img src="docs/images/session.png" width="420"> | **Session**: time played, loads sold, sales, recovery fees, distance driven and walked, earnings per hour |
 
-### 🧭 Move
-
-| | |
-|---|---|
-| <img src="docs/images/teleport.png" width="420"> | **Teleport**: to the crosshair, forward a set distance, back again, or to the forward station. You can also type coordinates. **Saved spots** are kept per site. |
-| <img src="docs/images/fly.png" width="420"> | **Fly / noclip**: fly through anything with W A S D, Space and Ctrl, with an adjustable speed and fast speed. The trainer can set you down when you stop. |
-| <img src="docs/images/on-foot.png" width="420"> | **On foot**: walk, run, jump and swim speed. Carry heavier rocks and reach further for them. |
-
-### 🚜 Vehicle
+### Move
 
 | | |
 |---|---|
-| <img src="docs/images/engine.png" width="420"> | **Engine**: engine power, top speed and brakes for every machine, a hold-to-boost key, presets (Stock / Fast ×2 / Monster ×5), and **unflip**. |
-| <img src="docs/images/arms.png" width="420"> | **Arms**: hydraulic speed and strength for excavators, loaders, dozer blades, hooklifts, hauler beds and the pickup's winch. |
-| <img src="docs/images/bike.png" width="420"> | **Bike**: **Stay on the bike**. Hard landings and hits no longer throw you off the dirt bike. |
-| <img src="docs/images/chains.png" width="420"> | **Chains** *(staging branch)*: **Chains never snap**, for tow chains and winch lines, and **More tow chains**, so the site holds 64 before the oldest is put away. The public branch's chains never snap and have no limit, so there is nothing to change there. |
+| <img src="docs/images/teleport.png" width="420"> | **Teleport**: to the crosshair, forward, back again, to the forward station or to coordinates. Saved spots are kept per site |
+| <img src="docs/images/fly.png" width="420"> | **Fly / noclip**: fly through anything with W A S D, Space and Ctrl, speed you can change |
+| <img src="docs/images/on-foot.png" width="420"> | **On foot**: walk, run, jump and swim speed, carry heavier rocks and reach further |
 
-### 🌍 World
-
-| | |
-|---|---|
-| <img src="docs/images/map.png" width="420"> | **Map**: a top-down map of the site. Click to teleport there. Right-click to put down a numbered waypoint, which also shows in the world as a red tag with its distance. Your saved spots appear as diamonds. Everything is kept per site. |
-| <img src="docs/images/weather.png" width="420"> | **Weather & time**: hold rain, snowfall, temperature and ground wetness at your own values, or use a preset (Clear, Shower, Downpour, Snow, Blizzard). Change the season. Time of day can follow the site, hold an hour, or run a day/night cycle of any length. |
-| <img src="docs/images/sky.png" width="420"> | **Sky**: wind strength and direction for rain and snow, and brighter nights. **Lay snow** (10 cm / 30 cm / 1 m) through the game's own routine, and **Melt it all**, which takes every bit of snow off the whole site in a second or two, whether it was laid or fell. |
-| | **Trees**: how many trees on the site are standing, fallen or cut into logs. **Clear them all** takes every tree that is down off the site at once (knocked over, pushed over, run into or felled), through the same routine the game uses when a machine crushes a log to dust. Standing trees stay. |
-| <img src="docs/images/blasting.png" width="420"> | **Blasting**: unlimited dynamite, charges placed instantly, no fuse delay, no safety distance, drill speed up to instant, deeper holes, longer drill reach, bigger blasts and harder throws. |
-| <img src="docs/images/machines.png" width="420"> | **Machines**: every machine on the site, with where it is and how far away. **Go** takes you to it, **Bring** puts it in front of you, and **Line up all here** brings them all. The site's own sell-point load-out is never moved. |
-
-### ⚙️ Game
+### Vehicle
 
 | | |
 |---|---|
-| <img src="docs/images/speed.png" width="420"> | **Speed**: slow motion or fast forward, from ⅛× to 16×. |
-| <img src="docs/images/hud.png" width="420"> | **HUD**: speedometer (km/h or mph), compass, top speed, FPS, position, crosshair dot, and machine name labels in the world. |
-| <img src="docs/images/keys.png" width="420"> | **Keys**: change every hotkey, or switch them all off. |
-| <img src="docs/images/trainer.png" width="420"> | **Trainer**: menu size, and **Switch everything off**. |
+| <img src="docs/images/engine.png" width="420"> | **Engine**: power, top speed and brakes for every machine, hold to boost key, presets (Stock / Fast x2 / Monster x5) and unflip |
+| <img src="docs/images/arms.png" width="420"> | **Arms**: hydraulic speed and strength for excavators, loaders, dozer blades, hooklifts, hauler beds and the pickups winch |
+| <img src="docs/images/bike.png" width="420"> | **Bike**: stay on the dirt bike, hard landings and hits dont throw you off |
+| <img src="docs/images/chains.png" width="420"> | **Chains** (staging): chains and winch lines never snap, and 64 tow chains before the oldest is put away. On public they already never snap |
 
-## The mod loader (version.dll)
+### World
 
-Dirt Town has no built-in mod support, so the trainer runs on the **Dirt Town Mod Loader**, a small proxy `version.dll`
-that is its own download ([GitHub](https://github.com/veilednet/DirtTownModLoader), [latest release](https://github.com/veilednet/DirtTownModLoader/releases/latest)). It passes every real `version.dll` function on to the system copy in `C:\Windows\System32`,
-loads every `mods\<mod name>\*.dll` (that is how `mods\trainer\dt_trainer.dll` gets into the game: there is no
-injector), and lets mods replace the game's data files with loose files in `mods\<mod name>\override\`. The trainer's
-`override\machines` puts the cut machines' models back, so **Sell every machine at the station** can list them.
+| | |
+|---|---|
+| <img src="docs/images/map.png" width="420"> | **Map**: top down map of the site. Click to teleport, right click for a numbered waypoint that also shows in the world with its distance |
+| <img src="docs/images/weather.png" width="420"> | **Weather and time**: hold rain, snow, temperature and ground wetness, presets (Clear, Shower, Downpour, Snow, Blizzard), season, and time of day held or on a day/night cycle |
+| <img src="docs/images/sky.png" width="420"> | **Sky**: wind for rain and snow, brighter nights, lay snow (10 cm / 30 cm / 1 m) and Melt it all |
+| | **Trees**: clear every fallen tree and log off the site at once. Standing trees stay |
+| <img src="docs/images/blasting.png" width="420"> | **Blasting**: unlimited dynamite, instant charges, no fuse delay, no safety distance, faster and deeper drilling, bigger blasts |
+| <img src="docs/images/machines.png" width="420"> | **Machines**: every machine on the site and how far it is. Go takes you to it, Bring puts it in front of you, Line up all here brings them all |
 
-It writes **`mods\modloader.log`**, which lists every mod found, every DLL loaded and every file overridden. If something
-doesn't load, look there first.
+### Game
 
-- **The trainer needs loader 2.0 or newer.** From 2.0 on, no mod carries its own `version.dll` any more: install the
-  loader once and every mod runs on it. The version is on the first line of the log (or right-click `version.dll` →
-  **Properties** → **Details**).
-- The loader has a few features of its own, outside the trainer: **F10** in a site opens a spawner sheet with every
-  machine, attachment and trailer (the key is set in `mod_configs\mod_loader.ini`).
-- Antivirus programs sometimes flag proxy DLLs only because of what they are. The loader's full source is public
-  ([veilednet/DirtTownModLoader](https://github.com/veilednet/DirtTownModLoader)), and you can build it yourself.
+| | |
+|---|---|
+| <img src="docs/images/speed.png" width="420"> | **Speed**: slow motion or fast forward, 1/8x to 16x |
+| <img src="docs/images/hud.png" width="420"> | **HUD**: speedometer (km/h or mph), compass, top speed, FPS, position, crosshair dot, machine names in the world |
+| <img src="docs/images/keys.png" width="420"> | **Keys**: change every hotkey or turn them all off |
+| <img src="docs/images/trainer.png" width="420"> | **Trainer**: menu size and Switch everything off |
 
-## Compatibility and safety
+## Good to know
 
-- **Built for Dirt Town 0.1.0, both Steam branches:** the public one (build `32f1c090b71d`) and the **staging** beta (build `9b728dc85f75`). At start the trainer reads which build is running and uses that build's addresses; the menu's status line shows it when you hover it. Pages for things only one branch has say so on the other.
-- **Game updates are handled safely.** The trainer checks the game's code before it touches anything. If the game has been updated, the menu says **"GAME VERSION NOT SUPPORTED · THE TRAINER STAYS OFF"** and changes nothing, so it cannot break your site. Wait for a trainer update.
-- **Everything can be undone.** Delete (or *Switch everything off*) puts every value back. Unloading the trainer does the same.
-- **Multiplayer:** the trainer is meant for single-player. In someone else's game, the host controls the weather, snow and other shared things, and those pages are greyed out. Never use it to spoil someone else's game.
-- **No network:** the trainer sends nothing anywhere.
-- **No anti-cheat:** Dirt Town has none. This is a single-player trainer, the same idea as a Cheat Engine table but easier to use.
+- Made for Dirt Town 0.1.0, public (build `32f1c090b71d`) and staging (build `9b728dc85f75`). It checks which build is
+  running and uses the right addresses
+- When the game updates the menu says GAME VERSION NOT SUPPORTED and the trainer changes nothing until theres a new
+  release
+- Delete or Switch everything off puts every value back
+- Made for single player. In someone elses game the host controls weather and snow so those pages are greyed out
+- It doesnt send anything anywhere
 
-## Troubleshooting
+## Not working?
 
 | Problem | What to do |
 |---|---|
-| No "Trainer ready" note, and Insert does nothing | Check that the Mod Loader 2.0's `version.dll` is next to `dirttown.exe` and not inside a sub-folder. Open `mods\modloader.log`: it should say `code mod loaded: ...dt_trainer.dll`. |
-| `modloader.log` is missing | The loader didn't start. Your antivirus may have quarantined `version.dll`: restore it and add an exception for the game folder. |
-| "Game version not supported" | The game has updated (on the branch you play). The trainer stays off until a new release. The log names the build it found. |
-| Snow comes back after Melt it all | It's still snowing and freezing. Pick **Clear** on **World → Weather** first. |
-| A hotkey clashes with the game | Change it on **Game → Keys**, clear it with **X**, or press **End** to turn all hotkeys off. |
-| The menu is too big or too small | Change **Menu size** on **Game → Trainer**. |
-| Something looks wrong | Press **Delete** to put everything back. The trainer's log is `%TEMP%\dt_internal.log`. Please include it when you [open an issue](https://github.com/veilednet/DirtTownTrainer/issues). |
+| No "Trainer ready" note | Check the loaders `version.dll` is right next to `dirttown.exe`. Open `mods\modloader.log`, it should say `code mod loaded: ...dt_trainer.dll` |
+| `modloader.log` is missing | The loader didnt start. Your antivirus may have quarantined `version.dll`, restore it and add an exception for the game folder |
+| Game version not supported | The game updated. The trainer stays off until a new release |
+| Snow comes back after Melt it all | Its still snowing, pick Clear on World > Weather first |
+| A hotkey clashes with the game | Change it on Game > Keys, clear it with X, or press End |
+| Something looks wrong | Press Delete. The log is `%TEMP%\dt_internal.log`, include it when you [open an issue](https://github.com/veilednet/DirtTownTrainer/issues) |
 
-Settings, saved spots and waypoints are stored in `%LOCALAPPDATA%\DirtTownTrainer\`. To reset the trainer completely, delete that folder.
+Settings, saved spots and waypoints are in `%LOCALAPPDATA%\DirtTownTrainer\`. Delete that folder to reset the trainer.
 
 ## Uninstall
 
-Delete the `mods\trainer` folder. Steam's **Verify integrity of game files** does not remove mods, but it doesn't need to: the game itself is never modified.
-
----
+Delete the `mods\trainer` folder. The game files are never changed.
 
 ## Building from source
 
@@ -288,4 +242,4 @@ REGISTER_FEATURE(MyFeature);
 - [Dear ImGui](https://github.com/ocornut/imgui) by Omar Cornut: MIT.
 - Fonts in `assets/fonts` are unmodified copies of the ones the game ships. Roboto is under the Apache 2.0 / SIL OFL 1.1 licenses, and Courier Prime under SIL OFL 1.1. See `LICENSES.txt` in the release.
 
-This is a fan-made project. It is **not affiliated with or endorsed by the developers of Dirt Town**. No game files are included or redistributed. Use it at your own risk, and support the game by buying it.
+Fan made, not affiliated with the Dirt Town devs. No game files are included.
