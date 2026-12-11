@@ -24,7 +24,7 @@ namespace tp {
 
     long long SiteKey() {
         uintptr_t p = 0; size_t len = 0; char path[512];
-        if (!game::Session() || !game::Read(game::B().site_path, p) || !game::Read(game::B().site_path + 8, len) || len < 6 || len >= sizeof path
+        if (!game::Session() || !game::Read(game::SitePath(), p) || !game::Read(game::SitePath() + 8, len) || len < 6 || len >= sizeof path
             || !game::CopyIn(p, path, len)) return 0;
         path[len] = 0;
         if (strcmp(path + len - 5, ".toml")) return 0;
@@ -45,6 +45,20 @@ namespace tp {
 
     void Pretty(const char* raw, char* out, size_t n) {
         if (!n) return;
+        // a mod machine: the name its mod gives it ("hooklift_d379_2" -> "Long-hood dump truck 2"), from the loader
+        using MdFn = int (*)(const char*, char*, unsigned);
+        static MdFn md = nullptr; static bool looked = false;
+        if (!looked) {
+            looked = true;
+            wchar_t p[MAX_PATH];
+            DWORD k = GetModuleFileNameW(nullptr, p, MAX_PATH);
+            wchar_t* s = k && k < MAX_PATH ? wcsrchr(p, L'\\') : nullptr;
+            if (s && size_t(s + 1 - p) + 12 < MAX_PATH) {
+                wcscpy_s(s + 1, MAX_PATH - size_t(s + 1 - p), L"version.dll");
+                if (HMODULE m = GetModuleHandleW(p)) md = reinterpret_cast<MdFn>(GetProcAddress(m, "ModLoaderMachineDisplay"));
+            }
+        }
+        if (md && md(raw, out, unsigned(n))) return;
         if (!strncmp(raw, "delivered_", 10)) raw += 10;
         // the class's word in the player's language ("excavator_2" -> "Pelle hydraulique 2"), the number kept
         char base[48]; size_t b = 0;

@@ -57,11 +57,12 @@ struct Loadout : Feature {
         for (int f = 0; f < NL; ++f) { float cur; if (game::Read(Off(f), cur) && cur != want[f]) game::Write(Off(f), want[f]); wrote[f] = want[f]; }
         wroteSet = true;
     }
-    void Tick() override { Apply(false); }
+    void Tick() override { if (!game::Guest()) Apply(false); }
     void Shutdown() override { Apply(true); }
 
     void Draw() override {
         if (!game::Session()) { ui::Hint("Load into a site to use this."); return; }
+        if (game::Guest()) { ui::Hint("In multiplayer the host's game decides this: it is off while you are a guest."); return; }
         if (!have) { ui::Warn("This game version keeps its load-out settings somewhere else."); return; }
         ui::Mult("Truck speed", &speed, 1.0f, 3.0f);
         ui::Toggle("Trucks leave sooner", &quick);

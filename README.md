@@ -5,7 +5,7 @@ paper notes. Press Insert in game to open it. Works on both Steam branches, publ
 
 Version 1.4.1. [Download](https://github.com/veilednet/DirtTownTrainer/releases/latest) -
 [Nexus page](https://www.nexusmods.com/dirttown/mods/66) - needs the
-[Dirt Town Mod Loader 2.0](https://www.nexusmods.com/dirttown/mods/87)
+[Dirt Town Mod Loader 2.4](https://www.nexusmods.com/dirttown/mods/87)
 
 <img src="docs/images/hero.png" alt="Five pages of the trainer menu: Balance, Teleport, Map, Blasting, Weather" width="100%">
 
@@ -17,14 +17,14 @@ Old versions wont work right with it so uninstall and reinstall everything from 
 1. Delete `version.dll` next to `dirttown.exe`
 2. In the `mods` folder delete my old folders: `heavy_haul`, `diesel_smoke`, `cab_screen`, `cedar_creek`, `trainer`,
    `dump_truck`, `mod_loader` (and `shop_unlock_models` if you have it)
-3. Install the [mod loader 2.0](https://www.nexusmods.com/dirttown/mods/87)
+3. Install the [mod loader 2.4](https://www.nexusmods.com/dirttown/mods/87)
 4. Redownload each of my mods and drag the `mods` folder from the zip into the game folder
 
 Your trainer settings, saved spots and waypoints are kept.
 
 ## Install
 
-1. Install the [mod loader 2.0](https://www.nexusmods.com/dirttown/mods/87) first, `version.dll` next to `dirttown.exe`
+1. Install the [mod loader 2.4](https://www.nexusmods.com/dirttown/mods/87) first, `version.dll` next to `dirttown.exe`
 2. Download `DirtTownTrainer_1.4.1.zip` from the [latest release](https://github.com/veilednet/DirtTownTrainer/releases/latest)
 3. In Steam right click Dirt Town > Manage > Browse local files
 4. Drag the `mods` folder from the zip into that folder
@@ -121,8 +121,9 @@ are greyed out.
 
 ## Good to know
 
-- Made for Dirt Town 0.1.0, public (build `32f1c090b71d`) and staging (build `9b728dc85f75`). It checks which build is
-  running and uses the right addresses
+- Made for Dirt Town 0.1.0 public (build `9b728dc85f75`, and the older `32f1c090b71d`) and the staging builds
+  `d688fe6ae923`, 0.2.0 `6567e33bb70c`, `48a77946f76f` and `5c25db8fe242`. It checks which build is running and uses the right
+  addresses
 - When the game updates the menu says GAME VERSION NOT SUPPORTED and the trainer changes nothing until theres a new
   release
 - Delete or Switch everything off puts every value back

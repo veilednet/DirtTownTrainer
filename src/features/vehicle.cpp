@@ -1,7 +1,7 @@
 // Vehicle: engine power, top speed and brakes for every machine, plus unflip.
 //
 // Each machine class keeps its drive settings in a controller struct hanging off the machine
-// (pointer somewhere in machine+0xC80..0x1000; the offset differs per class). Two shapes:
+// (pointer somewhere in machine+0xC80..0x1300; the offset differs per class). Two shapes:
 //   geared (truck, hooklift, tractor, dirt bike): +0x60 engine_torque, max_rpm, min_rpm, and
 //            elsewhere steer_max_deg, steer_rate, brake_torque, max_speed in a row
 //   rimpull (dozer, excavator, loaders, hauler, feeder): rpm, rpm, rpm, rimpull, power, top_speed
@@ -57,7 +57,7 @@ namespace {
             if (k == Power && v > d.power) d.power = v;
             if (k == Speed) d.speed = v;
         };
-        for (uintptr_t o = 0xC80; o < 0x1000; o += 8) {
+        for (uintptr_t o = 0xC80; o < 0x1300; o += 8) {   // 0.2.0 48a7 moved machine fields +0x200
             uintptr_t p;
             if (!game::ReadAt(m + o, p) || !Plaus(p)) continue;
             bool dup = false; for (auto s : seen) if (s == p) dup = true;

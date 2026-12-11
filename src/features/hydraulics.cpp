@@ -90,7 +90,7 @@ struct Hydraulics : Feature {
     void ScanMachine(size_t i, const Spec& sp) {
         uintptr_t m = game::Machine(i);
         if (!m) return;
-        static thread_local std::vector<unsigned char> obj(0x1000), win(0x2000);
+        static thread_local std::vector<unsigned char> obj(0x1400), win(0x2000);   // 0x1400: 48a7 moved machine fields +0x200
         size_t got = ReadSome(m, obj.data(), obj.size());
         std::set<uintptr_t> ptrs;
         for (size_t o = 0; o + 8 <= got; o += 8) {

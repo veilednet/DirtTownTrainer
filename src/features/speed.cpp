@@ -2,6 +2,7 @@
 // scaled clock runs the whole world faster or slower. The menu itself keeps real time (the DLL
 // imports its own QueryPerformanceCounter).
 #include "../feature.h"
+#include "../game.h"
 #include "../lang.h"
 #include "../hooks.h"
 #include "../ui.h"
@@ -108,6 +109,8 @@ struct Speed : Feature {
         if (up) speed = speed * 2.0f > 16.0f ? 16.0f : speed * 2.0f;
         if (down) speed = speed * 0.5f < 0.125f ? 0.125f : speed * 0.5f;
         if (home) speed = 1.0f;
+        // in a session every player's game must run at the same speed: it stays normal there
+        if (game::Online() && speed != 1.0f) { speed = 1.0f; if (up || down) ui::Toast("Game speed stays normal in multiplayer"); }
         if (speed != applied) {
             bool hotkey = up || down || home;
             SetSpeed(speed);
@@ -130,7 +133,7 @@ struct Speed : Feature {
         ui::KeyHelp(keys::Name(keys::SpeedUp), "twice as fast"); ImGui::SameLine(0, sp);
         ui::KeyHelp(keys::Name(keys::SpeedDown), "half"); ImGui::SameLine(0, sp);
         ui::KeyHelp(keys::Name(keys::SpeedNormal), "normal");
-        ui::Hint("Speeds the whole world up or down. Best in single player.");
+        ui::Hint("Speeds the whole world up or down. Single player only: in multiplayer it stays normal.");
         if (note[0]) ui::Warn("%s", note);
     }
 };

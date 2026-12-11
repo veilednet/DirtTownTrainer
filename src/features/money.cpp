@@ -37,6 +37,7 @@ struct Money : Feature {
     void Draw() override {
         double bal;
         if (!game::ReadDouble(game::B().balance, bal)) { ui::Hint("Load into a site to use this."); return; }
+        if (game::Guest()) { ui::Hint("In multiplayer the host's game decides this: it is off while you are a guest."); return; }
         char m[48];
         ui::Total("In the bank", ui::Money(bal, m, sizeof m, true), false);
 
@@ -61,7 +62,7 @@ struct Money : Feature {
 
     void Tick() override {
         double bal;
-        if (!game::ReadDouble(game::B().balance, bal)) { lockedAt = -1; return; }
+        if (game::Guest() || !game::ReadDouble(game::B().balance, bal)) { lockedAt = -1; return; }
         if (!lock || lockedFor != game::Session()) { lockedAt = -1; lockedFor = game::Session(); if (!lock) return; }
         if (lockedAt < 0 || bal > lockedAt) lockedAt = bal;          // keep earnings
         else if (bal < lockedAt) game::WriteDouble(game::B().balance, lockedAt);

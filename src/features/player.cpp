@@ -19,6 +19,8 @@ struct Player : Feature {
         { "Reach for a rock", 0x100, 1, 0 },        // reach_m (0.6)
     };
     uintptr_t cfg = 0;            // the avatar config the originals came from
+    // where a knob is in the avatar config: carry and reach moved in 0.2.0 (build.h a_carry, a_reach)
+    static uintptr_t At(const Knob& k) { return k.off == 0xFC ? game::B().a_carry : k.off == 0x100 ? game::B().a_reach : k.off; }
     bool applied = false;
 
     const char* Name() override { return "On foot"; }
@@ -54,7 +56,7 @@ struct Player : Feature {
         if (c != cfg) {                                       // a new site: read fresh originals; a value that is still
             float v[6];                                       // exactly what we wrote keeps the original noted before
             for (int i = 0; i < 6; ++i) {
-                if (!game::ReadAt(c + knobs[i].off, v[i]) || !std::isfinite(v[i]) || v[i] < 0 || v[i] > 100000) return;
+                if (!game::ReadAt(c + At(knobs[i]), v[i]) || !std::isfinite(v[i]) || v[i] < 0 || v[i] > 100000) return;
                 if (knobs[i].wrote >= 0 && v[i] == knobs[i].wrote) v[i] = knobs[i].orig;
             }
             cfg = c; applied = false;
@@ -63,7 +65,7 @@ struct Player : Feature {
         bool any = false;
         for (auto& k : knobs) {
             float want = restore ? k.orig : k.orig * k.mult, cur;
-            if (game::ReadAt(c + k.off, cur) && cur != want) game::WriteAt(c + k.off, want);
+            if (game::ReadAt(c + At(k), cur) && cur != want) game::WriteAt(c + At(k), want);
             k.wrote = want;
             any |= k.mult != 1;
         }

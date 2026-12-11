@@ -87,7 +87,7 @@ namespace {
             size_t wb = *reinterpret_cast<size_t*>(s + L.walker_base);
             int lp = *reinterpret_cast<int*>(s + L.local_player);
             if (lp < 0 || lp > 15 || wb + lp >= n) return false;
-            if (!Vec(s + L.crew_pay, b, e) || !b || e == b || (e - b) % 4 || e - b > 64) return false;
+            // (the crew pay vector is not checked here: its place is found later, see CrewPay)
             if (!Vec(s + L.recovery_list, b, e) || (e - b) % 8) return false;
             double bal = *reinterpret_cast<double*>(s + L.balance);
             if (!std::isfinite(bal) || std::fabs(bal) > 1e12) return false;
@@ -206,7 +206,7 @@ namespace game {
         __try {
             auto vt = *reinterpret_cast<PosFn**>(m);
             alignas(32) double v[4];
-            vt[off::vt_position](v, reinterpret_cast<void*>(m));
+            vt[B().vt_position](v, reinterpret_cast<void*>(m));
             if (!std::isfinite(v[0]) || !std::isfinite(v[1]) || !std::isfinite(v[2])) return false;
             p = { v[0], v[1], v[2] };
             return true;
@@ -320,6 +320,10 @@ namespace game {
         return false;
     }
 
+    // multiplayer: the session flag, and this game's player number (0 is the host). Changes to the site's money,
+    // shop, prices, belts and sell trucks made on a guest's game would be its alone: those pages are off for guests.
+    bool Online() { unsigned char net = 0; return Read(B().networked, net) && net; }
+    bool Guest() { int me = 0; return Online() && Read(B().local_player, me) && me != 0; }
     int Owner(size_t machine) {
         uintptr_t be[2]; int who = -1;
         if (!Read(B().owners, be) || be[1] < be[0] || machine >= (be[1] - be[0]) / 4) return -1;
@@ -381,4 +385,56 @@ namespace game {
         __try { return reinterpret_cast<SpawnFn>(Fn(B().spawn))(reinterpret_cast<void*>(Session()), &s); }
         __except (EXCEPTION_EXECUTE_HANDLER) { return -1; }
     }
+}
+
+// Fields whose place the port tools could not pin down for every build: each is looked for at its table offset and
+// 0x20 either side (the steps the session moved by between 0.2.0 builds), checked by what it must hold, once per site.
+// A field that is in none of them reads as 0, and the page that uses it says it is not available.
+namespace {
+    struct Found { uintptr_t session = 0, crew = 0, path = 0, blast = 0; };
+    Found g_found;
+
+    bool CrewOk(uintptr_t at) {
+        uintptr_t be[2];
+        if (!game::Read(at, be) || !be[0] || be[1] <= be[0] || (be[1] - be[0]) % 4 || be[1] - be[0] > 64) return false;
+        for (uintptr_t p = be[0]; p < be[1]; p += 4) {
+            float f; if (!game::ReadAt(p, f) || !std::isfinite(f) || f < 0 || f > 1e6f) return false;
+        }
+        return true;
+    }
+    bool PathOk(uintptr_t at) {
+        uintptr_t p = 0; size_t len = 0; char tail[5];
+        return game::Read(at, p) && game::Read(at + 8, len) && len >= 6 && len < 512 && game::CopyIn(p + len - 5, tail, 5) &&
+               !memcmp(tail, ".toml", 5);
+    }
+    bool BlastOk(uintptr_t at) {
+        float r, t; return game::Read(at, r) && game::Read(at + 4, t) && r > 0.2f && r < 100 && t > 0.5f && t < 500;
+    }
+    uintptr_t Pick(uintptr_t base, bool (*ok)(uintptr_t)) {
+        const uintptr_t tries[] = { base, base + 0x20, base - 0x20 };
+        for (uintptr_t t : tries) if (ok(t)) return t;
+        return 0;
+    }
+    void Refresh() {
+        const uintptr_t s = game::Session();
+        if (!s) { g_found = Found{}; return; }
+        if (g_found.session == s && g_found.crew && g_found.path && g_found.blast) return;
+        if (g_found.session != s) g_found = Found{};
+        g_found.session = s;
+        const game::Build& b = game::B();
+        if (!g_found.crew && (g_found.crew = Pick(b.crew_pay, CrewOk)) && g_found.crew != b.crew_pay)
+            Log("crew pay found at +0x%llX (table: +0x%llX)", (unsigned long long)g_found.crew, (unsigned long long)b.crew_pay);
+        if (!g_found.path && (g_found.path = Pick(b.site_path, PathOk)) && g_found.path != b.site_path)
+            Log("site path found at +0x%llX (table: +0x%llX)", (unsigned long long)g_found.path, (unsigned long long)b.site_path);
+        if (!g_found.blast && (g_found.blast = Pick(b.blast, BlastOk)) && g_found.blast != b.blast)
+            Log("blast found at +0x%llX (table: +0x%llX)", (unsigned long long)g_found.blast, (unsigned long long)b.blast);
+    }
+}
+
+namespace game {
+    uintptr_t CrewPay() { Refresh(); return g_found.crew; }
+    // the respawn fee sits 0x18 after the crew pay vector in every build
+    uintptr_t RespawnFee() { Refresh(); return g_found.crew ? g_found.crew + (B().respawn_fee - B().crew_pay) : 0; }
+    uintptr_t SitePath() { Refresh(); return g_found.path; }
+    uintptr_t Blast() { Refresh(); return g_found.blast; }
 }

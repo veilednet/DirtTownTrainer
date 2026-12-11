@@ -55,7 +55,7 @@ struct Economy : Feature {
 
     bool CrewVector(uintptr_t& data, size_t& n) {
         uintptr_t be[2];
-        if (!game::Read(game::B().crew_pay, be)) return false;
+        if (!game::Read(game::CrewPay(), be)) return false;
         if (!be[0] || be[1] < be[0] || (be[1] - be[0]) % 4 || be[1] - be[0] > 64) return false;
         data = be[0]; n = (be[1] - be[0]) / 4;
         return n > 0;
@@ -80,17 +80,18 @@ struct Economy : Feature {
 
     void ApplyRecovery(bool on) {
         float fee;
-        if (!game::Read(game::B().respawn_fee, fee)) return;
+        if (!game::Read(game::RespawnFee(), fee)) return;
         if (on) {
-            if (fee != 0.0f) { feeOrig = fee; game::Write(game::B().respawn_fee, 0.0f); }
+            if (fee != 0.0f) { feeOrig = fee; game::Write(game::RespawnFee(), 0.0f); }
         } else if (feeOrig >= 0.0f) {
-            if (fee == 0.0f) game::Write(game::B().respawn_fee, feeOrig);
+            if (fee == 0.0f) game::Write(game::RespawnFee(), feeOrig);
             feeOrig = -1.0f;
         }
     }
 
     void Tick() override {
         if (!game::Session()) { crewAt = 0; feeOrig = -1.0f; lastPay = 0; return; }
+        if (game::Guest()) return;
         ApplyMultiplier(saleOn ? mult : 1.0f);
         ApplyRecovery(freeRecovery);
         ULONGLONG now = GetTickCount64();
@@ -110,6 +111,7 @@ struct Economy : Feature {
 
     void Draw() override {
         if (!game::Session()) { ui::Hint("Load into a site to use this."); return; }
+        if (game::Guest()) { ui::Hint("In multiplayer the host's game decides this: it is off while you are a guest."); return; }
 
         ui::Toggle("Sale multiplier", &saleOn, "Every load you sell (and every machine you sell) pays this many times more. "
                                                "The game's own sale popup shows the boosted amount.");
@@ -123,7 +125,7 @@ struct Economy : Feature {
         ImGui::EndDisabled();
 
         float fee = 0;
-        game::Read(game::B().respawn_fee, fee);
+        game::Read(game::RespawnFee(), fee);
         char hint[256]; snprintf(hint, sizeof hint, T("Respawning normally costs $%.0f. This makes it free."), feeOrig >= 0 ? feeOrig : fee);
         ui::Toggle("Free recovery", &freeRecovery, hint);
 

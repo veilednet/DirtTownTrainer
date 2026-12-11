@@ -5,7 +5,8 @@
 //                              spray_up +0x60, spray_out +0x64, soil_radius +0x6C, soil_depth +0x70,
 //                              rock_soil_radius +0x78, rock_soil_depth +0x7C
 // and avatar.toml [explosives] into the walker's config: +0x398 push_s, the seconds until the charge is in, and
-//   +0x3AC / +0x3B0 the lengths of the raise and place animations (0.63 s, 1.63 s). You stand still until the place
+//   +0x3AC / +0x3B0 the lengths of the raise and place animations (0.63 s, 1.63 s; 0.2.0 has them 8 bytes later,
+//   build.h a_push_s, a_raise_len, a_place_len). You stand still until the place
 //   animation's length has passed, so "instant" shortens all three.
 // Only these numbers are changed; the game's own code does the drilling, loading and firing.
 #include "../feature.h"
@@ -18,7 +19,10 @@
 #include <cstdio>
 
 namespace {
-    constexpr uintptr_t kPushS = 0x398, kRaiseLen = 0x3AC, kPlaceLen = 0x3B0;   // in the avatar config
+    // in the avatar config (where depends on the build)
+    uintptr_t PushS() { return game::B().a_push_s; }
+    uintptr_t RaiseLen() { return game::B().a_raise_len; }
+    uintptr_t PlaceLen() { return game::B().a_place_len; }
     constexpr int kUnlimited = 100000;
     constexpr float kTick = 1.0f / 60.0f, kPushFast = 0.02f, kClipFast = 0.05f;
 
@@ -27,7 +31,8 @@ namespace {
     // where each figure is: the belt and blast blocks, and the blast block's fields, depend on the game's build (build.h)
     uintptr_t Off(int f) {
         const game::Build& L = game::B();
-        const uintptr_t belt = L.belt, blast = L.blast;
+        const uintptr_t belt = L.belt, blast = game::Blast();
+        if (!blast && f != Reach && f != Depth && f != DrillS && f != FireS && f != SafeM) return 0;   // blast block not found
         switch (f) {
         case Reach: return belt + 0x00;
         case Depth: return belt + 0x04;
@@ -140,7 +145,7 @@ struct Blasting : Feature {
         if (c != cfg) { cfg = c; havePush = false; }
         if (c && !havePush) {
             float p, r, l;
-            bool ok = game::ReadAt(c + kPushS, p) && game::ReadAt(c + kRaiseLen, r) && game::ReadAt(c + kPlaceLen, l);
+            bool ok = game::ReadAt(c + PushS(), p) && game::ReadAt(c + RaiseLen(), r) && game::ReadAt(c + PlaceLen(), l);
             if (ok && wrotePushSet) {
                 if (p == wrotePush[0]) p = origPush;
                 if (r == wrotePush[1]) r = origRaise;
@@ -152,7 +157,7 @@ struct Blasting : Feature {
         if (c && havePush) {
             bool on = !restore && instant;
             const float want[3] = { on ? kPushFast : origPush, on ? kClipFast : origRaise, on ? kClipFast : origPlace };
-            const uintptr_t at[3] = { kPushS, kRaiseLen, kPlaceLen };
+            const uintptr_t at[3] = { PushS(), RaiseLen(), PlaceLen() };
             for (int i = 0; i < 3; ++i) {
                 float p;
                 if (game::ReadAt(c + at[i], p) && p != want[i]) game::WriteAt(c + at[i], want[i]);
@@ -162,11 +167,12 @@ struct Blasting : Feature {
         }
     }
 
-    void Tick() override { Apply(false); }
+    void Tick() override { if (!game::Guest()) Apply(false); }
     void Shutdown() override { Apply(true); }
 
     void Draw() override {
         if (!game::Session()) { ui::Hint("Load into a site to use this."); return; }
+        if (game::Guest()) { ui::Hint("In multiplayer the host's game decides this: it is off while you are a guest."); return; }
         if (!have) { ui::Warn("This game version keeps its belt settings somewhere else."); return; }
         char hint[256];
         snprintf(hint, sizeof hint, T("The game lets %d charges stand at once."), origMax);

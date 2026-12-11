@@ -97,19 +97,31 @@ namespace {
         return CompareFileTime(&fa.ftCreationTime, &made) < 0;
     }
 
+    // the sub-folders of `dir` (no dot folders), each with a trailing backslash
+    std::vector<std::wstring> SubDirs(const std::wstring& dir) {
+        std::vector<std::wstring> out;
+        WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW((dir + L"*").c_str(), &fd);
+        if (h == INVALID_HANDLE_VALUE) return out;
+        do {
+            if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && fd.cFileName[0] != L'.')
+                out.push_back(dir + fd.cFileName + L"\\");
+        } while (FindNextFileW(h, &fd));
+        FindClose(h);
+        return out;
+    }
+
     // <game>\mods\<mod>\override\machines\<file>: does any mod supply it? (wide paths: any game folder works)
+    // A mod installed as a zip is in the loader's unpacked copy, <game>\mods\.unpacked\<zip>\mods\<mod>\, which the
+    // loader fills at start before it lists the overrides, so there only being there counts.
     bool ModHasMachineFile(const char* file) {
         static const std::wstring mods = paths::GameDir() + L"mods\\";
-        std::wstring wfile(file, file + strlen(file));          // the game's file names are plain ASCII
-        WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW((mods + L"*").c_str(), &fd);
-        if (h == INVALID_HANDLE_VALUE) return false;
-        bool found = false;
-        do {
-            if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || fd.cFileName[0] == L'.') continue;
-            found = ThereAtStart(mods + fd.cFileName + L"\\override\\machines\\" + wfile);
-        } while (!found && FindNextFileW(h, &fd));
-        FindClose(h);
-        return found;
+        std::wstring rel = L"override\\machines\\" + std::wstring(file, file + strlen(file));   // plain ASCII names
+        for (const auto& d : SubDirs(mods))
+            if (ThereAtStart(d + rel)) return true;
+        for (const auto& z : SubDirs(mods + L".unpacked\\"))
+            for (const auto& d : SubDirs(z + L"mods\\"))
+                if (GetFileAttributesW((d + rel).c_str()) != INVALID_FILE_ATTRIBUTES) return true;
+        return false;
     }
 }
 
@@ -289,12 +301,14 @@ struct Shop : Feature {
         if (!usable) return;
         if (!CodeMatches()) { usable = false; Log("shop: this build of the game has other shop code; the shop switch is off"); return; }
         if (!shipDone) ShipCutMachines();
+        if (game::Guest()) return;                     // the host's game keeps the station's board in a session
         Apply();
         ApplyFree();
     }
 
     void Draw() override {
         if (!usable) { ui::Hint("Not available: this version of the game has different shop code."); return; }
+        if (game::Guest()) { ui::Hint("In multiplayer the host's game decides this: it is off while you are a guest."); return; }
         if (ui::Toggle("Sell every machine at the station", &on)) snprintf(note, sizeof note, on ? T("the extra offers are on the station's board") : T("the extra offers are off the board"));
         ui::Toggle("Everything is free", &free_, "Every price on the station's board is $0 while this is on.");
         ui::Hint("Puts the machines the game ships but never sells on the forward station's board, at a price. "

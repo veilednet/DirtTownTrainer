@@ -23,9 +23,8 @@
 namespace game {
     // offsets inside the game's objects: the same in every build the trainer knows
     namespace off {
-        // Machine (vtable at +0): +0x08 std::string name; vtable[22] position (dvec4, hidden return)
+        // Machine (vtable at +0): +0x08 std::string name; vtable[B().vt_position] position (dvec4, hidden return)
         constexpr uintptr_t m_name = 0x08;
-        constexpr int vt_position = 22;
         // Walker (the player on foot), a Machine
         // the walker's own fields differ by build: B().w_pos, w_vel, w_yaw, w_seat, w_config
         // AvatarConfig
@@ -45,8 +44,9 @@ namespace game {
     bool CopyOut(uintptr_t addr, const void* src, size_t n);
     template <class T> bool ReadAt(uintptr_t addr, T& v) { return addr && CopyIn(addr, &v, sizeof v); }
     template <class T> bool WriteAt(uintptr_t addr, const T& v) { return addr && CopyOut(addr, &v, sizeof v); }
-    template <class T> bool Read(uintptr_t offset, T& v) { return Session() && ReadAt(Session() + offset, v); }
-    template <class T> bool Write(uintptr_t offset, const T& v) { return Session() && WriteAt(Session() + offset, v); }
+    // an offset under 0x10 is a field that was not found (0): never the session's own first bytes
+    template <class T> bool Read(uintptr_t offset, T& v) { return offset >= 0x10 && Session() && ReadAt(Session() + offset, v); }
+    template <class T> bool Write(uintptr_t offset, const T& v) { return offset >= 0x10 && Session() && WriteAt(Session() + offset, v); }
     inline bool ReadDouble(uintptr_t offset, double& v) { return Read(offset, v); }
     inline bool WriteDouble(uintptr_t offset, double v) { return Write(offset, v); }
 
@@ -69,6 +69,13 @@ namespace game {
     // the site's own machines (its roster, B().roster: the root of a map from machine number to the site's row)
     bool SiteSpot(size_t machine, Vec3& p, float& yawRad);   // where the site put it: x, z and heading (y is left alone)
     int Owner(size_t machine);                         // the player it belongs to (B().owners), -1 when unknown
+    bool Online();                                     // in a multiplayer session (host or guest)
+    // fields checked at run time (their place moved by 0x20 between builds): session offsets, 0 when not found
+    uintptr_t CrewPay();
+    uintptr_t RespawnFee();
+    uintptr_t SitePath();
+    uintptr_t Blast();
+    bool Guest();                                      // in someone else's session: the host's game owns the site
 
     // the load-out's trucks (B().loadout_trucks: one record of 0xF0 bytes each, truck number at +0x40, its tipper at +0x44)
     int LoadoutTrucks(int trucks[], int tippers[], int max);

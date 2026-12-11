@@ -1,10 +1,12 @@
 // The builds of Dirt Town the trainer knows, and where each keeps what the trainer uses.
 //
-// Steam has two branches of Dirt Town 0.1.0 with different code: the public one (32f1c090b71d) and the
-// staging beta (9b728dc85f75; it was 6681a977bee2 before its 2026-12-06 update). Their session differs by a few fields here and there, so every place that
+// Dirt Town 0.1.0 has shipped on Steam in three builds with different code: 32f1c090b71d (the first public
+// one), 9b728dc85f75 (staging from its 2026-12-06 update; it was 6681a977bee2 before) and d688fe6ae923 (staging
+// from its 2026-12-07 update); 0.2.0 came to staging on 2026-12-08 as 6567e33bb70c. Their session differs by a
+// few fields here and there, so every place that
 // differs is in the table below, one column per build. At start the trainer reads which build the game is
 // (the build id it prints for --version), picks that column, and checks each game routine's first 16 bytes
-// before it is ever called. A build that is in neither column leaves the trainer off.
+// before it is ever called. A build that is in no column leaves the trainer off.
 //
 // How a new column is found: each routine of a known build is looked for in the new code by its
 // instructions (addresses masked out), and each field by lining up the code around every instruction that
@@ -46,13 +48,18 @@ namespace game {
         // a hit must stay under to keep the rider on), and where its mass, wheelbase, thrust, brake ... power row starts
         uintptr_t bike_tuning, bike_crash, bike_hold, bike_row;
         // the site's trees: the game's own "this felled tree is gone" (session, index), and where the session keeps
-        // its std::vector of every tree, standing or felled (0x2E0 bytes a tree in both builds)
+        // its std::vector of every tree, standing or felled (0x2E0 bytes a tree in every build)
         Code remove_tree;
         uintptr_t trees;
+        // inside the avatar config: [rock_carry] max_kg and reach_m, [explosives] push_s, and the lengths of the
+        // explosives raise and place animations (0.2.0 added [seat] exit_room, so these sit 8 bytes later there)
+        uintptr_t a_carry, a_reach, a_push_s, a_raise_len, a_place_len;
+        // the Machine vtable slot of its position getter (dvec4, hidden return): 22 until 5c25db8fe242 added one before it
+        int vt_position = 22;
     };
 
     const Build& B();                   // the game's build (the public one's table until it is known)
     bool Known();                       // the game is one of the builds in the table
-    const char* BuildName();            // "public 32f1c090b71d", "staging 9b728dc85f75", or what was found
+    const char* BuildName();            // "public 32f1c090b71d", "staging d688fe6ae923", or what was found
     uintptr_t Fn(const Code& c);        // the routine's address, 0 when its code is not what the table says
 }
