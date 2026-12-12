@@ -122,7 +122,7 @@ are greyed out.
 ## Good to know
 
 - Made for Dirt Town 0.1.0 public (build `9b728dc85f75`, and the older `32f1c090b71d`) and the staging builds
-  `d688fe6ae923`, 0.2.0 `6567e33bb70c`, `48a77946f76f` and `5c25db8fe242`. It checks which build is running and uses the right
+  `d688fe6ae923`, 0.2.0 `6567e33bb70c`, `48a77946f76f`, `5c25db8fe242` and `4b79ec0bbdee`. It checks which build is running and uses the right
   addresses
 - When the game updates the menu says GAME VERSION NOT SUPPORTED and the trainer changes nothing until theres a new
   release

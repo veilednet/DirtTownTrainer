@@ -56,6 +56,8 @@ namespace game {
         uintptr_t a_carry, a_reach, a_push_s, a_raise_len, a_place_len;
         // the Machine vtable slot of its position getter (dvec4, hidden return): 22 until 5c25db8fe242 added one before it
         int vt_position = 22;
+        // what came in front of the ground's own fields (its size, levels and voxel pool) in this build
+        uintptr_t ground_shift = 0;
     };
 
     const Build& B();                   // the game's build (the public one's table until it is known)

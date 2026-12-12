@@ -57,7 +57,7 @@ namespace {
             if (k == Power && v > d.power) d.power = v;
             if (k == Speed) d.speed = v;
         };
-        for (uintptr_t o = 0xC80; o < 0x1300; o += 8) {   // 0.2.0 48a7 moved machine fields +0x200
+        for (uintptr_t o = 0xC80; o < 0x1320; o += 8) {   // 0.2.0 48a7 moved machine fields +0x200
             uintptr_t p;
             if (!game::ReadAt(m + o, p) || !Plaus(p)) continue;
             bool dup = false; for (auto s : seen) if (s == p) dup = true;

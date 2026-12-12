@@ -71,8 +71,9 @@ namespace {
         PutCell putCell = reinterpret_cast<PutCell>(game::Fn(game::B().put_cell));
         if (!cellAt || !putCell) return false;
         __try {
-            const uint32_t w = *reinterpret_cast<uint32_t*>(ground + 0x9C), bw = *reinterpret_cast<uint32_t*>(ground + 0xA4);
-            const uintptr_t levels = *reinterpret_cast<uintptr_t*>(ground + 0x1F8), pool = *reinterpret_cast<uintptr_t*>(ground + 0x230);
+            const uintptr_t g = ground + game::B().ground_shift;
+            const uint32_t w = *reinterpret_cast<uint32_t*>(g + 0x9C), bw = *reinterpret_cast<uint32_t*>(g + 0xA4);
+            const uintptr_t levels = *reinterpret_cast<uintptr_t*>(g + 0x1F8), pool = *reinterpret_cast<uintptr_t*>(g + 0x230);
             unsigned char cell[32];
             for (uint32_t col = from; col < to; ++col) {
                 const uint32_t x = col % w, z = col / w;
@@ -187,7 +188,7 @@ struct Sky : Feature {
     }
     uint32_t Columns() {
         uint32_t w = 0, d = 0;
-        if (!game::Read(Ground() + 0x9C, w) || !game::Read(Ground() + 0xA0, d) || !w || !d || w > 16384 || d > 16384) return 0;
+        if (!game::Read(Ground() + game::B().ground_shift + 0x9C, w) || !game::Read(Ground() + game::B().ground_shift + 0xA0, d) || !w || !d || w > 16384 || d > 16384) return 0;
         return w * d;
     }
     void StartMelt() {
