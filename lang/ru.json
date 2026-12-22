@@ -551,6 +551,9 @@
   "Dirt Town trainer · %s puts it away · %s switches everything off": "Трейнер Dirt Town · %s скрывает · %s выключает всё",
   "Dirt Town trainer · %s puts it away · hotkeys are off (Game, Keys)": "Трейнер Dirt Town · %s скрывает · горячие клавиши выкл. (Игра, Клавиши)",
   "Right-click: back to normal": "Правый щелчок: вернуть как было",
-  "up": "вверх"
+  "up": "вверх",
+  "In multiplayer the host's game decides this: it is off while you are a guest.": "В сетевой игре это решает игра хоста: пока вы гость, функция выключена.",
+  "Game speed stays normal in multiplayer": "В сетевой игре скорость остаётся обычной",
+  "Speeds the whole world up or down. Single player only: in multiplayer it stays normal.": "Ускоряет или замедляет весь мир. Только для одиночной игры: в сетевой скорость остаётся обычной."
  }
 }

@@ -96,7 +96,7 @@ struct Speed : Feature {
     const char* Page() override { return "Speed"; }
     const char* Tab() override { return "Game"; }
     int Order() override { return 10; }
-    const char* Key() override { static char k[56]; snprintf(k, sizeof k, "%s / %s", keys::Name(keys::SpeedUp), keys::Name(keys::SpeedDown)); return k; }
+    const char* Key() override { static char k[56]; const char *u = keys::Note(keys::SpeedUp), *d = keys::Note(keys::SpeedDown); snprintf(k, sizeof k, "%s%s%s", u, *u && *d ? " / " : "", d); return k; }
     void LoadSettings() override { speed = settings::F("speed.game", 1.0f); if (!(speed >= 0.125f && speed <= 16.0f)) speed = 1.0f; }
     void SaveSettings() override { settings::Set("speed.game", speed); }
     bool Badge(char* b, size_t n) override { if (applied == 1.0f) return false; snprintf(b, n, T("TIME x%g"), applied); return true; }
@@ -130,9 +130,14 @@ struct Speed : Feature {
         int q = ui::Pick("Set", ql, 6, sel);
         if (q >= 0) speed = qs[q];
         float sp = 14 * ui::S();
-        ui::KeyHelp(keys::Name(keys::SpeedUp), "twice as fast"); ImGui::SameLine(0, sp);
-        ui::KeyHelp(keys::Name(keys::SpeedDown), "half"); ImGui::SameLine(0, sp);
-        ui::KeyHelp(keys::Name(keys::SpeedNormal), "normal");
+        bool first = true;
+        auto help = [&](keys::Id id, const char* what) {      // only the ones that have a key
+            if (!keys::Vk(id)) return;
+            if (!first) ImGui::SameLine(0, sp);
+            first = false;
+            ui::KeyHelp(keys::Name(id), what);
+        };
+        help(keys::SpeedUp, "twice as fast"); help(keys::SpeedDown, "half"); help(keys::SpeedNormal, "normal");
         ui::Hint("Speeds the whole world up or down. Single player only: in multiplayer it stays normal.");
         if (note[0]) ui::Warn("%s", note);
     }

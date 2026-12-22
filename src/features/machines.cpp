@@ -17,7 +17,7 @@ struct Machines : Feature {
     int lastSeat = -1;                 // the machine you last sat in
 
     const char* Name() override { return "Machines"; }
-    const char* Key() override { return keys::Name(keys::BackToMachine); }
+    const char* Key() override { return keys::Note(keys::BackToMachine); }
 
     // the card's note line and a pop-up, the pop-up with a capital
     void Say(const char* fmt, const char* what) {
@@ -162,7 +162,7 @@ struct Machines : Feature {
         float k = ui::S(), gap = 5 * k, half = float(int((ImGui::GetContentRegionAvail().x - gap) / 2));
         ImGui::BeginDisabled(lastSeat < 0 || seat >= 0);
         if (ui::Button("Back to my machine", ImVec2(half, 0))) BackToMachine();
-        if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) ImGui::SetTooltip(T("%s: stand beside the machine you last drove."), keys::Name(keys::BackToMachine));
+        if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) ImGui::SetTooltip(T("%s: stand beside the machine you last drove."), keys::Vk(keys::BackToMachine) ? keys::Name(keys::BackToMachine) : T("Back to my machine"));
         ImGui::EndDisabled();
         ImGui::SameLine(0, gap);
         if (ui::Button("Line up all here", ImVec2(-1, 0)) && haveMe) LineUp(me);

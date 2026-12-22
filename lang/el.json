@@ -551,6 +551,9 @@
   "Dirt Town trainer · %s puts it away · %s switches everything off": "Trainer του Dirt Town · το %s το κρύβει · το %s απενεργοποιεί τα πάντα",
   "Dirt Town trainer · %s puts it away · hotkeys are off (Game, Keys)": "Trainer του Dirt Town · το %s το κρύβει · οι συντομεύσεις είναι ανενεργές (Παιχνίδι, Πλήκτρα)",
   "Right-click: back to normal": "Δεξί κλικ: επιστροφή στο κανονικό",
-  "up": "πάνω"
+  "up": "πάνω",
+  "In multiplayer the host's game decides this: it is off while you are a guest.": "Στο multiplayer αποφασίζει το παιχνίδι του οικοδεσπότη: είναι ανενεργό όσο είσαι καλεσμένος.",
+  "Game speed stays normal in multiplayer": "Στο multiplayer η ταχύτητα μένει κανονική",
+  "Speeds the whole world up or down. Single player only: in multiplayer it stays normal.": "Επιταχύνει ή επιβραδύνει όλο τον κόσμο. Μόνο για έναν παίκτη: στο multiplayer μένει κανονική."
  }
 }

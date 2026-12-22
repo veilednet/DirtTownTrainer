@@ -5,10 +5,10 @@
 #include <initializer_list>
 int main(){
     using namespace staging3_drive;
-    for (const char* id : {"2d4db417ddf2","a6b08be93651"}) {
+    for (const char* id : {"2d4db417ddf2","a6b08be93651","6b14b4017d86","8bc760ee0dcf","c0b48cb517ec"}) {
     const Layout* L=layout(id); assert(L);
     const uintptr_t specSlot=L->specSlot,torque=L->torque,brake=L->brake,speed=L->speed;
-    alignas(16) unsigned char machine[0x1980]{},data[0x1d00]{};
+    alignas(16) unsigned char machine[0x2400]{},data[0x2400]{};
     uintptr_t spec=reinterpret_cast<uintptr_t>(data);
     memcpy(machine+specSlot,&spec,8);
     auto set=[&](uintptr_t offset,float value){memcpy(data+offset,&value,4);};

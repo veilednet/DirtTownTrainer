@@ -20,9 +20,9 @@
 
 namespace {
     // in the avatar config (where depends on the build)
-    uintptr_t PushS() { return game::B().a_push_s; }
-    uintptr_t RaiseLen() { return game::B().a_raise_len; }
-    uintptr_t PlaceLen() { return game::B().a_place_len; }
+    uintptr_t PushS() { return game::B().a_push_s - game::AvatarBack(); }
+    uintptr_t RaiseLen() { return game::B().a_raise_len - game::AvatarBack(); }
+    uintptr_t PlaceLen() { return game::B().a_place_len - game::AvatarBack(); }
     constexpr int kUnlimited = 100000;
     constexpr float kTick = 1.0f / 60.0f, kPushFast = 0.02f, kClipFast = 0.05f;
 

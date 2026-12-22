@@ -33,6 +33,7 @@ namespace input {
         return hit && GameFocused();
     }
 
+    int MessageVk(WPARAM w, LPARAM l);   // a WM_(SYS)KEYDOWN's key with its side: Right Shift, not Shift
     int ScanVk(int scan);                // the virtual key the layout puts at that place
     inline bool Phys(int scan) { int vk = ScanVk(scan); return vk && Down(vk); }   // held, by place
     const char* ScanName(int scan);      // "Z" for kW on AZERTY (UTF-8)

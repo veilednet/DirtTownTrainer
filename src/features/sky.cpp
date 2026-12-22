@@ -35,15 +35,14 @@ namespace {
     uintptr_t SnowDeg() { return Look(0x2F4); }
     uintptr_t RainWind() { return Look(0x354); }
     uintptr_t RainDeg() { return Look(0x358); }
-    uintptr_t Tint() { return Look(0x6E8); }
-    uintptr_t Moon() { return Look(0x6F4); }
+    uintptr_t Tint() { return Look(0x6E8 + game::B().look_shift); }
+    uintptr_t Moon() { return Look(0x6F4 + game::B().look_shift); }
     uintptr_t Snowfall() { return game::B().weather + 0x04; }
     uintptr_t Air() { return game::B().weather + 0x0C; }
     uintptr_t MeltRate() { return game::B().weather + 0x28; }
     uintptr_t Thaw() { return game::B().snow_thaw; }
     uintptr_t SnowSteps() { return game::B().snow_thaw + 4; }
     uintptr_t Ground() { return game::B().ground; }
-    constexpr uintptr_t kMaterialSize = 0x170;
     constexpr float kMeltFast = 4000.0f, kMeltAir = 25.0f;            // the weather's cover goes within a frame or two
     constexpr uint32_t kColumnsPerTick = 1u << 17;                   // 6.5 million columns on a big site: 50 frames
 
@@ -88,7 +87,7 @@ namespace {
                 if (!levels || !pool) continue;
                 const uintptr_t blk = uintptr_t(z >> 5) * bw + (x >> 5);
                 const uint32_t* b = *reinterpret_cast<uint32_t**>(levels + blk * 24);
-                const uint32_t* e = *reinterpret_cast<uint32_t**>(levels + blk * 24 + 8);
+                const uint32_t* e = reinterpret_cast<uint32_t*>(game::ListEnd(uintptr_t(b), *reinterpret_cast<uintptr_t*>(levels + blk * 24 + 8), 4));
                 for (int32_t lv = 0; b && b + lv < e && lv < 4096; ++lv) {
                     const unsigned char* v = reinterpret_cast<const unsigned char*>(pool + ((uintptr_t(b[lv]) << 10) + uintptr_t(local)) * 32);
                     if (Unsnow(v, cell, snow, metres)) {
@@ -234,10 +233,10 @@ struct Sky : Feature {
         double metres = 0; uint32_t cells = 0;
         bool ok = ClearColumns(game::Session() + Ground(), clearAt, to, clearSnow, metres, cells);
         clearMetres += metres; clearCells += cells; passCells += cells;
-        uintptr_t tb = 0, te = 0;                               // the site's own tally of snow goes down by what came out
-        if (metres > 0 && game::Read(game::B().tally, tb) && game::Read(game::B().tally + 8, te)
-            && tb && te > tb && (te - tb) / 8 > uintptr_t(clearSnow)) {
-            double v = 0;
+        uintptr_t tl[2] = {};                                   // the site's own tally of snow goes down by what came out
+        if (metres > 0 && game::ReadList(game::B().tally, 8, tl)
+            && tl[0] && (tl[1] - tl[0]) / 8 > uintptr_t(clearSnow)) {
+            const uintptr_t tb = tl[0]; double v = 0;
             if (game::ReadAt(tb + 8 * clearSnow, v) && std::isfinite(v)) { v -= metres * clearArea; game::CopyOut(tb + 8 * clearSnow, &v, sizeof v); }
         }
         if (!ok) { clearing = false; snprintf(note, sizeof note, T("the game stopped the clearing: some snow may be left")); return; }
@@ -262,11 +261,13 @@ struct Sky : Feature {
     void Shutdown() override { StopMelt(true); Apply(true); }
 
     int SnowMaterial() {
-        uintptr_t b = 0, e = 0;
-        if (!game::Read(game::B().materials, b) || !game::Read(game::B().materials + 8, e) || !b || e < b || (e - b) % kMaterialSize || (e - b) / kMaterialSize > 256) return -1;
-        for (uintptr_t i = 0; i < (e - b) / kMaterialSize; ++i) {
+        uintptr_t be[2];
+        if (!game::ReadList(game::B().materials, game::B().material, be)) return -1;
+        const uintptr_t b = be[0], e = be[1];
+        if (!b || (e - b) / game::B().material > 256) return -1;
+        for (uintptr_t i = 0; i < (e - b) / game::B().material; ++i) {
             uintptr_t p = 0; size_t len = 0; char name[5] = "";
-            if (game::ReadAt(b + i * kMaterialSize, p) && game::ReadAt(b + i * kMaterialSize + 8, len) && len == 4
+            if (game::ReadAt(b + i * game::B().material, p) && game::ReadAt(b + i * game::B().material + 8, len) && len == 4
                 && game::CopyIn(p, name, 4) && !memcmp(name, "snow", 4)) return int(i);
         }
         return -1;

@@ -27,7 +27,7 @@ struct Fly : Feature {
     const char* Page() override { return "Fly"; }
     const char* Tab() override { return "Move"; }
     int Order() override { return 20; }
-    const char* Key() override { return keys::Name(keys::Fly); }
+    const char* Key() override { return keys::Note(keys::Fly); }
     bool Badge(char* b, size_t n) override { if (!on) return false; snprintf(b, n, T("FLY")); return true; }
     void Reset() override { if (on) Stop(); }
     void LoadSettings() override { speed = settings::F("fly.speed", 12.0f, 2.0f, 80.0f); boost = settings::F("fly.boost", 4.0f, 1.0f, 10.0f); land = settings::B("fly.land", true); }

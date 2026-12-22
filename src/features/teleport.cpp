@@ -188,7 +188,7 @@ struct Teleport : Feature {
     const char* Name() override { return "Teleport"; }
     const char* Tab() override { return "Move"; }
     int Order() override { return 10; }
-    const char* Key() override { return keys::Name(keys::Teleport); }
+    const char* Key() override { return keys::Note(keys::Teleport); }
 
     void Note(bool ok, const char* what, const char* why) {
         what = T(what); why = T(why);
@@ -272,15 +272,15 @@ struct Teleport : Feature {
                                        seat >= 0 ? ". Teleports take the machine with you." : "");
 
         float gap = 5 * ui::S(), half = float(int((ImGui::GetContentRegionAvail().x - gap) / 2));
-        char cross[192]; snprintf(cross, sizeof cross, T("To crosshair (%s)###cross"), keys::Name(keys::Teleport));
-        if (ui::Button(cross, ImVec2(half, 0))) ToCrosshair();
+        char cross[192]; snprintf(cross, sizeof cross, T("To crosshair (%s)###cross"), keys::Tag(keys::Teleport));
+        if (ui::Button(keys::Tidy(cross), ImVec2(half, 0))) ToCrosshair();
         if (ImGui::IsItemHovered()) ImGui::SetTooltip(T("Wherever the middle of your camera view meets the ground."));
         ImGui::SameLine(0, gap);
-        char fwd[192]; snprintf(fwd, sizeof fwd, T("Forward %.0f m (%s)###fwd"), forward, keys::Name(keys::Jump));
-        if (ui::Button(fwd, ImVec2(-1, 0))) Forward(forward);
+        char fwd[192]; snprintf(fwd, sizeof fwd, T("Forward %.0f m (%s)###fwd"), forward, keys::Tag(keys::Jump));
+        if (ui::Button(keys::Tidy(fwd), ImVec2(-1, 0))) Forward(forward);
         ImGui::BeginDisabled(!tp::HasBack());
-        char bk[192]; snprintf(bk, sizeof bk, T("Back (%s)###back"), keys::Name(keys::Back));
-        if (ui::Button(bk, ImVec2(half, 0))) GoBack();
+        char bk[192]; snprintf(bk, sizeof bk, T("Back (%s)###back"), keys::Tag(keys::Back));
+        if (ui::Button(keys::Tidy(bk), ImVec2(half, 0))) GoBack();
         if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) ImGui::SetTooltip(T("Undo the last teleport. Remembers the last 20."));
         ImGui::EndDisabled();
         ImGui::SameLine(0, gap);

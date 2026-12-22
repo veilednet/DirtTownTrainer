@@ -1,6 +1,6 @@
 // Fallen trees: takes every felled tree and log off the site at once.
-// The session keeps every tree of the site, standing or not, in one std::vector (B().trees), 0x2E0 bytes a tree
-// in both builds:
+// The session keeps every tree of the site, standing or not, in one std::vector (B().trees), B().tree_size bytes a tree
+// (0x2E0, and 0x300 with everything below +0x20 later from c0b48cb517ec on):
 //   +0x00 int species, +0xE0 byte standing (0 once it has gone over), +0xE1 byte a log (its crown shed, or a cut
 //   piece), +0x144 byte awake in the physics, +0x2C4 int its physics body (-1: none)
 // B().remove_tree (session, index) is the game's own. It runs when a log is crushed to dust, when a charge splinters a
@@ -17,21 +17,26 @@
 #include <cstdio>
 
 namespace {
-    constexpr uintptr_t kTree = 0x2E0, kStanding = 0xE0, kLog = 0xE1;
+    // how big a tree is and where its flags sit in this build
+    uintptr_t Size() { return game::B().tree_size; }
+    uintptr_t Standing() { return 0xE0 + game::B().tree_shift; }      // the log flag is the next byte
     constexpr size_t kMaxTrees = 200000;
 
     // the vector's start and how many trees it holds; false when it does not look like one
     bool List(uintptr_t& begin, size_t& n) {
-        uintptr_t b = 0, e = 0;
-        if (!game::Read(game::B().trees, b) || !game::Read(game::B().trees + 8, e)) return false;
-        if (b == 0 && e == 0) { begin = 0; n = 0; return true; }
-        if (!b || e < b || (e - b) % kTree || (e - b) / kTree > kMaxTrees) return false;
+        const uintptr_t kTree = Size();
+        uintptr_t be[2];
+        if (!game::ReadList(game::B().trees, kTree, be)) return false;
+        const uintptr_t b = be[0], e = be[1];
+        if (b == e) { begin = 0; n = 0; return true; }
+        if (!b || (e - b) / kTree > kMaxTrees) return false;
         begin = b; n = (e - b) / kTree;
         return true;
     }
 
     struct Count { int standing = 0, felled = 0, logs = 0; };
     bool Tally(Count& c) {
+        const uintptr_t kTree = Size(), kStanding = Standing();
         uintptr_t b; size_t n;
         if (!List(b, n)) return false;
         for (size_t i = 0; i < n; ++i) {
@@ -45,15 +50,20 @@ namespace {
     // every tree that is down, through the game's own routine; how many went, -1 when the game faulted
     int ClearFallen(uintptr_t session, uintptr_t fn) {
         using Remove = void (*)(uintptr_t, size_t);
+        using RemoveFor = void (*)(uintptr_t, size_t, int);
+        const bool reason = game::B().tree_reason;
+        const uintptr_t kTree = Size(), kStanding = Standing();
         const uintptr_t at = session + game::B().trees;
         int gone = 0;
         __try {
-            size_t i = (*reinterpret_cast<uintptr_t*>(at + 8) - *reinterpret_cast<uintptr_t*>(at)) / kTree;
+            auto end = [&] { return game::ListEnd(*reinterpret_cast<uintptr_t*>(at), *reinterpret_cast<uintptr_t*>(at + 8), kTree); };
+            size_t i = (end() - *reinterpret_cast<uintptr_t*>(at)) / kTree;
             while (i-- > 0) {
-                const uintptr_t b = *reinterpret_cast<uintptr_t*>(at), e = *reinterpret_cast<uintptr_t*>(at + 8);
+                const uintptr_t b = *reinterpret_cast<uintptr_t*>(at), e = end();
                 if (i >= (e - b) / kTree) continue;
                 if (*reinterpret_cast<unsigned char*>(b + i * kTree + kStanding)) continue;
-                reinterpret_cast<Remove>(fn)(session, i);
+                if (reason) reinterpret_cast<RemoveFor>(fn)(session, i, 0);        // 0: crushed
+                else reinterpret_cast<Remove>(fn)(session, i);
                 ++gone;
             }
         } __except (EXCEPTION_EXECUTE_HANDLER) { return -1; }

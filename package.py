@@ -5,17 +5,17 @@ r"""Builds the trainer's release folder, mod\ (it ships as mods\trainer; dev\pac
     mod/README.txt, LICENSES.txt, mod.toml
     mod/override/...           the shop's cut machines (kept in mod\ itself, not written here)
 
-No version.dll: the Dirt Town Mod Loader 4.0.5 is its own download and starts mods/trainer/dt_trainer.dll.
+No version.dll: the Dirt Town Mod Loader 4.1.2 is its own download and starts mods/trainer/dt_trainer.dll.
 
 Run build.bat first, then
     python package.py                       copies the trainer into mod\
     python package.py --dll PATH            ... that trainer DLL instead of build/dt_internal.dll
     python ..\pack.py trainer               then makes dev\releases\DirtTownTrainer_<version>.zip
 """
-import pathlib, shutil, sys
+import pathlib, re, shutil, sys
 
-VERSION = '1.5.9'
 HERE = pathlib.Path(__file__).resolve().parent
+VERSION = re.search(r'TRAINER_VERSION "([^"]+)"', (HERE / 'src' / 'version.h').read_text()).group(1)
 DLL = HERE / 'build' / 'dt_internal.dll'
 if '--dll' in sys.argv:
     i = sys.argv.index('--dll')
@@ -31,6 +31,23 @@ a map with waypoints, weather and time of day, dirt bike and tow chains, an over
 Meant for single-player sites.
 
 NEW IN {v}
+  - Works on staging4 c0b48cb517ec (Steam build 27601761, December 22) and on the public
+    December 20 update 8bc760ee0dcf (Steam build 27535554), with Mod Loader 4.1.2.
+  - Fixes a crash with engine or hydraulic boosts on when a machine is ordered, sent back or removed.
+    Boosts are only written to machines the game still has, and stock values are put back safely.
+  - Fixes the crash at the main menu with the Steam overlay on, when the game was slow to start.
+  - A menu key on Right Shift, Right Ctrl or Right Alt works now. Insert always opens the menu as well,
+    unless another hotkey uses it. Your keys are kept in %LOCALAPPDATA%\DirtTownTrainer\settings.ini.
+  - World tab, Weather: rain, snowfall, temperature and wetness are right on staging3 6b14b4017d86 as well.
+  - Night brightness and the time of day work again. They had looked in the wrong place since 4b79ec0bbdee.
+  - Melting the snow works again on a6b08be93651 and later.
+  - The tags at the top of the menu (ENGINE x5, WEATHER ...) open their page when you click them.
+  - Buttons and notes no longer say "none" for a hotkey you have not set.
+  - The menu shows its own version, and Game > Trainer shows the game version it found. On a game version it
+    does not know, every page says so.
+  - Clearing fallen trees and staying on the bike follow the changes in staging4.
+
+NEW IN 1.5.9
   - Works on staging3 a6b08be93651 (Steam build 27427751) with Mod Loader 4.0.4.
   - Reads staging3 road-drive torque, speed and braking from the mod item.
     Trucks sharing a drive use the same multiplier and all show the settings.
@@ -88,7 +105,7 @@ NEW IN 1.4
     Shop Unlock Models download (delete mods/shop_unlock_models if you have it).
 
 INSTALL
-  1. Install the Dirt Town Mod Loader 4.0.5 first (its own download): version.dll next to
+  1. Install the Dirt Town Mod Loader 4.1.2 first (its own download): version.dll next to
      dirttown.exe. The loader starts the trainer.
   2. In Steam, right-click Dirt Town > Manage > Browse local files (the folder with dirttown.exe).
   3. Open the zip and drag the mods folder in it into that folder. Start the game as usual.
@@ -99,7 +116,7 @@ USE
   Insert opens or closes the menu unless you have saved a different menu key.
   When flying, use WASD to move, Space to rise, Ctrl to descend and Shift to fly fast.
   Q and E turn the machine. Other shortcuts are unassigned by default.
-  Game > Keys lets you assign shortcuts. Keep F2 through F6 free for East Works.
+  Game > Keys lets you assign shortcuts.
   Game tab, Keys: every hotkey, each changeable. Click a key and press the new one;
   right-click puts its first key back, X leaves it without a key. "Use hotkeys" there
   switches them all off or on; the menu key always works.
@@ -137,7 +154,8 @@ UNINSTALL
 NOTES
   Built for Dirt Town 0.1.0 public (9b728dc85f75, and the older 32f1c090b71d), and the staging builds
   d688fe6ae923, 0.2.0 6567e33bb70c, 0.2.0 48a77946f76f, 0.2.0 5c25db8fe242, 0.2.0 4b79ec0bbdee, 0.2.0 3c3449b46d64,
-  public 0.2.0 25c710534b58 and staging3 a6b08be93651 (and the earlier 2d4db417ddf2). The trainer reads which one is running at start. If the game updates, the menu says "game version not supported"
+  0.2.0 25c710534b58, staging3 2d4db417ddf2, a6b08be93651 and 6b14b4017d86, 0.2.0 8bc760ee0dcf (public,
+  December 20) and staging4 c0b48cb517ec (December 22). The trainer reads which one is running at start. If the game updates, the menu says "game version not supported"
   and the trainer leaves the game alone (nothing is changed, nothing can break your site)
   until a trainer update for the new version is out.
   Money tab, Shop: "Sell every machine at the station" puts the machines the game ships but

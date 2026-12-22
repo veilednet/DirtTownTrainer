@@ -47,6 +47,22 @@ namespace input {
         return GetKeyboardLayout(tid);
     }
 
+    // Windows sends Shift, Ctrl and Alt to a window without their side, but the Keys page picks them by side
+    // (GetAsyncKeyState's VK_RSHIFT...). The scancode tells the Shifts apart, the extended-key flag Ctrl and Alt.
+    int MessageVk(WPARAM w, LPARAM l) {
+        const int vk = int(w);
+        const UINT scan = UINT(l >> 16) & 0xFF;
+        const bool ext = ((l >> 24) & 1) != 0;
+        if (vk == VK_SHIFT) {
+            int side = int(MapVirtualKeyW(scan, MAPVK_VSC_TO_VK_EX));
+            if (side == VK_LSHIFT || side == VK_RSHIFT) return side;
+            return (GetKeyState(VK_RSHIFT) & 0x8000) ? VK_RSHIFT : VK_LSHIFT;   // a made-up press with no scancode
+        }
+        if (vk == VK_CONTROL) return ext ? VK_RCONTROL : VK_LCONTROL;
+        if (vk == VK_MENU) return ext ? VK_RMENU : VK_LMENU;
+        return vk;
+    }
+
     int ScanVk(int scan) { return int(MapVirtualKeyExW(UINT(scan), MAPVK_VSC_TO_VK_EX, Layout())); }
 
     const char* ScanName(int scan) {

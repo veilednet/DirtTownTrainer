@@ -551,6 +551,9 @@
   "Dirt Town trainer · %s puts it away · %s switches everything off": "Trainer Dirt Town · %s ho schová · %s vypne všechno",
   "Dirt Town trainer · %s puts it away · hotkeys are off (Game, Keys)": "Trainer Dirt Town · %s ho schová · zkratky jsou vypnuté (Hra, Klávesy)",
   "Right-click: back to normal": "Pravé tlačítko: zpět na normál",
-  "up": "nahoru"
+  "up": "nahoru",
+  "In multiplayer the host's game decides this: it is off while you are a guest.": "Ve hře více hráčů rozhoduje hra hostitele: dokud jsi host, je to vypnuté.",
+  "Game speed stays normal in multiplayer": "Ve hře více hráčů zůstává rychlost normální",
+  "Speeds the whole world up or down. Single player only: in multiplayer it stays normal.": "Zrychlí nebo zpomalí celý svět. Jen pro jednoho hráče: ve hře více hráčů zůstává normální."
  }
 }

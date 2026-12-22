@@ -48,7 +48,7 @@ struct Chains : Feature {
 
     void Apply(bool restore) {
         if (!Has()) return;
-        const uintptr_t snapAt = game::B().chain_snap, capAt = game::B().chain_cap;
+        const uintptr_t snapAt = game::B().chain_snap - game::AvatarBack(), capAt = game::B().chain_cap - game::AvatarBack();
         uintptr_t c = Config();
         if (!c) { cfg = 0; return; }
         if (c != cfg) {                                   // a new site: note its stock values (a value that is still

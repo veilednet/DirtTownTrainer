@@ -34,6 +34,7 @@ namespace game {
     }
 
     void Update();                 // once per frame: finds / re-validates the session
+    uintptr_t AvatarBack();        // how much earlier than build.h says the avatar config's later fields sit: 0 or 8
     uintptr_t Session();           // 0 when not found (menus, or layout changed)
     const char* Status();
     uintptr_t Exe();                                   // where dirttown.exe is loaded
@@ -47,6 +48,7 @@ namespace game {
     // an offset under 0x10 is a field that was not found (0): never the session's own first bytes
     template <class T> bool Read(uintptr_t offset, T& v) { return offset >= 0x10 && Session() && ReadAt(Session() + offset, v); }
     template <class T> bool Write(uintptr_t offset, const T& v) { return offset >= 0x10 && Session() && WriteAt(Session() + offset, v); }
+    bool ReadList(uintptr_t offset, size_t item, uintptr_t be[2]);   // one of the session's lists as { first, end }, checked
     inline bool ReadDouble(uintptr_t offset, double& v) { return Read(offset, v); }
     inline bool WriteDouble(uintptr_t offset, double v) { return Write(offset, v); }
 

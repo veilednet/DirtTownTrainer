@@ -6,6 +6,7 @@
 #include "settings.h"
 #include "keys.h"
 #include "lang.h"
+#include "version.h"
 #include <windows.h>
 #include "imgui.h"
 #include <cstring>
@@ -298,7 +299,7 @@ namespace menu {
             ImGui::Dummy(ImVec2(0, 5 * k));
         }
 
-        // what is switched on right now: inked tags
+        // what is switched on right now: inked tags; a click opens the page it is on
         {
             ImVec2 at = ImGui::GetCursorScreenPos();
             float maxX = at.x + ImGui::GetContentRegionAvail().x, x = at.x, y = at.y, h = 0;
@@ -311,10 +312,19 @@ namespace menu {
                 ImVec2 ts = ImGui::CalcTextSize(tb);
                 float tw = ts.x + 14 * k; h = ts.y + 7 * k;
                 if (x + tw > maxX && x > at.x) { x = at.x; y += h + 4 * k; }
-                dl->AddRectFilled(ImVec2(x, y), ImVec2(x + tw, y + h), ui::kInk);
+                ImGui::SetCursorScreenPos(ImVec2(x, y));
+                ImGui::PushID(ft);
+                const bool go = ImGui::InvisibleButton("##tag", ImVec2(tw, h)), over = ImGui::IsItemHovered();
+                ImGui::PopID();
+                if (go) for (int t = 0; t < int(IM_ARRAYSIZE(kTabs)); ++t) {
+                    Feature* on[16]; const int c = Pages(t, on, 16);
+                    for (int i = 0; i < c; ++i) if (on[i] == ft) { g_tab = t; g_page[t] = i; }
+                }
+                dl->AddRectFilled(ImVec2(x, y), ImVec2(x + tw, y + h), over ? ui::kRed : ui::kInk);
                 dl->AddText(ImVec2(x + 7 * k, y + 3.5f * k), ui::kPaper, tb);
                 x += tw + 5 * k; ++shown;
             }
+            ImGui::SetCursorScreenPos(at);
             if (shown) ImGui::Dummy(ImVec2(1, y - at.y + h + 3 * k));
         }
 
@@ -331,7 +341,10 @@ namespace menu {
             Feature* f = pages[page];
             ImGui::PushID(f);
             ui::Section(f->Name(), f->Key());
-            f->Draw();
+            // on a game version it does not know only the Game tab does anything: say so once, and which version it is
+            if (!attached && !game::Ready() && !game::PreviewMode() && strcmp(f->Tab(), "Game"))
+                ui::Hint("This game build is not one the trainer knows (%s).", game::BuildName());
+            else f->Draw();
             ImGui::Dummy(ImVec2(0, 2 * k));
             ImGui::PopID();
         }
@@ -345,8 +358,19 @@ namespace menu {
             float full = ImGui::GetContentRegionAvail().x;
             dl->AddRectFilled(ImVec2(p.x, p.y + 2 * k), ImVec2(p.x + full, p.y + 2 * k + (k < 1.25f ? 1.0f : 2.0f)), ui::kRule);
             ImGui::Dummy(ImVec2(full, 6 * k));
-            if (keys::On()) ui::Dim("Dirt Town trainer \xC2\xB7 %s puts it away \xC2\xB7 %s switches everything off", keys::Name(keys::Menu), keys::Name(keys::AllOff));
+            const ImVec2 line = ImGui::GetCursorScreenPos();
+            if (keys::On()) {
+                char foot[256];
+                snprintf(foot, sizeof foot, T("Dirt Town trainer \xC2\xB7 %s puts it away \xC2\xB7 %s switches everything off"), keys::Name(keys::Menu), keys::Tag(keys::AllOff));
+                ui::Dim("%s", keys::Tidy(foot));
+            }
             else ui::Dim("Dirt Town trainer \xC2\xB7 %s puts it away \xC2\xB7 hotkeys are off (Game, Keys)", keys::Name(keys::Menu));
+            {
+                ui::Font f(ui::fine, ui::kSmall);
+                const float vw = ImGui::CalcTextSize(TRAINER_VERSION).x;
+                if (ImGui::GetItemRectMax().x + 12 * k < line.x + full - vw)
+                    dl->AddText(ImVec2(line.x + full - vw, line.y), ui::kMuted, TRAINER_VERSION);
+            }
         }
         ImGui::End();
     }

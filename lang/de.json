@@ -551,6 +551,9 @@
   "Dirt Town trainer · %s puts it away · %s switches everything off": "Dirt Town Trainer · %s blendet ihn aus · %s schaltet alles aus",
   "Dirt Town trainer · %s puts it away · hotkeys are off (Game, Keys)": "Dirt Town Trainer · %s blendet ihn aus · Hotkeys sind aus (Spiel, Tasten)",
   "Right-click: back to normal": "Rechtsklick: zurück auf normal",
-  "up": "hoch"
+  "up": "hoch",
+  "In multiplayer the host's game decides this: it is off while you are a guest.": "Im Mehrspieler entscheidet das Spiel des Hosts: aus, solange du Gast bist.",
+  "Game speed stays normal in multiplayer": "Spieltempo bleibt im Mehrspieler normal",
+  "Speeds the whole world up or down. Single player only: in multiplayer it stays normal.": "Beschleunigt oder verlangsamt die ganze Welt. Nur Einzelspieler: im Mehrspieler bleibt es normal."
  }
 }

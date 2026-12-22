@@ -132,6 +132,10 @@ int main(int argc, char** argv) {
     tp::Spots().push_back({ "Top of the hill", { 450, 40, 180 }, 0 });
     static const char* tabs[] = { "money", "move", "vehicle", "world", "game" };
     CreateDirectoryA("build\\preview", nullptr);
+    if (argc > 2 && !strcmp(argv[2], "on")) {                                  // preview.exe 1 on: some things switched on, for the tags
+        settings::Set("veh.power", 5.0f); settings::Set("veh.speed", 4.0f); settings::Set("hyd.speed", 2.0f); settings::Set("speed.game", 2.0f);
+        for (Feature* f : Features()) f->LoadSettings();                       // in memory only, as above
+    }
     for (int withSession = 0; withSession < 2; ++withSession) {
         game::PreviewSession(withSession ? reinterpret_cast<uintptr_t>(fake.data()) : 0);
         for (int t = 0; t < 5; ++t) {

@@ -551,6 +551,9 @@
   "Dirt Town trainer · %s puts it away · %s switches everything off": "Dirt Town 트레이너 · %s 숨기기 · %s 모두 끄기",
   "Dirt Town trainer · %s puts it away · hotkeys are off (Game, Keys)": "Dirt Town 트레이너 · %s 숨기기 · 단축키 꺼짐 (게임, 키)",
   "Right-click: back to normal": "오른쪽 클릭: 기본값으로",
-  "up": "위"
+  "up": "위",
+  "In multiplayer the host's game decides this: it is off while you are a guest.": "멀티플레이에서는 호스트의 게임이 결정합니다. 게스트인 동안에는 꺼져 있습니다.",
+  "Game speed stays normal in multiplayer": "멀티플레이에서는 게임 속도가 보통으로 유지됩니다",
+  "Speeds the whole world up or down. Single player only: in multiplayer it stays normal.": "세계 전체를 빠르거나 느리게 합니다. 싱글 플레이 전용이며 멀티플레이에서는 보통으로 유지됩니다."
  }
 }

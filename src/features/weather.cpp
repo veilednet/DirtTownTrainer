@@ -25,9 +25,9 @@ namespace {
     uintptr_t Rain() { return game::B().weather + 0x60; }
     uintptr_t Wet() { return game::B().weather + 0x64; }
     uintptr_t Season() { return game::B().weather + 0x84; }
-    uintptr_t Mode() { return game::B().look + 0x71C; }
-    uintptr_t Held() { return game::B().look + 0x720; }
-    uintptr_t Cycle() { return game::B().look + 0x724; }
+    uintptr_t Mode() { return game::B().look + game::B().look_shift + 0x71C; }
+    uintptr_t Held() { return game::B().look + game::B().look_shift + 0x720; }
+    uintptr_t Cycle() { return game::B().look + game::B().look_shift + 0x724; }
 
     bool Fin(float v, float lo, float hi) { return std::isfinite(v) && v >= lo && v <= hi; }
 

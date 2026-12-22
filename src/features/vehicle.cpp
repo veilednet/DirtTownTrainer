@@ -8,6 +8,7 @@
 // They are found by shape at run time, so every class (and new ones) is covered.
 #include "teleport.h"
 #include "staging3_drive.h"
+#include "held.h"
 #include "../feature.h"
 #include "../lang.h"
 #include "../paths.h"
@@ -16,6 +17,7 @@
 #include "../settings.h"
 #include "../ui.h"
 #include "imgui.h"
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -25,12 +27,19 @@
 namespace {
     enum Kind { Power, Speed, Brake, KindCount };
 
-    struct Field { uintptr_t addr; float orig; float written; Kind kind; };
-    struct Drive { uintptr_t machine = 0, spec = 0; std::vector<Field> fields; float power = 0, speed = 0; bool geared = false; char cls[32] = ""; };
+    struct Field { uintptr_t addr; float orig; float written; Kind kind; uintptr_t base; };   // base: the struct it is in
+    struct Drive {
+        uintptr_t machine = 0, vt = 0, spec = 0; std::vector<held::Slot> slots;   // vt: the machine's vtable when found
+        std::vector<Field> fields; float power = 0, speed = 0; bool geared = false; char cls[32] = "";
+    };
 
-    // a machine that left the slot (sold, stowed, replaced): its fields go back to stock only while they still
-    // hold what we wrote (so they are still the settings and not memory the game has reused); then they are dropped
-    void GiveBack(Drive& d) { for (auto& f : d.fields) { float v; if (game::ReadAt(f.addr, v) && v == f.written) game::WriteAt(f.addr, f.orig); } }
+    bool ReadPtr(uintptr_t a, uintptr_t& v) { return game::ReadAt(a, v); }
+    uintptr_t MachineSpan() { return game::B().machine_end + 0xE0; }
+    std::vector<uintptr_t> Live() {                       // the game's machine list as it is now
+        std::vector<uintptr_t> v;
+        for (size_t i = 0, n = game::MachineCount(); i < n; ++i) if (uintptr_t m = game::Machine(i)) v.push_back(m);
+        return v;
+    }
 
     bool Plaus(uintptr_t p) { return p > 0x10000 && p < 0x7FFFFFFFFFFF && p % 8 == 0; }
     bool Whole(float v) { return v == std::floor(v); }
@@ -53,28 +62,60 @@ namespace {
     uintptr_t CurrentSpec(uintptr_t m) {
         return staging3_drive::current(staging3_drive::layout(game::B().id), m, [](uintptr_t a, auto& v) { return game::ReadAt(a,v); });
     }
+
+    // still the machine and the structs it was found with: the same object in its slot of the game's list, and
+    // every struct we write still hangs off it. Anything else is freed or reused memory and is not written.
+    bool Held(const Drive& d, uintptr_t now) {
+        uintptr_t vt = 0;
+        if (!now || now != d.machine || !game::ReadAt(now, vt) || vt != d.vt) return false;
+        if (d.spec) return CurrentSpec(d.machine) == d.spec;
+        for (auto& f : d.fields) if (!held::holds(d.slots, f.base, ReadPtr)) return false;
+        return true;
+    }
+
+    // a machine that left the slot (sold, stowed, replaced): its fields go back to stock only while a machine in the
+    // game's list still holds their struct (it was not freed with the machine) and they still hold what we wrote
+    // (so they are still the settings and not memory the game has reused); then they are dropped
+    void GiveBack(Drive& d) {
+        std::vector<uintptr_t> live = Live(), yes, no;   // structs found in use / not in use
+        bool specLive = false;
+        if (d.spec) for (auto m : live) if (CurrentSpec(m) == d.spec) { specLive = true; break; }
+        for (auto& f : d.fields) {
+            bool alive = specLive;
+            if (!d.spec) {
+                if (std::find(yes.begin(), yes.end(), f.base) != yes.end()) alive = true;
+                else if (std::find(no.begin(), no.end(), f.base) != no.end()) alive = false;
+                else { alive = held::referenced(d.slots, f.base, live, MachineSpan(), ReadPtr); (alive ? yes : no).push_back(f.base); }
+            }
+            float v; if (alive && game::ReadAt(f.addr, v) && v == f.written) game::WriteAt(f.addr, f.orig);
+        }
+    }
+
     // taken: every address any machine already owns, so nothing is scaled twice
     void Find(uintptr_t m, Drive& d, std::vector<uintptr_t>& taken, uintptr_t spec) {
-        d = Drive{}; d.machine = m;
+        d = Drive{}; d.machine = m; game::ReadAt(m, d.vt);
         std::vector<uintptr_t> seen;
-        auto add = [&](uintptr_t a, Kind k) {
+        std::vector<held::Slot> slots;                   // every struct pointer looked at, kept below if it gave a field
+        auto add = [&](uintptr_t base, uintptr_t a, Kind k) {
             for (auto t : taken) if (t == a) return;
             taken.push_back(a);
             float v; if (!game::ReadAt(a, v)) return;
-            d.fields.push_back({ a, v, v, k });
+            d.fields.push_back({ a, v, v, k, base });
             if (k == Power && v > d.power) d.power = v;
             if (k == Speed) d.speed = v;
         };
         if (const auto* L = staging3_drive::layout(game::B().id); spec && L) {
             d.spec = spec; d.geared = true;
-            add(spec + L->torque, Power);
-            add(spec + L->brake, Brake);
-            add(spec + L->speed, Speed);
+            d.slots.push_back({ m + L->specSlot, spec, spec });
+            add(spec, spec + L->torque, Power);
+            add(spec, spec + L->brake, Brake);
+            add(spec, spec + L->speed, Speed);
             return;
         }
         for (uintptr_t o = 0xC80; o < game::B().machine_end; o += 8) {
             uintptr_t p;
             if (!game::ReadAt(m + o, p) || !Plaus(p)) continue;
+            slots.push_back({ m + o, p, p });
             bool dup = false; for (auto s : seen) if (s == p) dup = true;
             if (dup) continue;
             seen.push_back(p);
@@ -84,29 +125,32 @@ namespace {
                 float a = f[k], b = f[k + 1], c = f[k + 2], r = f[k + 3], pw = f[k + 4], s = f[k + 5];
                 if (a >= 300 && a <= 10000 && b >= 300 && b <= 10000 && c >= 300 && c <= 10000 && r >= 1e4f && r < 1e8f &&
                     pw >= 1e4f && pw < 1e8f && s > 0.3f && s < 80) {
-                    add(p + 4 * (k + 3), Power); add(p + 4 * (k + 4), Power); add(p + 4 * (k + 5), Speed);
+                    add(p, p + 4 * (k + 3), Power); add(p, p + 4 * (k + 4), Power); add(p, p + 4 * (k + 5), Speed);
                 }
             }
             for (size_t k = 0; k + 4 <= n; ++k) {
                 float deg = f[k], rate = f[k + 1], brake = f[k + 2], top = f[k + 3];
                 if (deg >= 10 && deg <= 90 && Whole(deg) && rate >= 0.05f && rate <= 10 && brake >= 1000 && brake <= 1e5f &&
                     Whole(brake) && top >= 3 && top <= 100) {
-                    add(p + 4 * (k + 2), Brake); add(p + 4 * (k + 3), Speed);
+                    add(p, p + 4 * (k + 2), Brake); add(p, p + 4 * (k + 3), Speed);
                 }
             }
             // geared engine: torque, max rpm, min rpm at +0x60 of a struct starting on this pointer's 16-byte line
             // bike (dirt bike, snowmobile): from B().bike_row (+0x300 on public) mass, wheelbase, thrust, brake ...
             // +0x64 power
             const size_t r = game::B().bike_row / 4;
-            bool bike = n > r + 0x19 && f[r] >= 50 && f[r] <= 2000 && f[r + 1] >= 0.5f && f[r + 1] <= 3 && f[r + 2] >= 100 &&
-                        f[r + 2] <= 1e5f && f[r + 3] >= 100 && f[r + 3] <= 1e5f && f[r + 0x19] >= 1e3f && f[r + 0x19] <= 1e7f;
-            if (bike) { add(p + 4 * r + 8, Power); add(p + 4 * r + 0x64, Power); add(p + 4 * r + 0xC, Brake); d.geared = true; }
+            const size_t w = game::B().bike_power / 4, g = game::B().engine_row / 4;
+            bool bike = n > r + w && f[r] >= 50 && f[r] <= 2000 && f[r + 1] >= 0.5f && f[r + 1] <= 3 && f[r + 2] >= 100 &&
+                        f[r + 2] <= 1e5f && f[r + 3] >= 100 && f[r + 3] <= 1e5f && f[r + w] >= 1e3f && f[r + w] <= 1e7f;
+            if (bike) { add(p, p + 4 * r + 8, Power); add(p, p + 4 * (r + w), Power); add(p, p + 4 * r + 0xC, Brake); d.geared = true; }
             // geared engine at +0x60: torque, max rpm, min rpm, and no rimpull right after (that is the rimpull shape)
-            else if (n > 0x1B && f[0x18] >= 50 && f[0x18] <= 30000 && Whole(f[0x18]) && f[0x19] >= 1000 && f[0x19] <= 12000 &&
-                     f[0x1A] >= 300 && f[0x1A] <= 3000 && f[0x1A] < f[0x19] && f[0x1B] < 1000) {
-                add(p + 0x60, Power); d.geared = true;
+            else if (n > g + 3 && f[g] >= 50 && f[g] <= 30000 && Whole(f[g]) && f[g + 1] >= 1000 && f[g + 1] <= 12000 &&
+                     f[g + 2] >= 300 && f[g + 2] <= 3000 && f[g + 2] < f[g + 1] && f[g + 3] < 1000) {
+                add(p, p + 4 * g, Power); d.geared = true;
             }
         }
+        for (auto& s : slots)                            // where the machine points at each struct a field is in
+            for (auto& f : d.fields) if (f.base == s.base) { d.slots.push_back(s); break; }
     }
 }
 
@@ -191,8 +235,7 @@ struct Vehicle : Feature {
     void DropGone() {
         bool any = false;
         for (auto it = drives.begin(); it != drives.end();) {
-            auto& d=it->second;
-            if (game::Machine(it->first) == d.machine && (!d.spec || CurrentSpec(d.machine)==d.spec)) { ++it; continue; }
+            if (Held(it->second, game::Machine(it->first))) { ++it; continue; }
             GiveBack(it->second); it = drives.erase(it); any = true;
         }
         if (any) lastScan = 0;                           // look again soon: a field another machine shares is free now
@@ -215,18 +258,25 @@ struct Vehicle : Feature {
         char seatCls[32] = "";
         int seat = game::Seat();
         if (boosting && (seat < 0 || !game::MachineClass(size_t(seat), seatCls, sizeof seatCls))) seatCls[0] = 0;
-        for (auto& [i, d] : drives) {
+        for (auto it = drives.begin(); it != drives.end();) {
+            auto& [i, d] = *it;
             // boost is for what you drive (and the machines of its kind, which may share its settings)
             bool boosted = boosting && (int(i) == Writer(seat) || (!d.spec && seatCls[0] && !strcmp(d.cls, seatCls)));
+            bool gone = false;
             for (auto& f : d.fields) {
                 float cur;
                 if (!game::ReadAt(f.addr, cur)) continue;
-                if (cur != f.written) f.orig = cur;          // the game changed it (new config): that is the new stock value
+                if (cur != f.written) {                      // the game changed it (new config): that is the new stock value,
+                    if (!held::plausible(cur, f.orig)) { gone = true; break; }   // unless it is no setting at all any more
+                    f.orig = cur;
+                }
                 float m = mult[f.kind] * (boosted && f.kind != Brake ? boost : 1.0f);
                 float want = restore ? f.orig : f.orig * m;
                 if (cur != want) game::WriteAt(f.addr, want);
                 f.written = want;
             }
+            if (!gone) { ++it; continue; }
+            GiveBack(d); it = drives.erase(it); lastScan = 0;
         }
     }
 
@@ -282,9 +332,17 @@ struct Vehicle : Feature {
         ui::Mult("Engine power", &mult[Power], 0.5f, 20.0f);
         ui::Mult("Top speed", &mult[Speed], 0.5f, 10.0f);
         ui::Mult("Brakes", &mult[Brake], 0.5f, 10.0f);
-        char bl[192]; snprintf(bl, sizeof bl, T("Boost, hold %s###boost"), keys::Name(keys::Boost));
+        const bool boostKey = keys::Vk(keys::Boost) != 0;
+        char bl[192];
+        if (boostKey) snprintf(bl, sizeof bl, T("Boost, hold %s###boost"), keys::Name(keys::Boost));
+        else snprintf(bl, sizeof bl, "%s###boost", T("Engine boost (hold)"));
+        ImGui::BeginDisabled(!boostKey);
         ui::Slider(bl, &boost, 1, 10, boost > 1 ? "%.1f\xC3\x97" : "off");
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip(T("Hold %s while driving for this much extra power and top speed."), keys::Name(keys::Boost));
+        ImGui::EndDisabled();
+        if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
+            if (boostKey) ImGui::SetTooltip(T("Hold %s while driving for this much extra power and top speed."), keys::Name(keys::Boost));
+            else ImGui::SetTooltip("%s %s, %s", T("No key for this."), T("Game"), T("Keys"));
+        }
         static const char* presets[] = { "Stock", "Fast \xC3\x97" "2", "Monster \xC3\x97" "5" };
         bool stock = mult[Power] == 1 && mult[Speed] == 1 && mult[Brake] == 1;
         bool fast = mult[Power] == 2 && mult[Speed] == 2 && mult[Brake] == 2;
@@ -297,8 +355,8 @@ struct Vehicle : Feature {
 
         ui::Sub("Recovery");
         ImGui::BeginDisabled(seat < 0);
-        char uf[192]; snprintf(uf, sizeof uf, T("Unflip this machine (%s)###unflip"), keys::Name(keys::Unflip));
-        if (ui::Button(uf, ImVec2(-1, 0))) Unflip();
+        char uf[192]; snprintf(uf, sizeof uf, T("Unflip this machine (%s)###unflip"), keys::Tag(keys::Unflip));
+        if (ui::Button(keys::Tidy(uf), ImVec2(-1, 0))) Unflip();
         ImGui::EndDisabled();
         if (note[0]) ui::Note("%s", note);
     }

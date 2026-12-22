@@ -551,6 +551,9 @@
   "Dirt Town trainer · %s puts it away · %s switches everything off": "Dirt Town-trainer · %s zet hem weg · %s zet alles uit",
   "Dirt Town trainer · %s puts it away · hotkeys are off (Game, Keys)": "Dirt Town-trainer · %s zet hem weg · sneltoetsen staan uit (Spel, Toetsen)",
   "Right-click: back to normal": "Rechtsklik: terug naar normaal",
-  "up": "omhoog"
+  "up": "omhoog",
+  "In multiplayer the host's game decides this: it is off while you are a guest.": "In multiplayer beslist het spel van de host: uit zolang je gast bent.",
+  "Game speed stays normal in multiplayer": "Spelsnelheid blijft normaal in multiplayer",
+  "Speeds the whole world up or down. Single player only: in multiplayer it stays normal.": "Versnelt of vertraagt de hele wereld. Alleen singleplayer: in multiplayer blijft het normaal."
  }
 }

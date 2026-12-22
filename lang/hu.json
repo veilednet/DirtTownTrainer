@@ -551,6 +551,9 @@
   "Dirt Town trainer · %s puts it away · %s switches everything off": "Dirt Town trainer · %s elrejti · %s mindent kikapcsol",
   "Dirt Town trainer · %s puts it away · hotkeys are off (Game, Keys)": "Dirt Town trainer · %s elrejti · a gyorsbillentyűk ki vannak kapcsolva (Játék, Billentyűk)",
   "Right-click: back to normal": "Jobb klikk: vissza normálra",
-  "up": "fel"
+  "up": "fel",
+  "In multiplayer the host's game decides this: it is off while you are a guest.": "Többjátékos módban a házigazda játéka dönt: amíg vendég vagy, ki van kapcsolva.",
+  "Game speed stays normal in multiplayer": "Többjátékos módban a játék sebessége normál marad",
+  "Speeds the whole world up or down. Single player only: in multiplayer it stays normal.": "Felgyorsítja vagy lelassítja az egész világot. Csak egyjátékos módban: többjátékosban normál marad."
  }
 }

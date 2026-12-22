@@ -4,6 +4,7 @@
 // values: a struct counts when it holds at least two of them, one a force, and a rate only counts
 // within 0x100 bytes of a force. Verified on excavator, large loader, dozer, hooklift and hauler.
 #include "teleport.h"
+#include "held.h"
 #include "../feature.h"
 #include "../lang.h"
 #include "../paths.h"
@@ -62,14 +63,20 @@ namespace {
     }
 
     enum Kind { Rate, Force };
-    struct Field { uintptr_t addr; float orig, written; Kind kind; uintptr_t machine; };
+    struct Field { uintptr_t addr; float orig, written; Kind kind; uintptr_t base; };   // base: the struct it is in
+    // one machine's settings, and where the machine points at the structs they are in (vt: its vtable when found)
+    struct Found { uintptr_t machine = 0, vt = 0; std::vector<held::Slot> slots; std::vector<Field> fields; };
+    struct Tried { uintptr_t machine, vt; };
+
+    bool ReadPtr(uintptr_t a, uintptr_t& v) { return game::ReadAt(a, v); }
+    uintptr_t Vt(uintptr_t m) { uintptr_t v = 0; game::ReadAt(m, v); return v; }
 }
 
 struct Hydraulics : Feature {
     float mult[2] = { 1, 1 };
-    std::map<size_t, std::vector<Field>> found;     // by machine number
+    std::map<size_t, Found> found;                   // by machine number
     std::set<uintptr_t> claimed;                     // every address we write, across machines
-    std::set<size_t> tried;                          // machines scanned (found or not)
+    std::map<size_t, Tried> tried;                   // machines scanned (found or not), and which machine was in the slot
     ULONGLONG lastScan = 0;
     uintptr_t scannedFor = 0;
 
@@ -92,13 +99,14 @@ struct Hydraulics : Feature {
         if (!m) return;
         static thread_local std::vector<unsigned char> obj(game::B().machine_end + 0xE0), win(0x2000);
         size_t got = ReadSome(m, obj.data(), obj.size());
-        std::set<uintptr_t> ptrs;
+        std::map<uintptr_t, std::vector<held::Slot>> ptrs;   // struct start -> where in the machine it is pointed at
         for (size_t o = 0; o + 8 <= got; o += 8) {
             uintptr_t p; memcpy(&p, &obj[o], 8);
-            if (Plaus(p)) ptrs.insert(p & ~uintptr_t(15));
+            if (Plaus(p)) ptrs[p & ~uintptr_t(15)].push_back({ m + o, p, p & ~uintptr_t(15) });
         }
         std::vector<Field> fields;
-        for (uintptr_t p : ptrs) {
+        std::vector<held::Slot> slots;
+        for (auto& [p, at] : ptrs) {
             size_t n = ReadSome(p, win.data(), win.size()) / 4 * 4;
             if (n < 64) continue;
             const float* f = reinterpret_cast<const float*>(win.data());
@@ -132,61 +140,96 @@ struct Hydraulics : Feature {
                 for (size_t j = 0; j < cand.size() && j < allowed; ++j) { rateAt.push_back(cand[j].second); distinct.insert(v); }
             }
             if (distinct.size() < 2) continue;
-            for (size_t k : forceAt) if (claimed.insert(p + k * 4).second) fields.push_back({ p + k * 4, f[k], f[k], Force, m });
-            for (size_t k : rateAt) if (claimed.insert(p + k * 4).second) fields.push_back({ p + k * 4, f[k], f[k], Rate, m });
+            size_t had = fields.size();
+            for (size_t k : forceAt) if (claimed.insert(p + k * 4).second) fields.push_back({ p + k * 4, f[k], f[k], Force, p });
+            for (size_t k : rateAt) if (claimed.insert(p + k * 4).second) fields.push_back({ p + k * 4, f[k], f[k], Rate, p });
+            if (fields.size() > had) slots.insert(slots.end(), at.begin(), at.end());
         }
-        if (!fields.empty()) found[i] = std::move(fields);
+        if (fields.empty()) return;
+        Found e; e.machine = m; e.vt = Vt(m); e.slots = std::move(slots); e.fields = std::move(fields);
+        found[i] = std::move(e);
     }
 
     void Rescan() {
         lastScan = GetTickCount64();
         size_t n = game::MachineCount();
         for (size_t i = 0; i < n; ++i) {
-            if (tried.count(i) || !game::Machine(i)) continue;
+            uintptr_t m = game::Machine(i);
+            if (!m) continue;
+            auto t = tried.find(i);                        // a slot is scanned again once another machine is in it
+            if (t != tried.end() && t->second.machine == m && t->second.vt == Vt(m)) continue;
             char cls[64];                                  // the game's class name; the machine's own name as a fallback
             if (!game::MachineClass(i, cls, sizeof cls) && !game::MachineName(i, cls, sizeof cls)) continue;
-            tried.insert(i);
+            tried[i] = { m, Vt(m) };
             if (const Spec* sp = SpecFor(cls)) ScanMachine(i, *sp);
         }
+    }
+
+    // still the machine and the structs it was found with: the same object in its slot of the game's list, and
+    // every struct we write still hangs off it. Anything else is freed or reused memory and is not written.
+    bool Held(const Found& e, uintptr_t now) {
+        if (!now || now != e.machine || Vt(now) != e.vt) return false;
+        for (auto& f : e.fields) if (!held::holds(e.slots, f.base, ReadPtr)) return false;
+        return true;
+    }
+
+    // its fields go back to stock only while a machine in the game's list still holds their struct (it was not freed
+    // with the machine) and they still hold what we wrote; then they are dropped and the slot is scanned again
+    std::map<size_t, Found>::iterator Drop(std::map<size_t, Found>::iterator it) {
+        std::vector<uintptr_t> live, yes, no;          // the game's list now; structs found in use / not in use
+        for (size_t i = 0, n = game::MachineCount(); i < n; ++i) if (uintptr_t m = game::Machine(i)) live.push_back(m);
+        for (auto& f : it->second.fields) {
+            bool alive;
+            if (std::find(yes.begin(), yes.end(), f.base) != yes.end()) alive = true;
+            else if (std::find(no.begin(), no.end(), f.base) != no.end()) alive = false;
+            else {
+                alive = held::referenced(it->second.slots, f.base, live, game::B().machine_end + 0xE0, ReadPtr);
+                (alive ? yes : no).push_back(f.base);
+            }
+            float v; if (alive && game::ReadAt(f.addr, v) && v == f.written) game::WriteAt(f.addr, f.orig);
+            claimed.erase(f.addr);
+        }
+        tried.erase(it->first);
+        return found.erase(it);
     }
 
     void Report() {
         FILE* fp = nullptr;
         if (_wfopen_s(&fp, paths::Temp(L"dt_hydraulics.txt").c_str(), L"w") || !fp) return;
-        for (auto& [i, fs] : found) {
+        for (auto& [i, e] : found) {
             char name[64] = "?"; game::MachineName(i, name, sizeof name);
             fprintf(fp, "%zu %s:", i, name);
-            for (auto& f : fs) fprintf(fp, " %s=%g", f.kind == Rate ? "rate" : "force", f.orig);
+            for (auto& f : e.fields) fprintf(fp, " %s=%g", f.kind == Rate ? "rate" : "force", f.orig);
             fputc('\n', fp);
         }
         fclose(fp);
     }
 
     void Apply(bool restore) {
-        for (auto& [i, fs] : found)
-            for (auto& f : fs) {
+        for (auto it = found.begin(); it != found.end();) {
+            bool gone = false;
+            for (auto& f : it->second.fields) {
                 float cur;
                 if (!game::ReadAt(f.addr, cur)) continue;
-                if (cur != f.written) f.orig = cur;                // reloaded by the game: new stock value
+                if (cur != f.written) {                            // reloaded by the game: new stock value,
+                    if (!held::plausible(cur, f.orig)) { gone = true; break; }   // unless it is no setting at all any more
+                    f.orig = cur;
+                }
                 float want = restore ? f.orig : f.orig * mult[f.kind];
                 if (cur != want) game::WriteAt(f.addr, want);
                 f.written = want;
             }
+            it = gone ? Drop(it) : std::next(it);
+        }
     }
 
     void Forget() { found.clear(); claimed.clear(); tried.clear(); }
 
-    // a machine number can be reused for a newly bought machine, or empty when one is sold: its fields go back
-    // to stock while they still hold what we wrote, and are dropped before anything else is written to them
+    // a machine number can be reused for a newly bought machine, or empty when one is sold, and the game can put a
+    // new machine at the old one's address: those are dropped before anything else is written to them
     void DropGone() {
-        for (auto it = found.begin(); it != found.end();) {
-            if (!it->second.empty() && game::Machine(it->first) == it->second[0].machine) { ++it; continue; }
-            for (auto& f : it->second) {
-                float v; if (game::ReadAt(f.addr, v) && v == f.written) game::WriteAt(f.addr, f.orig);
-                claimed.erase(f.addr);
-            }
-            tried.erase(it->first); it = found.erase(it);
-        }
+        for (auto it = found.begin(); it != found.end();)
+            it = Held(it->second, game::Machine(it->first)) ? std::next(it) : Drop(it);
     }
 
     void Tick() override {
@@ -194,7 +237,6 @@ struct Hydraulics : Feature {
         if (scannedFor != game::Session()) { Forget(); scannedFor = game::Session(); lastScan = 0; }
         DropGone();
         if (GetTickCount64() - lastScan > 3000) {
-            for (size_t i : std::set<size_t>(tried)) if (!found.count(i) && !game::Machine(i)) tried.erase(i);   // empty slots: scan again when refilled
             size_t before = found.size();
             Rescan();
             if (found.size() != before) Report();
@@ -210,7 +252,7 @@ struct Hydraulics : Feature {
         if (seat >= 0) {
             char raw[64] = "", name[64] = "";
             game::MachineName(seat, raw, sizeof raw); tp::Pretty(raw, name, sizeof name);
-            if (found.count(size_t(seat))) ui::Hint("%s: %zu hydraulic settings found.", name, found[size_t(seat)].size());
+            if (found.count(size_t(seat))) ui::Hint("%s: %zu hydraulic settings found.", name, found[size_t(seat)].fields.size());
             else ui::Hint("%s has no arm or bed this card knows.", name);
         } else {
             ui::Hint("Excavator, loaders, dozer blade, hooklift, hauler bed and the pickup's winch. %zu machines found on this site.", found.size());

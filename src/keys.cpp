@@ -43,6 +43,7 @@ namespace {
             int vk = int(settings::F(key, float(b.def)));
             b.vk = vk >= 0 && vk < 256 ? vk : b.def;
         }
+        if (!g_b[keys::Menu].vk) g_b[keys::Menu].vk = g_b[keys::Menu].def;   // the menu always has a key
     }
     void Save(const Bind& b) {
         char key[40]; snprintf(key, sizeof key, "key.%s", b.slug);
@@ -61,10 +62,47 @@ namespace keys {
     const char* VkName(int vk) { return T(input::VkName(vk)); }     // as the game names keys, in the player's layout
     const char* Name(Id id) { snprintf(g_names[id], sizeof g_names[id], "%s", VkName(Vk(id))); return g_names[id]; }
 
+    const char* Tag(Id id) { return Vk(id) ? Name(id) : "\x01"; }
+    const char* Note(Id id) { return Vk(id) ? Name(id) : ""; }
+    char* Tidy(char* text) {
+        static const char* const open[] = { "(", "\xEF\xBC\x88" };       // and the full-width ones of Chinese
+        static const char* const shut[] = { ")", "\xEF\xBC\x89" };
+        char* mark;
+        while ((mark = strchr(text, 1)) != nullptr) {
+            char *from = mark, *to = mark + 1;
+            bool paren = false;
+            for (int i = 0; i < 2 && !paren; ++i) {
+                const size_t a = strlen(open[i]), b = strlen(shut[i]);
+                if (size_t(mark - text) < a || memcmp(mark - a, open[i], a) || strncmp(to, shut[i], b)) continue;
+                from = mark - a; to += b; paren = true;
+                while (from > text && from[-1] == ' ') --from;
+            }
+            if (!paren) {                                                 // a part between two middle dots
+                for (char* p = mark; p > text + 1; --p) if (!memcmp(p - 2, "\xC2\xB7", 2)) { from = p - 2; break; }
+                if (from != mark) {
+                    while (from > text && from[-1] == ' ') --from;
+                    char* next = strstr(to, "\xC2\xB7");
+                    if (next) { to = next; while (to > text && to[-1] == ' ') --to; } else to += strlen(to);
+                }
+            }
+            memmove(from, to, strlen(to) + 1);
+        }
+        return text;
+    }
+
     // The menu key is already consumed in the window procedure. Keep short taps
     // until the render thread checks them and ignore Windows auto-repeat.
     static std::atomic<bool> menuPress{false};
     void QueueMenuPress() { menuPress.store(true); }
+
+    bool MenuKey(int raw, int vk) {
+        Load();
+        const int m = g_b[Menu].vk;
+        if (m && (vk == m || raw == m)) return true;       // raw: an old generic Shift / Ctrl / Alt still works
+        if (raw != VK_INSERT) return false;
+        for (int i = 0; i < Count; ++i) if (i != Menu && g_b[i].vk == VK_INSERT) return false;
+        return true;
+    }
 
     bool Pressed(Id id) {
         if (id == Menu) return menuPress.exchange(false) && g_capture < 0 && input::GameFocused();
@@ -89,6 +127,11 @@ namespace keys {
 
     void Set(Id id, int vk) {
         Load();
+        if (vk && id != Menu && g_b[Menu].vk == vk) {      // the menu's key is never taken away: it could not be opened again
+            ui::Toast("The menu always needs a key.");
+            g_b[id].was = true;
+            return;
+        }
         if (vk) for (int i = 0; i < Count; ++i)
             if (i != id && g_b[i].vk == vk) {            // one key, one job
                 g_b[i].vk = 0; Save(g_b[i]);

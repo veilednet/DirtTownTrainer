@@ -15,7 +15,15 @@ namespace keys {
     int Vk(Id id);                       // 0 when it has no key
     const char* Name(Id id);             // "F2", "Left Alt", "none"
     const char* VkName(int vk);
+    // for texts that name a key: Tag is its name, or a mark when it has none; Tidy then takes the part of the text
+    // around the mark out again ("Back (F3)" / "Back", "... · F4 switches everything off" / nothing)
+    const char* Tag(Id id);
+    char* Tidy(char* text);
+    const char* Note(Id id);             // its name, "" when it has none (beside a page's heading)
     void QueueMenuPress();
+    // does this key press (raw: the message's key, vk: with its side, input::MessageVk) open the menu? Its own key,
+    // and Insert too while no other hotkey has Insert, so a menu key that does not reach the game can not lock anyone out
+    bool MenuKey(int raw, int vk);
     bool Pressed(Id id);                 // once per press; call once a frame
     bool Down(Id id);                    // held
     void Set(Id id, int vk);             // 0 clears it; a key another bind has is taken from that one (returned by Taken)

@@ -46,12 +46,16 @@ static std::atomic<bool> g_execArmed{ false };  // the shared queue table is pat
 // The hooks sit on the game's own swap chain object, not on DXGI's shared table of functions: the object
 // gets a private copy of that table with three entries changed. Steam's overlay looks at the shared table
 // whenever a swap chain is made and hooks whatever it finds there; if it finds ours, the two call each
-// other without end. The shared table is only patched for the one frame it takes to see the game's
-// swap chain (g_armed), after the overlay has settled.
+// other without end (the crash at the main menu: the game made its swap chain while the table was patched).
+// So the shared table is left alone: the swap chain is found in the game's memory, by the table it points at
+// and the window it draws to (FindSwapChain).
 static IDXGISwapChain3* g_sc;                 // the game's swap chain, once seen
 static void** g_scOrigVt;                     // its own table, to put back
 static void* g_privVt[64];                    // the copy it uses while we are loaded
-static std::atomic<bool> g_armed{ false };
+// read off a swap chain of our own: where it keeps its queue and its window (0: not found), which heap it is in,
+// and how far into its block of that heap it starts
+static size_t g_scQueueAt = 0, g_scWndAt = 0, g_scBlock = 0;
+static HANDLE g_scHeap = nullptr;
 static std::atomic<ULONGLONG> g_lastPresent{ 0 };
 static int g_initTries = 0;
 static ClipFn oClipCursor; static SetPosFn oSetCursorPos;
@@ -170,17 +174,17 @@ static bool InitRenderImpl(IDXGISwapChain3* sc) {
 
     D3D12_DESCRIPTOR_HEAP_DESC hd{};
     hd.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV; hd.NumDescriptors = 1;
-    if (FAILED(R.dev->CreateDescriptorHeap(&hd, IID_PPV_ARGS(&R.rtvHeap)))) return false;
+    if (FAILED(R.dev->CreateDescriptorHeap(&hd, IID_PPV_ARGS(&R.rtvHeap)))) { Log("renderer: step 1 failed, device %08lX", R.dev->GetDeviceRemovedReason()); return false; }
     hd.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV; hd.NumDescriptors = kSrvCap; hd.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
-    if (FAILED(R.dev->CreateDescriptorHeap(&hd, IID_PPV_ARGS(&R.srvHeap)))) return false;
+    if (FAILED(R.dev->CreateDescriptorHeap(&hd, IID_PPV_ARGS(&R.srvHeap)))) { Log("renderer: step 2 failed, device %08lX", R.dev->GetDeviceRemovedReason()); return false; }
     R.srvInc = R.dev->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
     for (int i = kSrvCap - 1; i >= 0; --i) R.freeSrv.push_back(i);
 
     for (UINT i = 0; i < R.slots; ++i)
-        if (FAILED(R.dev->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&R.alloc[i])))) return false;
-    if (FAILED(R.dev->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, R.alloc[0], nullptr, IID_PPV_ARGS(&R.list)))) return false;
+        if (FAILED(R.dev->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&R.alloc[i])))) { Log("renderer: step 3 failed, device %08lX", R.dev->GetDeviceRemovedReason()); return false; }
+    if (FAILED(R.dev->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, R.alloc[0], nullptr, IID_PPV_ARGS(&R.list)))) { Log("renderer: step 3 failed, device %08lX", R.dev->GetDeviceRemovedReason()); return false; }
     R.list->Close();
-    if (FAILED(R.dev->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&R.fence)))) return false;
+    if (FAILED(R.dev->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&R.fence)))) { Log("renderer: step 4 failed, device %08lX", R.dev->GetDeviceRemovedReason()); return false; }
     R.ev = CreateEventW(nullptr, FALSE, FALSE, nullptr);
     if (!R.ev) return false;
 
@@ -218,20 +222,20 @@ static void RestoreSwapChain() {
 static void STDMETHODCALLTYPE HkExec(ID3D12CommandQueue* q, UINT n, ID3D12CommandList* const* l);
 static void ArmExec() { if (!g_execArmed.exchange(true)) PatchPtr(&g_qVt[10], reinterpret_cast<void*>(HkExec)); }
 static void DisarmExec() { if (g_execArmed.exchange(false)) PatchPtr(&g_qVt[10], reinterpret_cast<void*>(oExec)); }
-// the shared table: patched only while waiting to see the game's swap chain
-static void Arm() {
-    if (g_armed.exchange(true)) return;
-    PatchPtr(&g_scVt[22], reinterpret_cast<void*>(HkPresent1)); PatchPtr(&g_scVt[8], reinterpret_cast<void*>(HkPresent));
-}
-static void Disarm() {
-    if (!g_armed.exchange(false)) return;
-    PatchPtr(&g_scVt[8], reinterpret_cast<void*>(oPresent)); PatchPtr(&g_scVt[22], reinterpret_cast<void*>(oPresent1));
+// the queue a swap chain draws with, from the place our own swap chain kept its queue; null when it is not there
+static ID3D12CommandQueue* QueueOf(IDXGISwapChain3* sc) {
+    if (!g_scQueueAt) return nullptr;
+    __try {
+        auto* q = *reinterpret_cast<ID3D12CommandQueue**>(reinterpret_cast<uintptr_t>(sc) + g_scQueueAt);
+        if (!q || *reinterpret_cast<void***>(q) != g_qVt || q->GetDesc().Type != D3D12_COMMAND_LIST_TYPE_DIRECT) return nullptr;
+        q->AddRef();
+        return q;
+    } __except (EXCEPTION_EXECUTE_HANDLER) { return nullptr; }
 }
 
 static void DestroyRender();
-// first Present after arming: move the hooks from the shared table onto this swap chain
+// put the hooks on this swap chain. Under g_frameLock: a frame of the last one may be under way
 static void Adopt(IDXGISwapChain3* sc) {
-    Disarm();
     if (sc == g_sc && *reinterpret_cast<void***>(sc) == g_privVt) return;
     if (g_sc && R.ready) {                              // the game made a new swap chain: start over on it
         if (oWndProc && g_hwnd) SetWindowLongPtrW(g_hwnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(oWndProc));
@@ -245,7 +249,8 @@ static void Adopt(IDXGISwapChain3* sc) {
     g_scOrigVt = vt; g_sc = sc;
     if (g_queue) { g_queue->Release(); g_queue = nullptr; }
     HRESULT hr = sc->GetDevice(IID_PPV_ARGS(&g_queue));                        // a D3D12 swap chain's "device" is its queue
-    if (FAILED(hr) || !g_queue) { g_queue = nullptr; Log("the swap chain does not give its queue (%08lX): watching for it", hr); ArmExec(); }
+    if (FAILED(hr) || !g_queue) g_queue = QueueOf(sc);
+    if (!g_queue) { Log("the swap chain does not give its queue (%08lX): watching for it", hr); ArmExec(); }
     *reinterpret_cast<void***>(sc) = g_privVt;
     Log("hooked the game's swap chain %p (queue %p)", static_cast<void*>(sc), static_cast<void*>(g_queue));
 }
@@ -253,7 +258,7 @@ static void Adopt(IDXGISwapChain3* sc) {
 static void Shutdown() {
     // put everything back the way it was
     menu::Shutdown();                                 // features undo their own patches first
-    Disarm(); DisarmExec();
+    DisarmExec();
     RestoreSwapChain();
     if (g_iatClip) PatchPtr(reinterpret_cast<void**>(g_iatClip), oClipCursor);
     if (g_iatSetPos) PatchPtr(reinterpret_cast<void**>(g_iatSetPos), oSetCursorPos);
@@ -273,11 +278,16 @@ static void Shutdown() {
     if (t) CloseHandle(t);
 }
 
+// The features' lists of what they write into the game (menu::Tick, Draw, Shutdown) are only ever touched under
+// this lock: by the thread that presents, or by the loader thread when it unloads with nothing presenting.
+static SRWLOCK g_frameLock = SRWLOCK_INIT;
 static void FrameImpl(IDXGISwapChain3* sc);
 static void Frame(IDXGISwapChain3* sc) {
     static thread_local bool inside = false;          // Present1 -> Present chains must not draw twice
     if (inside) return;
-    inside = true; FrameImpl(sc); inside = false;
+    inside = true;
+    AcquireSRWLockExclusive(&g_frameLock); FrameImpl(sc); ReleaseSRWLockExclusive(&g_frameLock);
+    inside = false;
 }
 
 static void FrameImpl(IDXGISwapChain3* sc) {
@@ -374,14 +384,12 @@ static void FrameImpl(IDXGISwapChain3* sc) {
 static HRESULT STDMETHODCALLTYPE HkPresent(IDXGISwapChain3* sc, UINT sync, UINT flags) {
     InHook in;
     g_lastPresent = GetTickCount64();
-    if (g_armed) Adopt(sc);
     if (!(flags & DXGI_PRESENT_TEST)) Frame(sc);
     return oPresent(sc, sync, flags);
 }
 static HRESULT STDMETHODCALLTYPE HkPresent1(IDXGISwapChain3* sc, UINT sync, UINT flags, const DXGI_PRESENT_PARAMETERS* p) {
     InHook in;
     g_lastPresent = GetTickCount64();
-    if (g_armed) Adopt(sc);
     if (!(flags & DXGI_PRESENT_TEST)) Frame(sc);
     return oPresent1(sc, sync, flags, p);
 }
@@ -448,7 +456,7 @@ static LRESULT CALLBACK HkWndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
     InHook in;
     const bool firstPress = !(l & (1 << 30));
     if ((m == WM_KEYDOWN || m == WM_SYSKEYDOWN) && firstPress) {
-        if (keys::Capturing() < 0 && keys::Vk(keys::Menu) && int(w) == keys::Vk(keys::Menu)) {
+        if (keys::Capturing() < 0 && keys::MenuKey(int(w), input::MessageVk(w, l))) {
             keys::QueueMenuPress();
             return 0;
         }
@@ -469,6 +477,10 @@ static LRESULT CALLBACK HkWndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
 }
 
 // ------------------------------------------------------------------------------------------------
+static bool InHeap(HANDLE heap, uintptr_t block) {           // a block in use, not one that was let go
+    __try { return HeapValidate(heap, 0, reinterpret_cast<void*>(block)) != 0; }
+    __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+}
 static bool GetVtables() {
     WNDCLASSEXW wc{ sizeof(wc) }; wc.lpfnWndProc = DefWindowProcW; wc.hInstance = g_self; wc.lpszClassName = L"dt_internal_dummy";
     RegisterClassExW(&wc);
@@ -486,6 +498,18 @@ static bool GetVtables() {
             if (SUCCEEDED(hs = f->CreateSwapChainForHwnd(q, w, &sd, nullptr, nullptr, &sc))) {
                 g_scVt = *reinterpret_cast<void***>(sc);
                 g_qVt = *reinterpret_cast<void***>(q);
+                g_scQueueAt = g_scWndAt = 0;
+                for (size_t at = 8; at < 0x1000; at += 8) {
+                    uintptr_t v = 0;
+                    if (!game::ReadAt(reinterpret_cast<uintptr_t>(sc) + at, v)) break;
+                    if (!g_scQueueAt && v == reinterpret_cast<uintptr_t>(q)) g_scQueueAt = at;
+                    if (!g_scWndAt && v == reinterpret_cast<uintptr_t>(w)) g_scWndAt = at;
+                }
+                HANDLE heaps[64]; const DWORD n = GetProcessHeaps(64, heaps);
+                g_scHeap = nullptr;
+                for (size_t back = 0; back <= 0x80 && !g_scHeap; back += 8)
+                    for (DWORD i = 0; i < n && i < 64 && !g_scHeap; ++i)
+                        if (InHeap(heaps[i], reinterpret_cast<uintptr_t>(sc) - back)) { g_scHeap = heaps[i]; g_scBlock = back; }
                 ok = true;
             }
         }
@@ -507,6 +531,38 @@ static bool GameWindowUp() {
         return TRUE;
     }, reinterpret_cast<LPARAM>(&c));
     return c.up;
+}
+
+// Is there a live swap chain here that draws to a window of the game's? One the game let go can still look whole in
+// freed memory, so nothing of it is called: its block must be in use, and its window is read, not asked for.
+static bool GameSwapChain(uintptr_t at) {
+    void** vt = nullptr; HWND h = nullptr; DWORD pid = 0; RECT r{};
+    if (!g_scHeap || !g_scWndAt || !InHeap(g_scHeap, at - g_scBlock)) return false;
+    if (!game::ReadAt(at, vt) || vt != g_scVt || !game::ReadAt(at + g_scWndAt, h) || !IsWindow(h)) return false;
+    GetWindowThreadProcessId(h, &pid);
+    return pid == GetCurrentProcessId() && IsWindowVisible(h) && GetWindowRect(h, &r) && r.right - r.left >= 320;
+}
+// the places in [p, e) that hold `want`; stops where the memory goes away
+static size_t Holding(const uintptr_t* p, const uintptr_t* e, uintptr_t want, uintptr_t* out, size_t max) {
+    size_t n = 0;
+    __try { for (; p < e && n < max; ++p) if (*p == want) out[n++] = reinterpret_cast<uintptr_t>(p); }
+    __except (EXCEPTION_EXECUTE_HANDLER) {}
+    return n;
+}
+// The game's swap chain, found by looking through the program's own heaps for an object with DXGI's swap chain table.
+// Read only; it takes a fraction of a second, on this thread.
+static IDXGISwapChain3* FindSwapChain() {
+    MEMORY_BASIC_INFORMATION m;
+    for (uintptr_t a = 0x10000; VirtualQuery(reinterpret_cast<void*>(a), &m, sizeof m) && !g_unload;) {
+        const uintptr_t b = reinterpret_cast<uintptr_t>(m.BaseAddress), e = b + m.RegionSize;
+        if (e <= a) break;
+        a = e;
+        if (m.State != MEM_COMMIT || m.Type != MEM_PRIVATE || m.Protect != PAGE_READWRITE || m.RegionSize > (size_t(256) << 20)) continue;
+        uintptr_t at[64];
+        const size_t n = Holding(reinterpret_cast<uintptr_t*>(b), reinterpret_cast<uintptr_t*>(e), reinterpret_cast<uintptr_t>(g_scVt), at, 64);
+        for (size_t i = 0; i < n; ++i) if (GameSwapChain(at[i])) return reinterpret_cast<IDXGISwapChain3*>(at[i]);
+    }
+    return nullptr;
 }
 
 static DWORD WINAPI Init(LPVOID) {
@@ -553,17 +609,32 @@ static DWORD WINAPI Init(LPVOID) {
     Sleep(1000);
     Log("Present starts %02X %02X %02X %02X %02X (overlay %s)", now[0], now[1], now[2], now[3], now[4],
         GetModuleHandleW(L"gameoverlayrenderer64.dll") ? "loaded" : "not loaded");
+    Log("a swap chain: queue at +0x%zX, window at +0x%zX, block -0x%zX of heap %p", g_scQueueAt, g_scWndAt, g_scBlock, g_scHeap);
     if (g_unload) { Shutdown(); return 0; }
-    Arm();
-    // from here on: if the game throws its swap chain away and makes another, look for the new one
+    // The game makes its swap chain when it is ready to: look until it is there. After that, when nothing has been
+    // drawn for a while, look again: the game may have thrown it away and made another.
+    ULONGLONG nextLook = 0, since = GetTickCount64(); bool said = false;
     while (!g_unloaded) {
         Sleep(250);
-        if (g_unload && !g_unloaded && GetTickCount64() - g_lastPresent > 2000) { Shutdown(); break; }   // nothing is drawing: unload from here
-        if (g_armed || !g_sc || GetTickCount64() - g_lastPresent < 3000) continue;
-        void** vt = nullptr;
-        if (game::ReadAt(reinterpret_cast<uintptr_t>(g_sc), vt) && vt == g_privVt) continue;   // still ours: the game is only paused
-        Log("the swap chain is gone; looking for the game's new one");
-        Arm();
+        const ULONGLONG t = GetTickCount64();
+        if (g_unload && !g_unloaded && t - g_lastPresent > 2000) {   // nothing is drawing: unload from here
+            AcquireSRWLockExclusive(&g_frameLock);
+            if (!g_unloaded) Shutdown();                   // unless a Present came back and did it meanwhile
+            ReleaseSRWLockExclusive(&g_frameLock);
+            break;
+        }
+        if (g_unload || t < nextLook || (g_sc && t - g_lastPresent < 3000)) continue;
+        IDXGISwapChain3* sc = FindSwapChain();             // never the one we have: that one points at our table
+        const ULONGLONG took = GetTickCount64() - t;
+        nextLook = GetTickCount64() + (g_sc ? 10000 : 500) + took * 4;
+        if (!sc) {
+            if (!g_sc && !said && t - since > 30000) { said = true; Log("the game's swap chain is not found yet (a look takes %llu ms); still looking", took); }
+            continue;
+        }
+        AcquireSRWLockExclusive(&g_frameLock);
+        if (!g_unloaded && !g_unload) { if (g_sc) Log("the game made a new swap chain"); RestoreSwapChain(); g_lastPresent = GetTickCount64(); Adopt(sc); }
+        ReleaseSRWLockExclusive(&g_frameLock);
+        Log("found in %llu ms", took);
     }
     return 0;
 }

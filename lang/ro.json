@@ -551,6 +551,9 @@
   "Dirt Town trainer · %s puts it away · %s switches everything off": "Trainer Dirt Town · %s îl ascunde · %s oprește tot",
   "Dirt Town trainer · %s puts it away · hotkeys are off (Game, Keys)": "Trainer Dirt Town · %s îl ascunde · tastele rapide sunt oprite (Joc, Taste)",
   "Right-click: back to normal": "Click dreapta: înapoi la normal",
-  "up": "sus"
+  "up": "sus",
+  "In multiplayer the host's game decides this: it is off while you are a guest.": "În multiplayer decide jocul gazdei: este oprit cât timp ești invitat.",
+  "Game speed stays normal in multiplayer": "Viteza jocului rămâne normală în multiplayer",
+  "Speeds the whole world up or down. Single player only: in multiplayer it stays normal.": "Accelerează sau încetinește toată lumea jocului. Doar single player: în multiplayer rămâne normală."
  }
 }

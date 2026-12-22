@@ -551,6 +551,9 @@
   "Dirt Town trainer · %s puts it away · %s switches everything off": "Trainer Dirt Town · %s menyimpannya · %s mematikan semuanya",
   "Dirt Town trainer · %s puts it away · hotkeys are off (Game, Keys)": "Trainer Dirt Town · %s menyimpannya · tombol pintas mati (Game, Tombol)",
   "Right-click: back to normal": "Klik kanan: kembali normal",
-  "up": "naik"
+  "up": "naik",
+  "In multiplayer the host's game decides this: it is off while you are a guest.": "Di multipemain, permainan host yang menentukan: nonaktif selama kamu menjadi tamu.",
+  "Game speed stays normal in multiplayer": "Kecepatan permainan tetap normal di multipemain",
+  "Speeds the whole world up or down. Single player only: in multiplayer it stays normal.": "Mempercepat atau memperlambat seluruh dunia. Hanya pemain tunggal: di multipemain tetap normal."
  }
 }

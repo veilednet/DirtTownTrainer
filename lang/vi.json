@@ -551,6 +551,9 @@
   "Dirt Town trainer · %s puts it away · %s switches everything off": "Dirt Town trainer · %s để cất · %s để tắt tất cả",
   "Dirt Town trainer · %s puts it away · hotkeys are off (Game, Keys)": "Dirt Town trainer · %s để cất · phím tắt đang tắt (Game, Phím)",
   "Right-click: back to normal": "Chuột phải: về bình thường",
-  "up": "lên"
+  "up": "lên",
+  "In multiplayer the host's game decides this: it is off while you are a guest.": "Trong chế độ nhiều người chơi, máy chủ phòng quyết định: tắt khi bạn là khách.",
+  "Game speed stays normal in multiplayer": "Tốc độ trò chơi giữ bình thường khi chơi nhiều người",
+  "Speeds the whole world up or down. Single player only: in multiplayer it stays normal.": "Tăng hoặc giảm tốc cả thế giới. Chỉ dành cho chơi đơn: khi chơi nhiều người vẫn bình thường."
  }
 }

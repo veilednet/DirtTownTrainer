@@ -72,8 +72,8 @@ namespace {
         return g_mainTid != 0;
     }
 
-    bool Vec(uintptr_t at, uintptr_t& b, uintptr_t& e) {
-        b = *reinterpret_cast<uintptr_t*>(at); e = *reinterpret_cast<uintptr_t*>(at + 8);
+    bool Vec(uintptr_t at, uintptr_t& b, uintptr_t& e) {                  // lists of 8-byte items
+        b = *reinterpret_cast<uintptr_t*>(at); e = game::ListEnd(b, *reinterpret_cast<uintptr_t*>(at + 8), 8);
         return b <= e && (b != 0 || e == 0);
     }
 
@@ -179,9 +179,15 @@ namespace game {
 
     bool Ready() { return Known(); }
 
+    bool ReadList(uintptr_t offset, size_t item, uintptr_t be[2]) {
+        if (!Read(offset, *reinterpret_cast<uintptr_t(*)[2]>(be))) return false;
+        be[1] = ListEnd(be[0], be[1], item);
+        return be[1] >= be[0] && (be[1] - be[0]) % item == 0;
+    }
+
     size_t MachineCount() {
         uintptr_t be[2];
-        if (!Read(B().machines, be) || be[1] < be[0]) return 0;
+        if (!ReadList(B().machines, 8, be)) return 0;
         return (be[1] - be[0]) / 8;
     }
 
@@ -222,6 +228,15 @@ namespace game {
     }
 
     uintptr_t Walker() { return Session() ? Machine(PlayerMachine()) : 0; }
+
+    // [seat] came and went in the avatar config between builds, and took the fields behind it 8 bytes along. Told by the
+    // most chains a site holds: a whole number at its own place, and no number anyone would set 8 bytes off it.
+    uintptr_t AvatarBack() {
+        const uintptr_t w = Walker(), at = B().chain_cap; uintptr_t c = 0; int here = 0, before = 0;
+        auto cap = [](int v) { return v >= 0 && v <= 100000000; };
+        if (!w || !at || !ReadAt(w + B().w_config, c) || !ReadAt(c + at, here) || cap(here)) return 0;
+        return ReadAt(c + at - 8, before) && cap(before) ? 8 : 0;
+    }
 
     int Seat() {
         // B().controlled: the machine the local player controls (their walker on foot); the game's
@@ -287,7 +302,7 @@ namespace game {
         // the records, checked: a whole number of them, at most 8, each naming two live machines
         int TruckRecords(uintptr_t recs[], int max) {
             uintptr_t be[2];
-            if (!Read(B().loadout_trucks, be) || be[1] < be[0] || (be[1] - be[0]) % 0xF0 || (be[1] - be[0]) / 0xF0 > 8) return 0;
+            if (!ReadList(B().loadout_trucks, 0xF0, be) || (be[1] - be[0]) / 0xF0 > 8) return 0;
             int n = 0;
             for (uintptr_t r = be[0]; r < be[1] && n < max; r += 0xF0) {
                 int pair[2];
@@ -326,7 +341,7 @@ namespace game {
     bool Guest() { int me = 0; return Online() && Read(B().local_player, me) && me != 0; }
     int Owner(size_t machine) {
         uintptr_t be[2]; int who = -1;
-        if (!Read(B().owners, be) || be[1] < be[0] || machine >= (be[1] - be[0]) / 4) return -1;
+        if (!ReadList(B().owners, 4, be) || machine >= (be[1] - be[0]) / 4) return -1;
         return ReadAt(be[0] + machine * 4, who) ? who : -1;
     }
 
@@ -362,7 +377,7 @@ namespace game {
 
     bool MachineClass(size_t i, char* out, size_t n) {
         uintptr_t be[2], sp, p; size_t len;
-        if (!Read(B().classes, be) || be[1] < be[0] || i >= (be[1] - be[0]) / 8) return false;
+        if (!ReadList(B().classes, 8, be) || i >= (be[1] - be[0]) / 8) return false;
         if (!ReadAt(be[0] + i * 8, sp) || !sp || !ReadAt(sp, p) || !ReadAt(sp + 8, len) || len >= n) return false;
         if (!CopyIn(p, out, len)) return false;
         out[len] = 0;
@@ -396,7 +411,7 @@ namespace {
 
     bool CrewOk(uintptr_t at) {
         uintptr_t be[2];
-        if (!game::Read(at, be) || !be[0] || be[1] <= be[0] || (be[1] - be[0]) % 4 || be[1] - be[0] > 64) return false;
+        if (!game::ReadList(at, 4, be) || !be[0] || be[1] == be[0] || be[1] - be[0] > 64) return false;
         for (uintptr_t p = be[0]; p < be[1]; p += 4) {
             float f; if (!game::ReadAt(p, f) || !std::isfinite(f) || f < 0 || f > 1e6f) return false;
         }
@@ -411,7 +426,9 @@ namespace {
         float r, t; return game::Read(at, r) && game::Read(at + 4, t) && r > 0.2f && r < 100 && t > 0.5f && t < 500;
     }
     uintptr_t Pick(uintptr_t base, bool (*ok)(uintptr_t)) {
-        const uintptr_t tries[] = { base, base + 0x20, base - 0x20 };
+        // nearest first: the table value, then 8-byte steps up to 0x40 either way (fields shift unevenly between builds)
+        const uintptr_t tries[] = { base, base + 8, base - 8, base + 0x10, base - 0x10, base + 0x18, base - 0x18, base + 0x20, base - 0x20,
+                                    base + 0x28, base - 0x28, base + 0x30, base - 0x30, base + 0x38, base - 0x38, base + 0x40, base - 0x40 };
         for (uintptr_t t : tries) if (ok(t)) return t;
         return 0;
     }

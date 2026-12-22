@@ -551,6 +551,9 @@
   "Dirt Town trainer · %s puts it away · %s switches everything off": "Trainer Dirt Town · %s le range · %s désactive tout",
   "Dirt Town trainer · %s puts it away · hotkeys are off (Game, Keys)": "Trainer Dirt Town · %s le range · raccourcis désactivés (Jeu, Touches)",
   "Right-click: back to normal": "Clic droit : retour à la normale",
-  "up": "monter"
+  "up": "monter",
+  "In multiplayer the host's game decides this: it is off while you are a guest.": "En multijoueur, c’est la partie de l’hôte qui décide : désactivé tant que vous êtes invité.",
+  "Game speed stays normal in multiplayer": "La vitesse du jeu reste normale en multijoueur",
+  "Speeds the whole world up or down. Single player only: in multiplayer it stays normal.": "Accélère ou ralentit tout le monde du jeu. Solo uniquement : en multijoueur, elle reste normale."
  }
 }

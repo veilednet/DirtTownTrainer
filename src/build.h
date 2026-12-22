@@ -60,10 +60,28 @@ namespace game {
         uintptr_t ground_shift = 0;
         // how far into a machine the engine and hydraulics pages look for its pointers
         uintptr_t machine_end = 0x1320;
+        // how much later the look block's night colours and time of day sit (from 4b79ec0bbdee on), and a material's size
+        uintptr_t look_shift = 0, material = 0x170;
+        // the game's lists are { first, count, capacity } in this build; { first, end, end of capacity } before it
+        bool counted = false;
+        // the bike's power from the start of its row, and its third limit, stop_most_ms (speed lost at once; 0: the build has none)
+        uintptr_t bike_power = 0x64, bike_stop = 0;
+        // where a geared engine's torque, max rpm and min rpm start in a stock machine's drive
+        uintptr_t engine_row = 0x60;
+        // a tree's size, how much later its flags sit, and whether remove_tree takes a reason (0 crushed, 1 charge, 2 off the map)
+        uintptr_t tree_size = 0x2E0, tree_shift = 0;
+        bool tree_reason = false;
     };
 
     const Build& B();                   // the game's build (the public one's table until it is known)
     bool Known();                       // the game is one of the builds in the table
     const char* BuildName();            // "public 32f1c090b71d", "staging d688fe6ae923", or what was found
+    // a list as the game keeps it, read as { first, end } in every build: `end` is the list's second word, `item` its item size
+    inline uintptr_t ListEnd(uintptr_t first, uintptr_t end, size_t item) {
+        if (!B().counted) return end;
+        return end > (size_t(1) << 32) ? 0 : first + end * item;      // no list is that long: 0 is before any first
+    }
+    // and the other way round, for a list the trainer changes
+    inline uintptr_t ListWord(uintptr_t first, uintptr_t end, size_t item) { return B().counted ? (end - first) / item : end; }
     uintptr_t Fn(const Code& c);        // the routine's address, 0 when its code is not what the table says
 }

@@ -30,7 +30,11 @@
 namespace {
     struct GStr { char* p; size_t len; union { char buf[16]; size_t cap; }; };          // libstdc++ std::string
     struct Item { GStr name, tagline; float price; unsigned pad; };                      // a catalogue row
-    struct GVec { uintptr_t b, e, cap; };
+    struct GVec {                                                                         // `e` and `cap` by the build: build.h, ListEnd
+        uintptr_t b, e, cap;
+        uintptr_t End(size_t item) const { return game::ListEnd(b, e, item); }
+        void Set(uintptr_t first, uintptr_t end, uintptr_t full, size_t item) { b = first; e = game::ListWord(first, end, item); cap = game::ListWord(first, full, item); }
+    };
     struct Node { int color; int pad; Node* parent; Node* left; Node* right; GStr key; GVec files; };   // a ship-list entry
     static_assert(sizeof(GStr) == 0x20 && sizeof(Item) == 0x48 && sizeof(Node) == 0x58, "the game's layouts");
 
@@ -194,8 +198,8 @@ struct Shop : Feature {
             if (!node || !file) return false;
             memset(node, 0, sizeof *node); memset(file, 0, sizeof *file);
             if (!MakeStr(node->key, name) || !MakeStr(*file, mesh)) return false;
-            node->files.b = reinterpret_cast<uintptr_t>(file);
-            node->files.e = node->files.cap = node->files.b + sizeof(GStr);
+            const uintptr_t f = reinterpret_cast<uintptr_t>(file);
+            node->files.Set(f, f + sizeof(GStr), f + sizeof(GStr), sizeof(GStr));
             Call<void (*)(bool, Node*, Node*, Node*)>(game::B().tree_insert)(left, node, parent, header);
             ++*reinterpret_cast<size_t*>(reinterpret_cast<uintptr_t>(header) + 0x20);          // the map's count
             return true;
@@ -229,11 +233,13 @@ struct Shop : Feature {
         if (!usable || !shipDone) return;
         __try {
             GVec* v = Call<GVec* (*)()>(game::B().catalogue)();
-            if (!v || !v->b || v->e < v->b || (v->e - v->b) % sizeof(Item) || (v->e - v->b) / sizeof(Item) > 256) return;
+            if (!v || !v->b) return;
+            const uintptr_t vEnd = v->End(sizeof(Item));
+            if (vEnd < v->b || (vEnd - v->b) % sizeof(Item) || (vEnd - v->b) / sizeof(Item) > 256) return;
             if (v->b != ourBuf) {
                 if (!on) return;                                           // never switched on: the game's table is untouched
                 Item* old = reinterpret_cast<Item*>(v->b);
-                size_t n = (v->e - v->b) / sizeof(Item);
+                size_t n = (vEnd - v->b) / sizeof(Item);
                 int add[kOfferCount], nAdd = 0;
                 for (bool& a : added) a = false;
                 for (int i = 0; i < kOfferCount; ++i) {
@@ -263,11 +269,11 @@ struct Shop : Feature {
                 }
                 // the game's old buffer is left as it is (never freed): its long strings are shared with the copy
                 ourBuf = reinterpret_cast<uintptr_t>(buf); nGame = n; nOurs = k;
-                v->b = ourBuf; v->cap = ourBuf + (n + k) * sizeof(Item); v->e = ourBuf + n * sizeof(Item);
+                v->Set(ourBuf, ourBuf + n * sizeof(Item), ourBuf + (n + k) * sizeof(Item), sizeof(Item));
                 Log("shop: catalogue rebuilt, %zu of the game's rows and %zu more", n, k);
             }
             uintptr_t end = ourBuf + (nGame + (on ? nOurs : 0)) * sizeof(Item);
-            if (v->e != end) { v->e = end; Log("shop: %zu extra offer(s) %s", nOurs, on ? "on the board" : "taken off the board"); }
+            if (v->End(sizeof(Item)) != end) { v->e = game::ListWord(ourBuf, end, sizeof(Item)); Log("shop: %zu extra offer(s) %s", nOurs, on ? "on the board" : "taken off the board"); }
         } __except (EXCEPTION_EXECUTE_HANDLER) {
             usable = false;
             Log("shop: the catalogue could not be changed; the shop switch is off");
@@ -279,8 +285,10 @@ struct Shop : Feature {
         if (!usable) return;
         __try {
             GVec* v = Call<GVec* (*)()>(game::B().catalogue)();
-            if (!v || !v->b || v->e < v->b || (v->e - v->b) % sizeof(Item)) return;
-            size_t rows = v->b == ourBuf ? nGame + nOurs : (v->e - v->b) / sizeof(Item);
+            if (!v || !v->b) return;
+            const uintptr_t vEnd = v->End(sizeof(Item));
+            if (vEnd < v->b || (vEnd - v->b) % sizeof(Item)) return;
+            size_t rows = v->b == ourBuf ? nGame + nOurs : (vEnd - v->b) / sizeof(Item);
             if (rows > 256) return;
             Item* it = reinterpret_cast<Item*>(v->b);
             if (free_) {

@@ -3,9 +3,9 @@
 In game cheat menu for [Dirt Town](https://store.steampowered.com/search/?term=Dirt%20Town), styled like the games own
 paper notes. Press Insert in game to open it. Works on both Steam branches, public and staging.
 
-Version 1.5.7. [Download](https://github.com/veilednet/DirtTownTrainer/releases/latest) -
+Version 1.7.0. [Download](https://github.com/veilednet/DirtTownTrainer/releases/latest) -
 [Nexus page](https://www.nexusmods.com/dirttown/mods/66) - needs the
-[Dirt Town Mod Loader 4.0.5](https://www.nexusmods.com/dirttown/mods/87)
+[Dirt Town Mod Loader 4.1.2](https://www.nexusmods.com/dirttown/mods/87)
 
 <img src="docs/images/hero.png" alt="Five pages of the trainer menu: Balance, Teleport, Map, Blasting, Weather" width="100%">
 
@@ -17,15 +17,15 @@ Old versions wont work right with it so uninstall and reinstall everything from 
 1. Delete `version.dll` next to `dirttown.exe`
 2. In the `mods` folder delete my old folders: `heavy_haul`, `diesel_smoke`, `cab_screen`, `cedar_creek`, `trainer`,
    `dump_truck`, `mod_loader` (and `shop_unlock_models` if you have it)
-3. Install the [mod loader 4.0.5](https://www.nexusmods.com/dirttown/mods/87)
+3. Install the [mod loader 4.1.2](https://www.nexusmods.com/dirttown/mods/87)
 4. Redownload each of my mods and drag the `mods` folder from the zip into the game folder
 
 Your trainer settings, saved spots and waypoints are kept.
 
 ## Install
 
-1. Install the [mod loader 4.0.5](https://www.nexusmods.com/dirttown/mods/87) first, `version.dll` next to `dirttown.exe`
-2. Download `DirtTownTrainer_1.5.7.zip` from the [latest release](https://github.com/veilednet/DirtTownTrainer/releases/latest)
+1. Install the [mod loader 4.1.2](https://www.nexusmods.com/dirttown/mods/87) first, `version.dll` next to `dirttown.exe`
+2. Download `DirtTownTrainer_1.7.0.zip` from the [latest release](https://github.com/veilednet/DirtTownTrainer/releases/latest)
 3. In Steam right click Dirt Town > Manage > Browse local files
 4. Drag the `mods` folder from the zip into that folder
 5. Start the game, a note at the top says "Trainer ready: Insert opens the menu"
@@ -61,7 +61,7 @@ game settings. Any keyboard layout works, fly mode reads keys by where they sit 
 fly with Z Q S D.
 
 The menu has five tabs (Money, Move, Vehicle, World, Game) with pages under each. A red dot next to a page means
-something on it is on. Settings, saved spots, waypoints and keys are kept between launches.
+something on it is on, and the tags at the top open their page when you click them. Settings, saved spots, waypoints and keys are kept between launches.
 
 ## Whats in it
 
@@ -113,13 +113,14 @@ are greyed out.
 | <img src="docs/images/speed.png" width="420"> | **Speed**: slow motion or fast forward, 1/8x to 16x |
 | <img src="docs/images/hud.png" width="420"> | **HUD**: speedometer (km/h or mph), compass, top speed, FPS, position, crosshair dot, machine names in the world |
 | <img src="docs/images/keys.png" width="420"> | **Keys**: change every hotkey or turn them all off |
-| <img src="docs/images/trainer.png" width="420"> | **Trainer**: menu size and Switch everything off |
+| <img src="docs/images/trainer.png" width="420"> | **Trainer**: menu size, Switch everything off, and which trainer and game version you have |
 
 ## Good to know
 
 - Made for Dirt Town 0.1.0 public (build `9b728dc85f75`, and the older `32f1c090b71d`) and the staging builds
   `d688fe6ae923`, 0.2.0 `6567e33bb70c`, `48a77946f76f`, `5c25db8fe242`, `4b79ec0bbdee` and `3c3449b46d64`,
-  and the current public 0.2.0 `25c710534b58`. It checks which build is running and uses the right
+  `25c710534b58`, `2d4db417ddf2`, `a6b08be93651` and `6b14b4017d86`, the current public 0.2.0 `8bc760ee0dcf` and
+  staging4 `c0b48cb517ec`. It checks which build is running and uses the right
   addresses
 - When the game updates the menu says GAME VERSION NOT SUPPORTED and the trainer changes nothing until theres a new
   release

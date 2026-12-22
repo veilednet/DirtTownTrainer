@@ -551,6 +551,9 @@
   "Dirt Town trainer · %s puts it away · %s switches everything off": "Dirt Town trainer · %s gizler · %s her şeyi kapatır",
   "Dirt Town trainer · %s puts it away · hotkeys are off (Game, Keys)": "Dirt Town trainer · %s gizler · kısayol tuşları kapalı (Oyun, Tuşlar)",
   "Right-click: back to normal": "Sağ tık: normale dön",
-  "up": "yukarı"
+  "up": "yukarı",
+  "In multiplayer the host's game decides this: it is off while you are a guest.": "Çok oyunculuda buna kurucunun oyunu karar verir: misafirken kapalıdır.",
+  "Game speed stays normal in multiplayer": "Oyun hızı çok oyunculuda normal kalır",
+  "Speeds the whole world up or down. Single player only: in multiplayer it stays normal.": "Tüm dünyayı hızlandırır veya yavaşlatır. Yalnızca tek oyunculu: çok oyunculuda normal kalır."
  }
 }

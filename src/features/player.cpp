@@ -20,7 +20,7 @@ struct Player : Feature {
     };
     uintptr_t cfg = 0;            // the avatar config the originals came from
     // where a knob is in the avatar config: carry and reach moved in 0.2.0 (build.h a_carry, a_reach)
-    static uintptr_t At(const Knob& k) { return k.off == 0xFC ? game::B().a_carry : k.off == 0x100 ? game::B().a_reach : k.off; }
+    static uintptr_t At(const Knob& k) { return k.off == 0xFC ? game::B().a_carry - game::AvatarBack() : k.off == 0x100 ? game::B().a_reach - game::AvatarBack() : k.off; }
     bool applied = false;
 
     const char* Name() override { return "On foot"; }

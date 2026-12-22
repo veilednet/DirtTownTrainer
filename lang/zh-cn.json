@@ -551,6 +551,9 @@
   "Dirt Town trainer · %s puts it away · %s switches everything off": "Dirt Town 修改器 · %s 收起 · %s 全部关闭",
   "Dirt Town trainer · %s puts it away · hotkeys are off (Game, Keys)": "Dirt Town 修改器 · %s 收起 · 快捷键已关闭（游戏，按键）",
   "Right-click: back to normal": "右键：恢复正常",
-  "up": "上"
+  "up": "上",
+  "In multiplayer the host's game decides this: it is off while you are a guest.": "多人游戏中由房主的游戏决定：你是访客时此项关闭。",
+  "Game speed stays normal in multiplayer": "多人游戏中游戏速度保持正常",
+  "Speeds the whole world up or down. Single player only: in multiplayer it stays normal.": "让整个世界加快或减慢。仅限单人游戏：多人游戏中保持正常。"
  }
 }
