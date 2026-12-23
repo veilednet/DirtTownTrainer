@@ -3,9 +3,9 @@
 In game cheat menu for [Dirt Town](https://store.steampowered.com/search/?term=Dirt%20Town), styled like the games own
 paper notes. Press Insert in game to open it. Works on both Steam branches, public and staging.
 
-Version 1.7.1. [Download](https://github.com/veilednet/DirtTownTrainer/releases/latest) -
+Version 1.7.2. [Download](https://github.com/veilednet/DirtTownTrainer/releases/latest) -
 [Nexus page](https://www.nexusmods.com/dirttown/mods/66) - needs the
-[Dirt Town Mod Loader 4.1.2](https://www.nexusmods.com/dirttown/mods/87)
+[Dirt Town Mod Loader 4.1.3](https://www.nexusmods.com/dirttown/mods/87)
 
 <img src="docs/images/hero.png" alt="Five pages of the trainer menu: Balance, Teleport, Map, Blasting, Weather" width="100%">
 
@@ -17,15 +17,15 @@ Old versions wont work right with it so uninstall and reinstall everything from 
 1. Delete `version.dll` next to `dirttown.exe`
 2. In the `mods` folder delete my old folders: `heavy_haul`, `diesel_smoke`, `cab_screen`, `cedar_creek`, `trainer`,
    `dump_truck`, `mod_loader` (and `shop_unlock_models` if you have it)
-3. Install the [mod loader 4.1.2](https://www.nexusmods.com/dirttown/mods/87)
+3. Install the [mod loader 4.1.3](https://www.nexusmods.com/dirttown/mods/87)
 4. Redownload each of my mods and drag the `mods` folder from the zip into the game folder
 
 Your trainer settings, saved spots and waypoints are kept.
 
 ## Install
 
-1. Install the [mod loader 4.1.2](https://www.nexusmods.com/dirttown/mods/87) first, `version.dll` next to `dirttown.exe`
-2. Download `DirtTownTrainer_1.7.1.zip` from the [latest release](https://github.com/veilednet/DirtTownTrainer/releases/latest)
+1. Install the [mod loader 4.1.3](https://www.nexusmods.com/dirttown/mods/87) first, `version.dll` next to `dirttown.exe`
+2. Download `DirtTownTrainer_1.7.2.zip` from the [latest release](https://github.com/veilednet/DirtTownTrainer/releases/latest)
 3. In Steam right click Dirt Town > Manage > Browse local files
 4. Drag the `mods` folder from the zip into that folder
 5. Start the game, a note at the top says "Trainer ready: Insert opens the menu"
@@ -120,7 +120,7 @@ are greyed out.
 - Made for Dirt Town 0.1.0 public (build `9b728dc85f75`, and the older `32f1c090b71d`) and the staging builds
   `d688fe6ae923`, 0.2.0 `6567e33bb70c`, `48a77946f76f`, `5c25db8fe242`, `4b79ec0bbdee` and `3c3449b46d64`,
   `25c710534b58`, `2d4db417ddf2`, `a6b08be93651` and `6b14b4017d86`, the current public 0.2.0 `8bc760ee0dcf` and
-  staging4 `c0b48cb517ec`. It checks which build is running and uses the right
+  staging4 `c0b48cb517ec` and `778e4f870e24`. It checks which build is running and uses the right
   addresses
 - When the game updates the menu says GAME VERSION NOT SUPPORTED and the trainer changes nothing until theres a new
   release

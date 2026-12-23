@@ -19,6 +19,15 @@ namespace game {
     // code that another mod may point somewhere else (the Spawn Menu kit gives the shop's kind list more rows).
     struct Code { uintptr_t rva; unsigned char head[16]; unsigned short loose = 0; };
 
+    // A field that sits in an object the session points to (from 778e4f870e24 on: the account, the load-out, the rain):
+    // the pointer's place in the session and the field's place in the object, in one session offset. Adding a small
+    // number to it moves the field, as with a plain offset. game::At turns either kind into an address.
+    constexpr uintptr_t kVia = 0x80000000u;
+    constexpr uintptr_t Via(uintptr_t pointer, uintptr_t field) { return kVia | (pointer / 8) << 13 | field; }   // pointer < 0x40000, field < 0x2000
+    constexpr uintptr_t ViaPointer(uintptr_t offset) { return (offset & ~kVia) >> 13 << 3; }
+    constexpr uintptr_t ViaField(uintptr_t offset) { return offset & 0x1FFF; }
+    static_assert(ViaPointer(Via(0x3FFF8, 0x1FFF)) == 0x3FFF8 && ViaField(Via(0x3FFF8, 0x1FFF)) == 0x1FFF);
+
     struct Build {
         const char* id;                 // what `dirttown --version` prints after the version
         const char* branch;             // the Steam branch it ships on
@@ -71,6 +80,8 @@ namespace game {
         // a tree's size, how much later its flags sit, and whether remove_tree takes a reason (0 crushed, 1 charge, 2 off the map)
         uintptr_t tree_size = 0x2E0, tree_shift = 0;
         bool tree_reason = false;
+        // the rain, with the wetness 4 after it, and how far the season sits behind it. 0: in the weather's block at +0x60
+        uintptr_t rain = 0, rain_season = 0x24;
     };
 
     const Build& B();                   // the game's build (the public one's table until it is known)

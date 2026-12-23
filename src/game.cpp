@@ -88,8 +88,9 @@ namespace {
             int lp = *reinterpret_cast<int*>(s + L.local_player);
             if (lp < 0 || lp > 15 || wb + lp >= n) return false;
             // (the crew pay vector is not checked here: its place is found later, see CrewPay)
-            if (!Vec(s + L.recovery_list, b, e) || (e - b) % 8) return false;
-            double bal = *reinterpret_cast<double*>(s + L.balance);
+            const uintptr_t list = game::At(s, L.recovery_list), account = game::At(s, L.balance);
+            if (!list || !account || !Vec(list, b, e) || (e - b) % 8) return false;
+            double bal = *reinterpret_cast<double*>(account);
             if (!std::isfinite(bal) || std::fabs(bal) > 1e12) return false;
             uintptr_t w = reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(s + L.machines))[wb + lp];
             if (!w) return false;
@@ -175,6 +176,13 @@ namespace game {
     bool CopyOut(uintptr_t addr, const void* src, size_t n) {
         __try { memcpy(reinterpret_cast<void*>(addr), src, n); return true; }
         __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+    }
+
+    uintptr_t At(uintptr_t session, uintptr_t offset) {
+        if (!(offset & kVia)) return session + offset;
+        uintptr_t p = 0;
+        if (!CopyIn(session + ViaPointer(offset), &p, sizeof p) || p < 0x10000 || p > 0x7FFFFFFF0000ull || p % 8) return 0;
+        return p + ViaField(offset);
     }
 
     bool Ready() { return Known(); }

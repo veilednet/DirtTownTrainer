@@ -22,9 +22,9 @@ namespace {
     // where the session keeps them depends on the game's build (build.h): the weather block and the look settings
     uintptr_t Snow() { return game::B().weather + 0x04; }
     uintptr_t Temp() { return game::B().weather + 0x0C; }
-    uintptr_t Rain() { return game::B().weather + 0x60; }
-    uintptr_t Wet() { return game::B().weather + 0x64; }
-    uintptr_t Season() { return game::B().weather + 0x84; }
+    uintptr_t Rain() { return game::B().rain ? game::B().rain : game::B().weather + 0x60; }
+    uintptr_t Wet() { return Rain() + 0x04; }
+    uintptr_t Season() { return Rain() + game::B().rain_season; }
     uintptr_t Mode() { return game::B().look + game::B().look_shift + 0x71C; }
     uintptr_t Held() { return game::B().look + game::B().look_shift + 0x720; }
     uintptr_t Cycle() { return game::B().look + game::B().look_shift + 0x724; }

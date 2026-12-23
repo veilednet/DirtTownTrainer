@@ -46,8 +46,10 @@ namespace game {
     template <class T> bool ReadAt(uintptr_t addr, T& v) { return addr && CopyIn(addr, &v, sizeof v); }
     template <class T> bool WriteAt(uintptr_t addr, const T& v) { return addr && CopyOut(addr, &v, sizeof v); }
     // an offset under 0x10 is a field that was not found (0): never the session's own first bytes
-    template <class T> bool Read(uintptr_t offset, T& v) { return offset >= 0x10 && Session() && ReadAt(Session() + offset, v); }
-    template <class T> bool Write(uintptr_t offset, const T& v) { return offset >= 0x10 && Session() && WriteAt(Session() + offset, v); }
+    // (a field behind a pointer, build.h Via: 0 while the object is not there)
+    uintptr_t At(uintptr_t session, uintptr_t offset);
+    template <class T> bool Read(uintptr_t offset, T& v) { return offset >= 0x10 && Session() && ReadAt(At(Session(), offset), v); }
+    template <class T> bool Write(uintptr_t offset, const T& v) { return offset >= 0x10 && Session() && WriteAt(At(Session(), offset), v); }
     bool ReadList(uintptr_t offset, size_t item, uintptr_t be[2]);   // one of the session's lists as { first, end }, checked
     inline bool ReadDouble(uintptr_t offset, double& v) { return Read(offset, v); }
     inline bool WriteDouble(uintptr_t offset, double v) { return Write(offset, v); }

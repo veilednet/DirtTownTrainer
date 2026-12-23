@@ -5,7 +5,7 @@
 #include <initializer_list>
 int main(){
     using namespace staging3_drive;
-    for (const char* id : {"2d4db417ddf2","a6b08be93651","6b14b4017d86","8bc760ee0dcf","c0b48cb517ec"}) {
+    for (const char* id : {"2d4db417ddf2","a6b08be93651","6b14b4017d86","8bc760ee0dcf","c0b48cb517ec","778e4f870e24"}) {
     const Layout* L=layout(id); assert(L);
     const uintptr_t specSlot=L->specSlot,torque=L->torque,brake=L->brake,speed=L->speed;
     alignas(16) unsigned char machine[0x2400]{},data[0x2400]{};
