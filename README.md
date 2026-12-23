@@ -237,6 +237,10 @@ REGISTER_FEATURE(MyFeature);
 - **Call game functions only from the game thread** (`game::OnMainThread()`), after checking their bytes with `game::Prolog`. If the game updates, the feature then switches itself off instead of crashing.
 - Settings go through `settings::F/B/Set` in `LoadSettings`/`SaveSettings`, and are clamped when read back.
 
+## Helping out
+
+The community helps keep this up to date. Fixes, new game builds and features are welcome as pull requests, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Credits and license
 
 - Trainer: MIT. See [LICENSE](LICENSE).
