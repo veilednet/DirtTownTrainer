@@ -63,7 +63,7 @@ int main(int argc, char** argv) {
     Wait(argc > 2 ? atof(argv[2]) : 6);
     IDXGISwapChain1* a = Make(); Look("first made");
     bool one = Draw(a, 5); printf("first swap chain: %s\n", one ? "hooked" : "NOT hooked");
-    ULONG left = a->Release(); Flush();
+    Flush(); ULONG left = a->Release(); Flush();   // the queue has to be done with a swap chain before it goes
     printf("  let go (%lu left)\n", left);
     Wait(4);
     IDXGISwapChain1* b = Make(); Look("second made");
