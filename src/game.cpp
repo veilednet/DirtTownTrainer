@@ -246,6 +246,13 @@ namespace game {
         return ReadAt(c + at - 8, before) && cap(before) ? 8 : 0;
     }
 
+    // read from the game's own avatar.toml reader in every build but the first public one, which is not at hand any more
+    uintptr_t SwimSpeed() {
+        const char* id = B().id;
+        if (!strcmp(id, "32f1c090b71d")) return 0;
+        return !strcmp(id, "9b728dc85f75") || !strcmp(id, "d688fe6ae923") || !strcmp(id, "6567e33bb70c") ? 0xB58 : 0xB68;
+    }
+
     int Seat() {
         // B().controlled: the machine the local player controls (their walker on foot); the game's
         // own code reads it. The walker's seat field is the fallback.

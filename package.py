@@ -31,6 +31,12 @@ a map with waypoints, weather and time of day, dirt bike and tow chains, an over
 Meant for single-player sites.
 
 NEW IN {v}
+  - Fixed on staging4 778e4f870e24: the weight you can carry, the reach for a rock, tow chains and
+    "Load charges instantly" wrote to the wrong place or did nothing.
+  - Swim speed works. It changed how far ahead a called machine shows up instead of how fast you swim,
+    on every build that could be checked.
+
+NEW IN 1.7.2
   - Works on staging4 778e4f870e24 (Steam build 27634278, December 23), with Mod Loader 4.1.3.
     The builds before it, public 8bc760ee0dcf included, still work.
 

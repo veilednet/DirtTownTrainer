@@ -29,12 +29,12 @@ namespace game {
         // the walker's own fields differ by build: B().w_pos, w_vel, w_yaw, w_seat, w_config
         // AvatarConfig
         constexpr uintptr_t a_walk = 0x0C, a_accel = 0x10, a_run = 0x14, a_sprint = 0x18, a_jump = 0x28;
-        constexpr uintptr_t a_swim = 0x4C;
         // camera view (play loop local, pointer at rsp + B().loop_view): dvec3 pos, +0x20 yaw, +0x24 pitch, +0x28 fov
     }
 
     void Update();                 // once per frame: finds / re-validates the session
     uintptr_t AvatarBack();        // how much earlier than build.h says the avatar config's later fields sit: 0 or 8
+    uintptr_t SwimSpeed();         // where avatar.toml [swim] speed is in the avatar config, 0: not known in this build
     uintptr_t Session();           // 0 when not found (menus, or layout changed)
     const char* Status();
     uintptr_t Exe();                                   // where dirttown.exe is loaded
