@@ -31,6 +31,11 @@ a map with waypoints, weather and time of day, dirt bike and tow chains, an over
 Meant for single-player sites.
 
 NEW IN {v}
+  - Vehicle tab, Engine: power, top speed and boost work on modded machines with tracks or a wheel drive too
+    (dozers, excavators, track loaders ...), on 8bc760ee0dcf and c0b48cb517ec. Only modded trucks were found before.
+    Brakes does not change these machines yet.
+
+NEW IN 1.7.0
   - Works on staging4 c0b48cb517ec (Steam build 27601761, December 22) and on the public
     December 20 update 8bc760ee0dcf (Steam build 27535554), with Mod Loader 4.1.2.
   - Fixes a crash with engine or hydraulic boosts on when a machine is ordered, sent back or removed.

@@ -105,8 +105,15 @@ namespace {
             if (k == Speed) d.speed = v;
         };
         if (const auto* L = staging3_drive::layout(game::B().id); spec && L) {
-            d.spec = spec; d.geared = true;
+            d.spec = spec;
             d.slots.push_back({ m + L->specSlot, spec, spec });
+            if (staging3_drive::rimpullDrive(L, spec, [](uintptr_t a, auto& v) { return game::ReadAt(a, v); })) {
+                add(spec, spec + L->rimpull, Power);
+                add(spec, spec + L->power, Power);
+                add(spec, spec + L->top, Speed);
+                return;
+            }
+            d.geared = true;
             add(spec, spec + L->torque, Power);
             add(spec, spec + L->brake, Brake);
             add(spec, spec + L->speed, Speed);
