@@ -32,6 +32,8 @@ def main():
     files = {prefix + n: (mod / n).read_bytes() for n in names}
     if f'"{package.VERSION}"'.encode() not in files[prefix + 'mod.toml']: sys.exit('mod.toml has another version')
     if package.VERSION.encode() not in files[prefix + 'dt_trainer.dll']: sys.exit('the DLL has another version: run build.bat')
+    if 'TRAINER_VERSION_NUMBERS ' + package.VERSION.replace('.', ',') + ',0' not in (ROOT / 'src/version.h').read_text():
+        sys.exit('TRAINER_VERSION_NUMBERS in src/version.h is another version')
     with zipfile.ZipFile(source) as z:
         models = [n for n in z.namelist() if n.startswith(prefix + 'override/') and not n.endswith('/')]
         if not models: sys.exit('no models in ' + MODELS_ZIP)

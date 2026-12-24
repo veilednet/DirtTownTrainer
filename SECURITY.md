@@ -23,6 +23,7 @@ To check it yourself, with the [GitHub CLI](https://cli.github.com), for the zip
 gh attestation verify .\dt_trainer.dll --repo veilednet/DirtTownTrainer
 ```
 
+The same source gives the same DLL, so you can also build it yourself and compare, if you use the same compiler version.
 All proofs are listed on the [attestations page](https://github.com/veilednet/DirtTownTrainer/attestations). The proof says where a
 file comes from. It doesnt say the code has no bugs, and it doesnt stop antivirus programs from flagging it.
 
