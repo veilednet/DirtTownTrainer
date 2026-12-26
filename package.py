@@ -31,6 +31,10 @@ a map with waypoints, weather and time of day, dirt bike and tow chains, an over
 Meant for single-player sites.
 
 NEW IN {v}
+  - World tab, Sky: "Melt it all" takes the snow off dug and worked ground too on both staging4 builds
+    (c0b48cb517ec and 778e4f870e24). It left that snow there and said there is no snow on the ground.
+
+NEW IN 1.7.3
   - Fixed on staging4 778e4f870e24: the weight you can carry, the reach for a rock, tow chains and
     "Load charges instantly" wrote to the wrong place or did nothing.
   - Swim speed works. It changed how far ahead a called machine shows up instead of how fast you swim,

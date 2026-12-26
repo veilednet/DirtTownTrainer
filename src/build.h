@@ -67,6 +67,9 @@ namespace game {
         int vt_position = 22;
         // what came in front of the ground's own fields (its size, levels and voxel pool) in this build
         uintptr_t ground_shift = 0;
+        // the ground's levels and voxel pool sit this much later than on public 32f1c090b71d, from staging3 a6b08be93651 on.
+        // On a port check it against put_cell: it adds [ground + 0x1F8 + shift + this] and [ground + 0x230 + shift + this]
+        uintptr_t levels_shift() const { return vt_position >= 30 ? 0x40 : 0; }
         // how far into a machine the engine and hydraulics pages look for its pointers
         uintptr_t machine_end = 0x1320;
         // how much later the look block's night colours and time of day sit (from 4b79ec0bbdee on), and a material's size

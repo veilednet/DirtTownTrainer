@@ -3,7 +3,7 @@
 In game cheat menu for [Dirt Town](https://store.steampowered.com/search/?term=Dirt%20Town), styled like the games own
 paper notes. Press Insert in game to open it. Works on both Steam branches, public and staging.
 
-Version 1.7.3. [Download](https://github.com/veilednet/DirtTownTrainer/releases/latest) -
+Version 1.7.4. [Download](https://github.com/veilednet/DirtTownTrainer/releases/latest) -
 [Nexus page](https://www.nexusmods.com/dirttown/mods/66) - needs the
 [Dirt Town Mod Loader 4.1.3](https://www.nexusmods.com/dirttown/mods/87)
 
@@ -25,7 +25,7 @@ Your trainer settings, saved spots and waypoints are kept.
 ## Install
 
 1. Install the [mod loader 4.1.3](https://www.nexusmods.com/dirttown/mods/87) first, `version.dll` next to `dirttown.exe`
-2. Download `DirtTownTrainer_1.7.3.zip` from the [latest release](https://github.com/veilednet/DirtTownTrainer/releases/latest)
+2. Download `DirtTownTrainer_1.7.4.zip` from the [latest release](https://github.com/veilednet/DirtTownTrainer/releases/latest)
 3. In Steam right click Dirt Town > Manage > Browse local files
 4. Drag the `mods` folder from the zip into that folder
 5. Start the game, a note at the top says "Trainer ready: Insert opens the menu"
