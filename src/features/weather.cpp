@@ -21,7 +21,7 @@ namespace sky { extern bool melting; }       // Sky is melting the snow: it hold
 namespace {
     // where the session keeps them depends on the game's build (build.h): the weather block and the look settings
     uintptr_t Snow() { return game::B().weather + 0x04; }
-    uintptr_t Temp() { return game::B().weather + 0x0C; }
+    uintptr_t Temp() { return game::B().air_at(); }
     uintptr_t Rain() { return game::B().rain ? game::B().rain : game::B().weather + 0x60; }
     uintptr_t Wet() { return Rain() + 0x04; }
     uintptr_t Season() { return Rain() + game::B().rain_season; }

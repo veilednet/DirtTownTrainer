@@ -22,7 +22,7 @@ def unescape(s):
 # ids that are not shown: hotkey slugs, settings keys, the US letter rows, a log word
 SKIP_TEXT = {'menu', 'alloff', 'hotkeys', 'teleport', 'jump', 'back', 'flyup', 'flydown', 'flyfast', 'unflip', 'boost',
              'tomachine', 'speedup', 'speeddown', 'speednorm', 'key.%s', 'menu.page.%d', 'delivered_', '.toml',
-             'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM', 'NO', 'dirtbike', 'walker', 'Dirt Town', 'c0b48cb517ec', '778e4f870e24', 'Ag'}
+             'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM', 'NO', 'dirtbike', 'walker', 'Dirt Town', 'c0b48cb517ec', '778e4f870e24', 'b9b1e6c63227', 'Ag'}
 
 
 SHOW = {'up'}                                    # short words that are shown, not ids

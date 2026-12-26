@@ -38,8 +38,8 @@ namespace {
     uintptr_t Tint() { return Look(0x6E8 + game::B().look_shift); }
     uintptr_t Moon() { return Look(0x6F4 + game::B().look_shift); }
     uintptr_t Snowfall() { return game::B().weather + 0x04; }
-    uintptr_t Air() { return game::B().weather + 0x0C; }
-    uintptr_t MeltRate() { return game::B().weather + 0x28; }
+    uintptr_t Air() { return game::B().air_at(); }
+    uintptr_t MeltRate() { return game::B().melt_at(); }
     uintptr_t Thaw() { return game::B().snow_thaw; }
     uintptr_t SnowSteps() { return game::B().snow_thaw + 4; }
     uintptr_t Ground() { return game::B().ground; }

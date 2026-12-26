@@ -44,7 +44,7 @@ struct Trainer : Feature {
         if (ImGui::IsItemHovered()) ImGui::SetTooltip(T("Every cheat off and every multiplier back to normal. Your HUD and menu settings stay."));
 
         ui::Stat("Trainer", TRAINER_VERSION);
-        ui::Stat("Dirt Town", game::PreviewMode() ? "778e4f870e24" : game::BuildName());
+        ui::Stat("Dirt Town", game::PreviewMode() ? "b9b1e6c63227" : game::BuildName());
         ImGui::Dummy(ImVec2(0, 4 * ui::S()));
         ui::Hint("Switching everything off puts every changed figure back to the game's own (money you set, season, "
                  "ground wetness and snow laid or melted are kept, as the game keeps them). Every setting, key and the menu's place are kept between game starts in %%LOCALAPPDATA%%\\DirtTownTrainer\\settings.ini. Log: %%TEMP%%\\dt_internal.log.");

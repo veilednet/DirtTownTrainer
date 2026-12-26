@@ -85,6 +85,10 @@ namespace game {
         bool tree_reason = false;
         // the rain, with the wetness 4 after it, and how far the season sits behind it. 0: in the weather's block at +0x60
         uintptr_t rain = 0, rain_season = 0x24;
+        // the air's temperature and the snow's melt rate. 0: in the weather's block at +0xC and +0x28
+        uintptr_t air = 0, melt = 0;
+        uintptr_t air_at() const { return air ? air : weather + 0x0C; }
+        uintptr_t melt_at() const { return melt ? melt : weather + 0x28; }
     };
 
     const Build& B();                   // the game's build (the public one's table until it is known)

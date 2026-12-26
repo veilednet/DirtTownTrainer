@@ -5,7 +5,7 @@ r"""Builds the trainer's release folder, mod\ (it ships as mods\trainer; dev\pac
     mod/README.txt, LICENSES.txt, mod.toml
     mod/override/...           the shop's cut machines (kept in mod\ itself, not written here)
 
-No version.dll: the Dirt Town Mod Loader 4.1.3 is its own download and starts mods/trainer/dt_trainer.dll.
+No version.dll: the Dirt Town Mod Loader 4.1.6 is its own download and starts mods/trainer/dt_trainer.dll.
 
 Run build.bat first, then
     python package.py                       copies the trainer into mod\
@@ -31,6 +31,8 @@ a map with waypoints, weather and time of day, dirt bike and tow chains, an over
 Meant for single-player sites.
 
 NEW IN {v}
+  - Works on staging5 b9b1e6c63227 (Steam build 27678834, December 25), with Mod Loader 4.1.5 or newer.
+    The builds before it, public 8bc760ee0dcf and both staging4 builds included, still work.
   - World tab, Sky: "Melt it all" takes the snow off dug and worked ground too on both staging4 builds
     (c0b48cb517ec and 778e4f870e24). It left that snow there and said there is no snow on the ground.
 
@@ -124,7 +126,7 @@ NEW IN 1.4
     Shop Unlock Models download (delete mods/shop_unlock_models if you have it).
 
 INSTALL
-  1. Install the Dirt Town Mod Loader 4.1.3 first (its own download): version.dll next to
+  1. Install the Dirt Town Mod Loader 4.1.6 first (its own download): version.dll next to
      dirttown.exe. The loader starts the trainer.
   2. In Steam, right-click Dirt Town > Manage > Browse local files (the folder with dirttown.exe).
   3. Open the zip and drag the mods folder in it into that folder. Start the game as usual.
@@ -174,7 +176,7 @@ NOTES
   Built for Dirt Town 0.1.0 public (9b728dc85f75, and the older 32f1c090b71d), and the staging builds
   d688fe6ae923, 0.2.0 6567e33bb70c, 0.2.0 48a77946f76f, 0.2.0 5c25db8fe242, 0.2.0 4b79ec0bbdee, 0.2.0 3c3449b46d64,
   0.2.0 25c710534b58, staging3 2d4db417ddf2, a6b08be93651 and 6b14b4017d86, 0.2.0 8bc760ee0dcf (public,
-  December 20) and staging4 c0b48cb517ec (December 22) and 778e4f870e24 (December 23). The trainer reads which one is running at start. If the game updates, the menu says "game version not supported"
+  December 20) and staging4 c0b48cb517ec (December 22) and 778e4f870e24 (December 23) and staging5 b9b1e6c63227 (December 25). The trainer reads which one is running at start. If the game updates, the menu says "game version not supported"
   and the trainer leaves the game alone (nothing is changed, nothing can break your site)
   until a trainer update for the new version is out.
   Money tab, Shop: "Sell every machine at the station" puts the machines the game ships but

@@ -22,6 +22,13 @@ int main() {
     want("write and read", Write(balance, 250.5) && Read(balance, v) && v == 250.5 && *reinterpret_cast<double*>(account + 0x68) == 250.5);
     *reinterpret_cast<uintptr_t*>(account + 0xD0) = 0x10000; *reinterpret_cast<uintptr_t*>(account + 0xD8) = 0x10010;
     uintptr_t be[2]; want("list", ReadList(list, 8, be) && be[0] == 0x10000 && be[1] == 0x10010);
+    // staging5's snow: snowfall, melt rate and cover in one object, the air in the site itself
+    alignas(16) static unsigned char snow[0x200]; *reinterpret_cast<uintptr_t*>(session + 0x7A8) = reinterpret_cast<uintptr_t>(snow);
+    game::Build five{}; five.weather = Via(0x7A8, 0); five.snow_thaw = Via(0x7A8, 0x78); five.air = 0x7B0; five.melt = Via(0x7A8, 0x20);
+    want("snow object", At(s, five.weather + 4) == uintptr_t(snow) + 4 && At(s, five.snow_thaw + 4) == uintptr_t(snow) + 0x7C
+        && At(s, five.melt_at()) == uintptr_t(snow) + 0x20 && At(s, five.air_at()) == s + 0x7B0);
+    game::Build before{}; before.weather = 0x7A8;
+    want("weather block", before.air_at() == 0x7B4 && before.melt_at() == 0x7D0);
     printf(bad ? "%d failed\n" : "PASS fields behind a pointer\n", bad);
     return bad;
 }
