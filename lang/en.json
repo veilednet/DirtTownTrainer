@@ -993,47 +993,47 @@
  },
  {
   "en": "Walk speed",
-  "at": "src\\features\\player.cpp:14"
- },
- {
-  "en": "Run speed",
   "at": "src\\features\\player.cpp:15"
  },
  {
-  "en": "Jump height",
+  "en": "Run speed",
   "at": "src\\features\\player.cpp:16"
  },
  {
-  "en": "Swim speed",
+  "en": "Jump height",
   "at": "src\\features\\player.cpp:17"
  },
  {
-  "en": "Rock you can carry",
+  "en": "Swim speed",
   "at": "src\\features\\player.cpp:18"
  },
  {
-  "en": "Reach for a rock",
+  "en": "Rock you can carry",
   "at": "src\\features\\player.cpp:19"
  },
  {
+  "en": "Reach for a rock",
+  "at": "src\\features\\player.cpp:20"
+ },
+ {
   "en": "On foot",
-  "at": "src\\features\\player.cpp:26"
+  "at": "src\\features\\player.cpp:27"
  },
  {
   "en": "SUPER x%g",
-  "at": "src\\features\\player.cpp:33"
+  "at": "src\\features\\player.cpp:34"
  },
  {
   "en": "SLOW WALK",
-  "at": "src\\features\\player.cpp:33"
+  "at": "src\\features\\player.cpp:34"
  },
  {
   "en": "Normal",
-  "at": "src\\features\\player.cpp:81"
+  "at": "src\\features\\player.cpp:85"
  },
  {
   "en": "Super ×3",
-  "at": "src\\features\\player.cpp:81"
+  "at": "src\\features\\player.cpp:85"
  },
  {
   "en": "A tracked excavator: digs, loads and wears every bucket and tool the station sells.",
@@ -1637,123 +1637,123 @@
  },
  {
   "en": "BOOST x%g",
-  "at": "src\\features\\vehicle.cpp:175"
+  "at": "src\\features\\vehicle.cpp:182"
  },
  {
   "en": "ENGINE x%g",
-  "at": "src\\features\\vehicle.cpp:178"
+  "at": "src\\features\\vehicle.cpp:185"
  },
  {
   "en": "Engine & speed",
-  "at": "src\\features\\vehicle.cpp:189"
+  "at": "src\\features\\vehicle.cpp:196"
  },
  {
   "en": "Engine",
-  "at": "src\\features\\vehicle.cpp:190"
+  "at": "src\\features\\vehicle.cpp:197"
  },
  {
   "en": "power",
-  "at": "src\\features\\vehicle.cpp:247"
+  "at": "src\\features\\vehicle.cpp:254"
  },
  {
   "en": "speed",
-  "at": "src\\features\\vehicle.cpp:247"
+  "at": "src\\features\\vehicle.cpp:254"
  },
  {
   "en": "brake",
-  "at": "src\\features\\vehicle.cpp:247"
+  "at": "src\\features\\vehicle.cpp:254"
  },
  {
   "en": " (geared)",
-  "at": "src\\features\\vehicle.cpp:250"
+  "at": "src\\features\\vehicle.cpp:257"
  },
  {
   "en": "get in a machine first",
-  "at": "src\\features\\vehicle.cpp:301"
+  "at": "src\\features\\vehicle.cpp:308"
  },
  {
   "en": "Get in a machine first",
-  "at": "src\\features\\vehicle.cpp:301"
+  "at": "src\\features\\vehicle.cpp:308"
  },
  {
   "en": "set back on its wheels",
-  "at": "src\\features\\vehicle.cpp:308"
+  "at": "src\\features\\vehicle.cpp:315"
  },
  {
   "en": "could not move it",
-  "at": "src\\features\\vehicle.cpp:308"
+  "at": "src\\features\\vehicle.cpp:315"
  },
  {
   "en": "Unflipped",
-  "at": "src\\features\\vehicle.cpp:309"
+  "at": "src\\features\\vehicle.cpp:316"
  },
  {
   "en": "Could not move it",
-  "at": "src\\features\\vehicle.cpp:309"
+  "at": "src\\features\\vehicle.cpp:316"
  },
  {
   "en": "Applies to every machine. Get in one to see its numbers.",
-  "at": "src\\features\\vehicle.cpp:318"
+  "at": "src\\features\\vehicle.cpp:325"
  },
  {
   "en": "%s: no engine settings found for this one.",
-  "at": "src\\features\\vehicle.cpp:319"
+  "at": "src\\features\\vehicle.cpp:326"
  },
  {
   "en": "Driving: %s",
-  "at": "src\\features\\vehicle.cpp:324"
+  "at": "src\\features\\vehicle.cpp:331"
  },
  {
   "en": "engine",
-  "at": "src\\features\\vehicle.cpp:326"
+  "at": "src\\features\\vehicle.cpp:333"
  },
  {
   "en": "rimpull",
-  "at": "src\\features\\vehicle.cpp:326"
+  "at": "src\\features\\vehicle.cpp:333"
  },
  {
   "en": "top speed",
-  "at": "src\\features\\vehicle.cpp:329"
+  "at": "src\\features\\vehicle.cpp:336"
  },
  {
   "en": "Engine power",
-  "at": "src\\features\\vehicle.cpp:332"
+  "at": "src\\features\\vehicle.cpp:339"
  },
  {
   "en": "Brakes",
-  "at": "src\\features\\vehicle.cpp:334"
+  "at": "src\\features\\vehicle.cpp:341"
  },
  {
   "en": "Boost, hold %s",
-  "at": "src\\features\\vehicle.cpp:337"
+  "at": "src\\features\\vehicle.cpp:344"
  },
  {
   "en": "Engine boost (hold)",
-  "at": "src\\features\\vehicle.cpp:338"
+  "at": "src\\features\\vehicle.cpp:345"
  },
  {
   "en": "Hold %s while driving for this much extra power and top speed.",
-  "at": "src\\features\\vehicle.cpp:343"
+  "at": "src\\features\\vehicle.cpp:350"
  },
  {
   "en": "Fast ×2",
-  "at": "src\\features\\vehicle.cpp:346"
+  "at": "src\\features\\vehicle.cpp:353"
  },
  {
   "en": "Monster ×5",
-  "at": "src\\features\\vehicle.cpp:346"
+  "at": "src\\features\\vehicle.cpp:353"
  },
  {
   "en": "Power helps climbing, pushing and digging. Top speed raises the speed limit; on geared trucks the engine still needs the power to get there. %zu machines found.",
-  "at": "src\\features\\vehicle.cpp:354"
+  "at": "src\\features\\vehicle.cpp:361"
  },
  {
   "en": "Recovery",
-  "at": "src\\features\\vehicle.cpp:356"
+  "at": "src\\features\\vehicle.cpp:363"
  },
  {
   "en": "Unflip this machine (%s)",
-  "at": "src\\features\\vehicle.cpp:358"
+  "at": "src\\features\\vehicle.cpp:365"
  },
  {
   "en": "Weather & time",
@@ -1917,27 +1917,39 @@
  },
  {
   "en": "no site loaded",
-  "at": "src\\game.cpp:124"
+  "at": "src\\game.cpp:125"
  },
  {
   "en": "this game build is not one the trainer knows: the trainer stays off",
-  "at": "src\\game.cpp:132"
+  "at": "src\\game.cpp:133"
  },
  {
   "en": "session at stack top - 0x%llX",
-  "at": "src\\game.cpp:156"
+  "at": "src\\game.cpp:157"
+ },
+ {
+  "en": "9b728dc85f75",
+  "at": "src\\game.cpp:253"
+ },
+ {
+  "en": "d688fe6ae923",
+  "at": "src\\game.cpp:253"
+ },
+ {
+  "en": "6567e33bb70c",
+  "at": "src\\game.cpp:253"
  },
  {
   "en": "not on the game thread",
-  "at": "src\\game.cpp:390"
+  "at": "src\\game.cpp:414"
  },
  {
   "en": "name too long",
-  "at": "src\\game.cpp:391"
+  "at": "src\\game.cpp:415"
  },
  {
   "en": "the game raised an error",
-  "at": "src\\game.cpp:394"
+  "at": "src\\game.cpp:418"
  },
  {
   "en": "none",

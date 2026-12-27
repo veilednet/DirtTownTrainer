@@ -29,6 +29,12 @@ int main() {
         && At(s, five.melt_at()) == uintptr_t(snow) + 0x20 && At(s, five.air_at()) == s + 0x7B0);
     game::Build before{}; before.weather = 0x7A8;
     want("weather block", before.air_at() == 0x7B4 && before.melt_at() == 0x7D0);
+    // the ground's levels: by the position slot, or the build's own
+    game::Build own{}; own.vt_position = 31; own.levels = 0x28; before.vt_position = 31;
+    want("ground levels", own.levels_shift() == 0x28 && before.levels_shift() == 0x40 && game::Build{}.levels_shift() == 0);
+    // a machine's row in the site, before and from c0b48cb517ec on
+    game::Build old{}; old.vt_position = 30;
+    want("site row", old.row_x() == 0x24 && old.row_yaw() == 0x30 && own.row_text() && own.row_x() == 0x0C && own.row_yaw() == 0x18);
     printf(bad ? "%d failed\n" : "PASS fields behind a pointer\n", bad);
     return bad;
 }

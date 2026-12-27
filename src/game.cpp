@@ -293,7 +293,7 @@ namespace game {
     }
 
     // The roster is a std::map<size_t, Head>: node +0x10 left, +0x18 right, +0x20 the machine number,
-    // +0x28 the site's row. The row holds x at +0x24, z at +0x28 and the heading in degrees at +0x30
+    // +0x28 the site's row. The row holds x, z and the heading in degrees (build.h row_x, row_yaw)
     // (what the game's own "built again as the site placed it" reads).
     bool SiteSpot(size_t machine, Vec3& p, float& yawRad) {
         uintptr_t node = 0, row = 0;
@@ -305,7 +305,7 @@ namespace game {
             if (!ReadAt(node + (machine < key ? 0x10 : 0x18), node)) return false;
         }
         float xz[2], deg;
-        if (!node || !ReadAt(node + 0x28, row) || !row || !ReadAt(row + 0x24, xz) || !ReadAt(row + 0x30, deg)) return false;
+        if (!node || !ReadAt(node + 0x28, row) || !row || !ReadAt(row + B().row_x(), xz) || !ReadAt(row + B().row_yaw(), deg)) return false;
         double x0, z0, x1, z1;
         if (!std::isfinite(xz[0]) || !std::isfinite(xz[1]) || !std::isfinite(deg) || std::fabs(deg) > 720.0f) return false;
         if (!MapRect(x0, z0, x1, z1) || xz[0] < x0 || xz[0] > x1 || xz[1] < z0 || xz[1] > z1) return false;
@@ -393,7 +393,16 @@ namespace game {
     bool MachineClass(size_t i, char* out, size_t n) {
         uintptr_t be[2], sp, p; size_t len;
         if (!ReadList(B().classes, 8, be) || i >= (be[1] - be[0]) / 8) return false;
-        if (!ReadAt(be[0] + i * 8, sp) || !sp || !ReadAt(sp, p) || !ReadAt(sp + 8, len) || len >= n) return false;
+        if (!ReadAt(be[0] + i * 8, sp) || !sp || !ReadAt(sp, p)) return false;
+        if (B().row_text()) {                          // letter by letter: the text's end can be the end of its page
+            for (len = 0; len < n; ++len) {
+                if (!ReadAt(p + len, out[len])) return false;
+                if (!out[len]) return len > 0;
+            }
+            out[0] = 0;
+            return false;
+        }
+        if (!ReadAt(sp + 8, len) || len >= n) return false;
         if (!CopyIn(p, out, len)) return false;
         out[len] = 0;
         return true;

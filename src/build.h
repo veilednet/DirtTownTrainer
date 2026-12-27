@@ -69,7 +69,7 @@ namespace game {
         uintptr_t ground_shift = 0;
         // the ground's levels and voxel pool sit this much later than on public 32f1c090b71d, from staging3 a6b08be93651 on.
         // On a port check it against put_cell: it adds [ground + 0x1F8 + shift + this] and [ground + 0x230 + shift + this]
-        uintptr_t levels_shift() const { return vt_position >= 30 ? 0x40 : 0; }
+        uintptr_t levels_shift() const { return levels ? levels : vt_position >= 30 ? 0x40 : 0; }
         // how far into a machine the engine and hydraulics pages look for its pointers
         uintptr_t machine_end = 0x1320;
         // how much later the look block's night colours and time of day sit (from 4b79ec0bbdee on), and a material's size
@@ -87,6 +87,12 @@ namespace game {
         uintptr_t rain = 0, rain_season = 0x24;
         // the air's temperature and the snow's melt rate. 0: in the weather's block at +0xC and +0x28
         uintptr_t air = 0, melt = 0;
+        uintptr_t levels = 0;            // levels_shift of a build that has its own (d92831bb5c11), 0: by vt_position
+        // a machine's row in the site (B().classes, the roster) starts with a plain text pointer from c0b48cb517ec on, with a
+        // std::string before it: everything behind it sits 0x18 earlier. x, z right after it and the heading in degrees
+        bool row_text() const { return vt_position >= 31; }
+        uintptr_t row_x() const { return row_text() ? 0x0C : 0x24; }
+        uintptr_t row_yaw() const { return row_text() ? 0x18 : 0x30; }
         uintptr_t air_at() const { return air ? air : weather + 0x0C; }
         uintptr_t melt_at() const { return melt ? melt : weather + 0x28; }
     };
