@@ -35,8 +35,9 @@ namespace game {
         Code place_at, ground_height, can_spawn, spawn, truck_leaves;
         Code catalogue, ship_list, kind_index, tree_insert;             // the shop
         Code lay_snow, cell_at, put_cell, set_season;                   // weather and snow
-        // the play loop: session = align32(rsp + loop_session); [rsp + loop_view] is the camera's view
-        uintptr_t loop_session, loop_view;
+        // the play loop: session = align32(rsp + loop_session); [rsp + loop_view] is the camera's view, which is
+        // session + view (0: not read for this build)
+        uintptr_t loop_session, loop_view, view;
         // session offsets
         uintptr_t map_blocks, crew_pay, respawn_fee, materials, ground, block_m, blast, site_path;
         uintptr_t weather;              // the weather's block: +0 snow waiting to settle, +4 snowfall, +0xC air,

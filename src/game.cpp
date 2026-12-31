@@ -1,5 +1,6 @@
 #include "game.h"
 #include "log.h"
+#include "view_slot.h"
 #include <windows.h>
 #include <tlhelp32.h>
 #include <winternl.h>
@@ -362,20 +363,11 @@ namespace game {
 
     bool Camera(Vec3& pos, float& yaw, float& pitch, float* fovDeg) {
         if (!Session()) return false;
-        // session = align32(rsp + loop_session) and rsp is 16-aligned: rsp is session - back for one of these
-        const uintptr_t L = B().loop_session;
-        const uintptr_t backs[] = { (L & ~uintptr_t(31)), ((16 + L) & ~uintptr_t(31)) - 16 };
-        for (uintptr_t back : backs) {
-            uintptr_t view;
-            if (!ReadAt(Session() - back + B().loop_view, view) || view % 8 || !InStack(view)) continue;
-            double p[3]; float a[3];
-            if (!CopyIn(view, p, sizeof p) || !CopyIn(view + 0x20, a, sizeof a)) continue;
-            if (!(a[2] > 1 && a[2] < 179) || !std::isfinite(a[0]) || !std::isfinite(a[1])) continue;
-            pos = { p[0], p[1], p[2] }; yaw = a[0]; pitch = a[1];
-            if (fovDeg) *fovDeg = a[2];
-            return true;
-        }
-        return false;
+        view_slot::View v;
+        if (!view_slot::Find(Session(), B().loop_session, B().loop_view, B().view, InStack, CopyIn, v)) return false;
+        pos = { v.pos[0], v.pos[1], v.pos[2] }; yaw = v.yaw; pitch = v.pitch;
+        if (fovDeg) *fovDeg = v.fov;
+        return true;
     }
 
     bool Place(size_t machine, const Vec3& p, float yaw) {
